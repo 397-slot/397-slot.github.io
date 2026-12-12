@@ -479,16 +479,19 @@ html.view-data .iosautodialog{display:none}
 @keyframes refillpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
 /* 別タブ警告 (2026-12-13): 筐体タブが2つ開いている時だけ下部バーの
    先頭に出す。液晶・レバー・停止ボタンには重ねず、進行も止めない。
-   データ表示機の別ウィンドウ (view-data) では常に出さない。 */
+   データ表示機の別ウィンドウ (view-data) では常に出さない。
+   表示領域は常時確保し (visibility で切替)、警告の出入りで
+   下部バーの高さ・筐体倍率・ボタン位置がずれないようにする。 */
 .multitabnotice{
-  margin-bottom:8px;padding:9px 11px;position:relative;text-align:center;
+  margin-bottom:8px;padding:7px 11px;position:relative;text-align:center;
+  min-height:54px;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(180deg,#7a1730,#5c1220);
   border:2px solid var(--red);border-radius:12px;
-  color:#fff;font-size:13.5px;font-weight:800;line-height:1.5;
+  color:#fff;font-size:13px;font-weight:800;line-height:1.45;
   box-shadow:0 0 16px rgba(255,45,85,.55);
 }
 .multitabnotice strong{color:#ffd166}
-.multitabnotice[hidden]{display:none}
+.multitabnotice[hidden]{display:flex;visibility:hidden}
 html.view-data .multitabnotice{display:none}
 
 /* ===== side / tabs ===== */
@@ -888,7 +891,7 @@ html.density-l .hist{font-size:15px}
 
 <!-- 筐体の外側: ゲーム用ボタン・案内・表示サイズの下部バー -->
 <div class="gamebar" aria-label="ゲーム設定">
-  <div class="multitabnotice" id="multiTabNotice" role="alert" hidden><strong>別タブでも開いています。</strong>オートが止まる・進行が切り替わることがあるため、使わないタブを閉じてください</div>
+  <div class="multitabnotice" id="multiTabNotice" role="alert" aria-hidden="true" hidden><span><strong>別タブでも開いています。</strong>使わないタブを閉じてください（オート停止・進行切替の原因）</span></div>
   <div class="msgline" id="msg">MAX BET → レバーでスタート（レバーだけでも回ります）</div>
   <div class="refillnotice" id="refillNotice" role="alert" hidden>
     <span>CREDIT不足です。CREDITを補充してください</span>
@@ -956,7 +959,7 @@ html.density-l .hist{font-size:15px}
     <ul>
       <li>MAX BET（3枚）→ レバーを下に引く／タップで回転。レバーだけでも自動でベットして回ります。スペースキーでも回転できます。</li>
       <li>停止ボタンはどの順番でも押せます（AT中のケーキ揃いだけ押し順ナビあり。ナビ無視でペナルティ区間）。リールは実機同様の21コマ配列（リールごとに配列・位相が異なります）で、停止ボタンを押すと最大4コマ滑って内部役を引き込みます。ケーキとむーちゃんは配列上どこで押しても4コマ以内に届く配置で、レア役は4コマで届かない時だけ金色に光る強い引き込み（例外スベリ）で必ず揃えます。目押しで取りこぼすことはありません。ハズレ時は偶然の揃いや左カニが出ないよう停止制御されます。</li>
-      <li>データはこの端末に保存され、リロードしても続きから遊べます。日付が変わると本日のデータは区切られます（AT／CZ／おかわりチャンスの途中では通常時に戻るまで前日のデータ・設定で継続し、連続演出の途中では区切られて連続演出は消えます）。「データリセット」は確認のため2回押しで実行し、MV診断のテスト再生も止まります。オート中・ゲーム進行中はリセットできないので、オートを止めてゲームが終わってから押してください。</li>
+      <li>データはこの端末に保存され、リロードしても続きから遊べます。日付が変わると本日のデータは区切られます（AT／CZ／おかわりチャンスの途中では通常時に戻るまで前日のデータ・設定で継続し、連続演出の途中では区切られて連続演出は消えます）。「データリセット」は確認のため2回押しで実行し、MV診断のテスト再生も止まります。同じ画面のパネルからはオート中・ゲーム進行中はリセットできないので、オートを止めてゲームが終わってから押してください。別ウィンドウのデータ表示機からはゲーム進行中でも押せますが、その場合は進行中のゲームが終わった直後にリセットが実行されます（オートも止まります）。</li>
       <li>オート・高速プレイ対応。CREDIT補充は手動のみです。CREDIT残高が100以下になると「CREDIT補充 +1000」ボタンが表示され、押したときだけ無料で補充されます。残高が3未満でベットできない場合は自動補充はされず、補充の案内が出ます（オート中も不足した時点でオートが止まります）。補充した分は投資として差枚に残るので、補充で差枚が増えることはありません。</li>
       <li>データ表示機はデフォルトで表示されます（閉じるとその状態が保存され、次回も閉じた状態で開きます）。データカウンタ・スランプグラフ・AT履歴・解析・遊び方・MV診断・シミュレータは「データ表示機」ボタンで同じ画面内に開閉できます（パネル上部の「別ウィンドウ」で別ウィンドウに切り出すこともできます）。筐体の表示サイズは下部のスライダー（50%〜150%）または「フィット」（ウィンドウに自動フィット）で変更でき、次回も維持されます。データ表示機の文字サイズも小／標準／大で変更できます。対応ブラウザでは、開いている間はオート中でもスマホ画面が自動で暗くならないよう画面点灯を維持します（タブを離れると解除され、戻ると再び有効になります。非対応のブラウザでは端末側の画面消灯設定に従います）。</li>
       <li><b>キー割り当て</b>（キーボード）：<b>スペース</b>＝レバー／停止／ジャッジ、<b>J</b>＝左リール停止、<b>K</b>＝中リール停止、<b>L</b>＝右リール停止（押し順ナビ・ペナルティ判定は停止ボタンと同じです）、<b>A</b>＝オートON／OFF、<b>F</b>＝高速ON／OFF。音量・表示サイズのスライダーを触った後や、MV映像をタップした後でもそのまま効きます。</li>
@@ -1398,6 +1401,7 @@ function reconcileSettingRecord(incoming){
    今日の日付と設定値があれば、その設定を今日の分として引き継げる。 */
 function salvageSettingFromSave(date){
   var keys=["sakuna-sumasuro-v2","sakuna-sumasuro-pending-v1"];
+  var unplayed=null;
   for(var i=0;i<keys.length;i++){
     try{
       var raw=localStorage.getItem(keys[i]);
@@ -1407,11 +1411,16 @@ function salvageSettingFromSave(date){
       var ddate=(d&&typeof d.date==="string")?d.date:
         (d&&d.pending&&typeof d.pending.storedDate==="string")?d.pending.storedDate:null;
       if(st&&ddate===date&&typeof st.setting==="number"&&
-         st.setting>=0&&st.setting<=5&&Math.floor(st.setting)===st.setting)
-        return {setting:st.setting,played:(st.totalGames||0)>0};
+         st.setting>=0&&st.setting<=5&&Math.floor(st.setting)===st.setting){
+        /* セーブ本体が今日0Gでも、進行中側に今日遊んだ記録があれば
+           そちらを優先する (2026-12-13 修正: 以前は本体の0Gで
+           打ち切って進行中側を見落とし、設定を抽選し直していた) */
+        if((st.totalGames||0)>0) return {setting:st.setting,played:true};
+        if(!unplayed) unplayed={setting:st.setting,played:false};
+      }
     }catch(e){}
   }
-  return null;
+  return unplayed;
 }
 var LEGACY_SETTING_LAST_DATE="2026-12-13"; /* 従来共通設定の引き継ぎ期限 (切替日当日まで) */
 function dailySetting(now){
@@ -1988,7 +1997,6 @@ function setBgmDuck(f){
 function bgmRestoreOnVisible(){
   try{
     if(typeof mv!=="undefined"&&mv&&mv.on&&!mv.blocked&&mv.sceneKey&&
-       !mvTestActive()&&
        (mv.wasPlayingOnHide||mv.wasLoadingOnHide||
         (!mv.playing&&!mv.playingAt&&mv.watchTimer))){
       setBgmDuck(0); return;
@@ -2077,6 +2085,14 @@ var VIEW_DATA=document.documentElement.classList.contains("view-data");
    発火は結果開示側 (finishGame) に寄せ、抽選コア step() には
    フックを置かないのでシミュレータでは送られない。 */
 var gaPlayStarted=false, gaAutoStarted=false;
+/* play_start は読込後最初のゲームで1回。進行中ゲーム復元時も
+   遷移イベント (finishGame) より前に送る (2026-12-13 修正:
+   以前は復元ゲームでは送られず、次ゲーム開始時に遷移イベントの
+   後から送られていた)。gtag 未読込で送れなかった場合は
+   finishGame 側で遷移イベントの前に再試行する。 */
+function ensureGaPlayStart(){
+  if(!gaPlayStarted&&gaEvent("play_start")) gaPlayStarted=true;
+}
 function gaEvent(name,params){
   try{
     if(VIEW_DATA) return false;
@@ -2175,13 +2191,28 @@ function presShort(){ return (auto||fast)&&!mvSlowdown(); }
 function mvPremiereScene(){
   return typeof mv!=="undefined"&&!!mv&&mv.on&&!mv.blocked&&mv.sceneKey==="premiere";
 }
+/* 高さが変わるUI変化 (MV表示時のLCD min-height、高速ボタン
+   ラベルの折り返し等) でフィット倍率を合わせ直す */
+var fitRecalcQueued=false;
+function queueFitRecalc(){
+  if(VIEW_DATA||!uiPrefs.fit||fitRecalcQueued) return;
+  fitRecalcQueued=true;
+  var run=function(){
+    fitRecalcQueued=false;
+    if(typeof applyCabinetScale==="function") applyCabinetScale();
+    var bar=document.querySelector(".gamebar");
+    if(bar&&typeof lastGamebarH!=="undefined") lastGamebarH=bar.offsetHeight;
+  };
+  if(typeof requestAnimationFrame==="function") requestAnimationFrame(run);
+  else run();
+}
 function renderSpeedBtn(){
   var b=$("speedBtn"); if(!b) return;
   b.classList.toggle("on",fast);
   b.setAttribute("aria-pressed",fast?"true":"false");
   var label=(fast&&mvSlowLatch)?"高速（MV中は通常速度）"
     :(fast&&mvPremiereScene())?"高速（プレミア中も高速）":"高速";
-  if(b.textContent!==label) b.textContent=label;
+  if(b.textContent!==label){ b.textContent=label; queueFitRecalc(); }
 }
 function setMvSlowLatch(v){
   mvSlowLatch=!!v;
@@ -2210,7 +2241,22 @@ var storedDate=null, prevDay=null, saveFailed=false, restoredMsg=null;
    採用する。内容が変わっていない保存 (タブを離れた時など) は
    書き直さないので、放置タブが新しい進行を古い状態で上書きする
    経路も塞げる。明示リセットだけは force で上書きする。 */
-var TAB_ID="tab-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*4294967296).toString(36);
+/* TAB_ID は sessionStorage に保持し、同じタブの再読込では同じ所有者
+   として進行中ゲームを復元できるようにする (2026-12-13 修正)。
+   タブ複製で sessionStorage ごと複写された場合は、presence の
+   instance 照合で片方が新しいIDへ移る。使えない環境は読込ごとのID。 */
+var TAB_INSTANCE_ID="inst-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*4294967296).toString(36);
+var TAB_ID=(function(){
+  try{
+    var saved=sessionStorage.getItem("sakuna-sumasuro-tab-id");
+    if(saved&&/^tab-[a-z0-9-]+$/.test(saved)) return saved;
+    var id="tab-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*4294967296).toString(36);
+    sessionStorage.setItem("sakuna-sumasuro-tab-id",id);
+    return id;
+  }catch(e){
+    return "tab-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*4294967296).toString(36);
+  }
+})();
 var lastSaveRev=0, lastKnownSaveFps=[], pendingExternalSave=false;
 var saveWarnMsgShown=false, pendingSaveWarned=false;
 function stableStringify(v){
@@ -2346,10 +2392,18 @@ function adoptExternalSave(){
     if(rawA){ var pa=JSON.parse(rawA); adoptedResetAt=(pa&&pa.resetAt)||0; }
   }catch(e){}
   disarmResetButtons(); /* 別タブ採用後もリセット確認の武装を残さない */
+  /* 旧告知・CZ突入予約・終了画面保持・タイマーを残さない
+     (2026-12-13 修正: リセット時と同様に片付けてから採用する。
+     採用は進行中でない時だけなのでジャッジ／フリーズは無い) */
+  if(typeof clearStalePresentation==="function") clearStalePresentation();
+  hypeShownLevel=0;
   if(auto){ auto=false; var ab=$("autoBtn");
     if(ab){ ab.classList.remove("on"); ab.setAttribute("aria-pressed","false"); } }
   loadData();
   betPlaced=false; dispSnap=null; currentEv=null; naviOrder=null;
+  setMood("base");
+  setBubble(pick(s.mode==="at"?LINES.at:s.mode==="cz"?LINES.cz:
+    s.mode==="pullback"?LINES.pull:LINES.normal));
   renderHistory(); refreshDisplay(); updateStopButtons();
   rememberRevealed(); /* 開示済みスナップショットも採用後の状態へ更新する */
   if(queuedReset&&adoptedResetAt>=queuedAt&&queuedAck)
@@ -2443,6 +2497,124 @@ function applyNewDay(){
   refreshSettingMigrationNote(); /* 日付跨ぎで移行注記を翌日へ残さない */
 }
 var overlayTimer=null, cutinTimer=null, czEntryTimer=null, stageSeTimer=null;
+/* 告知・カットイン・CZ突入タイマーは非表示中は進めず、残り時間で
+   復帰後に再開する (2026-12-13 修正: 以前は裏で期限が過ぎて、
+   戻った時には告知が消えていた／CZ突入演出が裏で終わっていた) */
+var overlayDeadline=0, overlayRemaining=null;
+var cutinDeadline=0, cutinRemaining=null;
+var czEntryDeadline=0, czEntryRemaining=null, czEntryCallback=null;
+function armOverlayTimer(ms){
+  clearTimeout(overlayTimer); overlayTimer=null;
+  overlayRemaining=ms;
+  if(document.visibilityState==="hidden") return;
+  overlayDeadline=Date.now()+ms;
+  overlayTimer=setTimeout(function(){
+    overlayTimer=null; overlayRemaining=null; overlayDone();
+  },ms);
+}
+function armCutinTimer(ms){
+  clearTimeout(cutinTimer); cutinTimer=null;
+  cutinRemaining=ms;
+  if(document.visibilityState==="hidden") return;
+  cutinDeadline=Date.now()+ms;
+  cutinTimer=setTimeout(function(){
+    cutinTimer=null; cutinRemaining=null; $("cutin").className="cutin";
+  },ms);
+}
+function armCzEntryTimer(ms,fn){
+  clearTimeout(czEntryTimer); czEntryTimer=null;
+  czEntryRemaining=ms; czEntryCallback=fn;
+  if(document.visibilityState==="hidden") return;
+  czEntryDeadline=Date.now()+ms;
+  czEntryTimer=setTimeout(function(){
+    czEntryTimer=null; czEntryRemaining=null;
+    var cb=czEntryCallback; czEntryCallback=null;
+    if(cb) cb();
+  },ms);
+}
+function clearCzEntryTimer(){
+  clearTimeout(czEntryTimer); czEntryTimer=null;
+  czEntryRemaining=null; czEntryCallback=null;
+}
+/* ステージ変化LED/SE・大上乗せLED等の単発タイマーも同じく保留する */
+var presTimeouts={};
+function armPresTimeout(name,ms,cb){
+  clearPresTimeout(name);
+  var entry={timer:null,deadline:0,remaining:ms,cb:cb};
+  presTimeouts[name]=entry;
+  if(document.visibilityState==="hidden") return;
+  entry.deadline=Date.now()+ms;
+  entry.timer=setTimeout(function(){
+    delete presTimeouts[name]; cb();
+  },ms);
+}
+function clearPresTimeout(name){
+  var entry=presTimeouts[name];
+  if(entry&&entry.timer) clearTimeout(entry.timer);
+  delete presTimeouts[name];
+}
+var addCountState=null, bigAddCountState=null;
+function startAddCountInterval(){
+  if(!addCountState||addCountTimer) return;
+  addCountTimer=setInterval(function(){
+    var st=addCountState; if(!st){ clearInterval(addCountTimer); addCountTimer=null; return; }
+    st.cur=Math.min(st.n,st.cur+st.inc);
+    $("addpop").textContent="+"+st.cur+"枚";
+    if(st.cur>=st.n){ clearInterval(addCountTimer); addCountTimer=null; addCountState=null; }
+  },addCountState.stepMs);
+}
+function startBigAddCountInterval(){
+  if(!bigAddCountState||bigAddCountTimer) return;
+  bigAddCountTimer=setInterval(function(){
+    var st=bigAddCountState;
+    if(!st){ clearInterval(bigAddCountTimer); bigAddCountTimer=null; return; }
+    st.cur=Math.min(st.n,st.cur+st.inc);
+    $("bigText").textContent="大上乗せ +"+st.cur+"枚！";
+    if(st.cur>=st.n){ clearInterval(bigAddCountTimer); bigAddCountTimer=null; bigAddCountState=null; }
+  },bigAddCountState.stepMs);
+}
+function pausePresentationTimers(){
+  var now=Date.now();
+  if(overlayTimer){ overlayRemaining=Math.max(0,overlayDeadline-now);
+    clearTimeout(overlayTimer); overlayTimer=null; }
+  if(cutinTimer){ cutinRemaining=Math.max(0,cutinDeadline-now);
+    clearTimeout(cutinTimer); cutinTimer=null; }
+  if(czEntryTimer){ czEntryRemaining=Math.max(0,czEntryDeadline-now);
+    clearTimeout(czEntryTimer); czEntryTimer=null; }
+  for(var name in presTimeouts){
+    var entry=presTimeouts[name];
+    if(entry.timer){ entry.remaining=Math.max(0,entry.deadline-now);
+      clearTimeout(entry.timer); entry.timer=null; }
+  }
+  if(addCountTimer){ clearInterval(addCountTimer); addCountTimer=null; }
+  if(bigAddCountTimer){ clearInterval(bigAddCountTimer); bigAddCountTimer=null; }
+}
+function resumePresentationTimers(){
+  if(document.visibilityState==="hidden") return;
+  if(overlayRemaining!==null&&!overlayTimer&&
+     $("bigoverlay").classList.contains("show")){
+    var ms=overlayRemaining;
+    if(atEndOverlayUntil) atEndOverlayUntil=Date.now()+ms;
+    armOverlayTimer(ms);
+  }
+  if(cutinRemaining!==null&&!cutinTimer&&
+     $("cutin").classList.contains("show"))
+    armCutinTimer(cutinRemaining);
+  if(czEntryRemaining!==null&&!czEntryTimer&&czEntryCallback)
+    armCzEntryTimer(czEntryRemaining,czEntryCallback);
+  Object.keys(presTimeouts).forEach(function(name){
+    var entry=presTimeouts[name];
+    if(entry&&!entry.timer){
+      if(name==="stageLed"&&typeof stageLedUntil!=="undefined")
+        stageLedUntil=Date.now()+entry.remaining;
+      if(name==="bigAddFx"&&typeof bigAddLedUntil!=="undefined")
+        bigAddLedUntil=Date.now()+entry.remaining;
+      armPresTimeout(name,entry.remaining,entry.cb);
+    }
+  });
+  if(addCountState) startAddCountInterval();
+  if(bigAddCountState) startBigAddCountInterval();
+}
 var bigAddCountTimer=null, bigAddFxTimer=null, bigAddLedUntil=0;
 /* AT終了画面とオート次ゲーム予約 (2026-12-13 修正): 終了画面の
    表示期限 (手動保持中は hold) を覚え、表示中にオートをONにしても
@@ -2450,7 +2622,7 @@ var bigAddCountTimer=null, bigAddFxTimer=null, bigAddLedUntil=0;
    始める。次ゲームタイマーは世代管理し、オート切替・手動開始・
    リセットで旧タイマーを無効化する (切替前の予約が後から割り込んで
    終了画面を切ったり二重に始めたりしない)。 */
-var atEndOverlayUntil=0, atEndOverlayHold=false;
+var atEndOverlayUntil=0, atEndOverlayHold=false, atEndOverlayWasHold=false;
 var autoNextTimer=null, autoNextGen=0;
 function cancelAutoNextGame(){
   autoNextGen++;
@@ -2467,10 +2639,11 @@ function scheduleAutoNextGame(delay){
 }
 function markAtEndOverlay(ms){
   atEndOverlayHold=!ms;
+  atEndOverlayWasHold=false;
   atEndOverlayUntil=ms?Date.now()+ms:0;
 }
 function clearAtEndOverlayMark(){
-  atEndOverlayHold=false; atEndOverlayUntil=0;
+  atEndOverlayHold=false; atEndOverlayWasHold=false; atEndOverlayUntil=0;
 }
 /* AT終了画面が表示中なら、オート開始までの待ち時間 (ms) を返す。
    手動保持中は切替時点から2.0秒表示へ移し、その期限まで待つ。
@@ -2480,11 +2653,13 @@ function atEndOverlayAutoWait(){
   if(!ov||!ov.classList.contains("show")) return -1;
   if(atEndOverlayHold){
     atEndOverlayHold=false;
+    atEndOverlayWasHold=true; /* 2秒以内にオートOFFへ戻したら手動保持へ復帰 */
     atEndOverlayUntil=Date.now()+2000;
-    clearTimeout(overlayTimer);
-    overlayTimer=setTimeout(overlayDone,2000);
+    armOverlayTimer(2000);
     return 2000;
   }
+  if(overlayRemaining!==null&&!overlayTimer)
+    return overlayRemaining>0?overlayRemaining:-1; /* 非表示で保留中 */
   if(atEndOverlayUntil>0){
     var remain=atEndOverlayUntil-Date.now();
     return remain>0?remain:-1;
@@ -2817,17 +2992,28 @@ function defaultBubbleLine(mode,tokkaLeft,sinceAT){
     line=pool[(pool.indexOf(line)+1)%pool.length];
   return line;
 }
-/* ストップ時 (結果開示時) の通常セリフ更新。mode は開示後の
+/* ストップ時 (結果開示時) の通常セリフ復帰。mode は開示後の
    s.mode、tokkaLeft/sinceAT も開示後の値なので結果は漏れない。
-   回転中 (step 後・開示前) に呼んではいけない。各結果分岐が
-   期待度表示で上書きしても、ここで決めた通常セリフは覚えたまま
-   残り、次ゲーム開始時に戻せる。 */
+   回転中 (step 後・開示前) に呼んではいけない。
+   頻度は最初の頃の仕様に戻す (2026-12-13): ここでは毎ゲーム
+   新しい通常セリフへ差し替えず、覚えている通常セリフへ戻すだけ
+   にする (回転中の期待度表示を消して結果漏れを防ぐため)。
+   通常セリフ自体の差し替えは finishGame の通常分岐にある
+   16%抽選 (Math.random()<0.16) の時だけ行われる。覚えた通常
+   セリフが無い／開示後モードと合わない時だけ、そのモードの
+   通常セリフを補う (空のままにしない)。各結果分岐が期待度表示
+   で上書きしても、覚えた通常セリフは残り次ゲーム開始時に戻せる。 */
 function setBubbleLevel(level,mode){
   var el=$("bubble");
   el.className="bubble"+(level?" exp"+level:"");
   if(!level){
-    el.textContent=defaultBubbleLine(mode||s.mode,s.tokkaLeft,s.sinceAT);
-    recordNormalBubble(el.textContent,mode||s.mode);
+    var m=mode||s.mode;
+    if(lastNormalBubbleLine&&lastNormalBubbleMode===m){
+      el.textContent=lastNormalBubbleLine;
+    } else {
+      el.textContent=defaultBubbleLine(m,s.tokkaLeft,s.sinceAT);
+      recordNormalBubble(el.textContent,m);
+    }
   }
 }
 /* レバー時 (startGame、抽選前): 通常セリフは差し替えない。
@@ -3036,23 +3222,24 @@ function startFreezeShow(ev){
   });
 }
 function overlayDone(){
+  clearTimeout(overlayTimer); overlayTimer=null; overlayRemaining=null;
   $("bigoverlay").className="bigoverlay";
   clearAtEndOverlayMark();
-  clearInterval(bigAddCountTimer); /* 大上乗せカウントアップ終了 */
+  clearInterval(bigAddCountTimer); bigAddCountTimer=null; bigAddCountState=null; /* 大上乗せカウントアップ終了 */
   mvResumeAfterOverlay();
 }
 function showOverlay(big,small,gold,ms,html,extraClass){
   var ov=$("bigoverlay");
   clearAtEndOverlayMark(); /* AT終了画面の印は finishGame が表示後に付ける */
-  clearInterval(bigAddCountTimer); /* 別の告知に差し替わったら数え上げを止める */
+  clearInterval(bigAddCountTimer); bigAddCountTimer=null; bigAddCountState=null; /* 別の告知に差し替わったら数え上げを止める */
   $("bigText").textContent=big;
   if(html) $("bigSmall").innerHTML=small||""; else $("bigSmall").textContent=small||"";
   ov.className="bigoverlay show"+(gold?" gold":"")+(extraClass?" "+extraClass:"");
   placePres(ov,mvPresStripWanted());
-  clearTimeout(overlayTimer);
+  clearTimeout(overlayTimer); overlayTimer=null; overlayRemaining=null;
   /* ms=0 はタイマーで消さない保持表示 (AT終了画面の手動時)。
      次ゲーム開始時に startGame が明示的に消す。 */
-  overlayTimer=ms?setTimeout(overlayDone,ms):null;
+  if(ms) armOverlayTimer(ms);
 }
 /* モチーフカットイン: 小=弱示唆 / 大=強示唆。従来の大小・色の
    期待度対応をそのまま引き継ぐ (振り分け確率は不変)。 */
@@ -3064,8 +3251,7 @@ function showCutin(kind,label,big){
     (label?'<span class="cutinlab">'+label+"</span>":"");
   var el=$("cutin");
   el.className="cutin show"+(big?" big":"")+((kind==="duo"||kind==="pair")?" duo":"");
-  clearTimeout(cutinTimer);
-  cutinTimer=setTimeout(function(){ el.className="cutin"; },950);
+  armCutinTimer(950);
 }
 var addCountTimer=null;
 function showAdd(n,big){
@@ -3073,15 +3259,11 @@ function showAdd(n,big){
   el.className="addpop"; void el.offsetWidth;
   el.className="addpop show"+(big?" big":"");
   /* count-up: +1枚 ... +n枚 (大上乗せは大きく速く数え上げる) */
-  clearInterval(addCountTimer);
-  var cur=0, stepMs=presShort()?28:(big?45:55),
-      inc=big?(presShort()?10:5):(n>=30?2:1);
+  clearInterval(addCountTimer); addCountTimer=null;
+  addCountState={n:n,cur:0,stepMs:presShort()?28:(big?45:55),
+    inc:big?(presShort()?10:5):(n>=30?2:1)};
   el.textContent="+0枚";
-  addCountTimer=setInterval(function(){
-    cur=Math.min(n,cur+inc);
-    el.textContent="+"+cur+"枚";
-    if(cur>=n) clearInterval(addCountTimer);
-  },stepMs);
+  if(document.visibilityState!=="hidden") startAddCountInterval();
 }
 function contColor(rate){
   if(rate>=0.92) return "linear-gradient(90deg,#ff5d73,#ffd166,#7dffb0,#6fe3ff)";
@@ -3177,13 +3359,13 @@ function stageChangeFx(delayMs){
   stageLedUntil=Date.now()+ms;
   setCabinetLed("led-rainbow");
   vibrate([50,40,50,40,120]);
-  clearTimeout(stageLedTimer);
-  stageLedTimer=setTimeout(function(){
+  armPresTimeout("stageLed",ms,function(){
     stageLedUntil=0;
     if(!spinning&&!judgePending&&!freezeActive) refreshDisplay();
-  },ms);
-  clearTimeout(stageSeTimer);
-  if(delayMs) stageSeTimer=setTimeout(seStageChange,delayMs); else seStageChange();
+  });
+  if(delayMs) armPresTimeout("stageSe",delayMs,seStageChange);
+  else if(document.visibilityState!=="hidden") seStageChange();
+  else armPresTimeout("stageSe",0,seStageChange);
 }
 /* 大上乗せ (+60枚以上) 告知 (2026-12-12「切り替わらないようにしつつ
    大上乗せが来てることがわかりやすく」): 旧・8秒だけ『アピっちゃう
@@ -3199,23 +3381,19 @@ function stageChangeFx(delayMs){
 function bigAddFx(n,sub){
   var ms=presShort()?950:1700;
   showOverlay("大上乗せ +0枚！",sub||"",true,ms,false,"bigadd");
-  var cur=0, inc=presShort()?10:5, stepMs=presShort()?28:45;
-  bigAddCountTimer=setInterval(function(){
-    cur=Math.min(n,cur+inc);
-    $("bigText").textContent="大上乗せ +"+cur+"枚！";
-    if(cur>=n) clearInterval(bigAddCountTimer);
-  },stepMs);
+  clearInterval(bigAddCountTimer); bigAddCountTimer=null;
+  bigAddCountState={n:n,cur:0,inc:presShort()?10:5,stepMs:presShort()?28:45};
+  if(document.visibilityState!=="hidden") startBigAddCountInterval();
   seBigAdd();
   vibrate([70,50,70,50,180]);
   bigAddLedUntil=Date.now()+ms;
   setCabinetLed("led-rainbow");
   $("infobar").classList.add("bigadd");
-  clearTimeout(bigAddFxTimer);
-  bigAddFxTimer=setTimeout(function(){
+  armPresTimeout("bigAddFx",ms,function(){
     bigAddLedUntil=0;
     $("infobar").classList.remove("bigadd");
     if(!spinning&&!judgePending&&!freezeActive) refreshDisplay();
-  },ms);
+  });
 }
 /* リセット後の旧告知残存防止 (2026-12-13 修正): 表示中の告知と
    関連タイマーを全て消す。CZ突入暗転の予約・大上乗せ/到達LED・
@@ -3223,14 +3401,15 @@ function bigAddFx(n,sub){
    出たり残ったりしないようにする。 */
 function clearStalePresentation(){
   cancelAutoNextGame(); clearAtEndOverlayMark();
-  clearTimeout(overlayTimer); overlayTimer=null;
-  clearTimeout(cutinTimer); cutinTimer=null;
-  clearTimeout(czEntryTimer); czEntryTimer=null;
-  clearTimeout(stageLedTimer); stageLedTimer=null; stageLedUntil=0;
-  clearTimeout(stageSeTimer); stageSeTimer=null;
-  clearTimeout(bigAddFxTimer); bigAddFxTimer=null; bigAddLedUntil=0;
-  clearInterval(bigAddCountTimer); bigAddCountTimer=null;
+  clearTimeout(overlayTimer); overlayTimer=null; overlayRemaining=null;
+  clearTimeout(cutinTimer); cutinTimer=null; cutinRemaining=null;
+  clearCzEntryTimer();
+  clearPresTimeout("stageLed"); stageLedUntil=0;
+  clearPresTimeout("stageSe");
+  clearPresTimeout("bigAddFx"); bigAddLedUntil=0;
+  clearInterval(bigAddCountTimer); bigAddCountTimer=null; bigAddCountState=null;
   if(typeof addCountTimer!=="undefined"){ clearInterval(addCountTimer); addCountTimer=null; }
+  addCountState=null;
   if(typeof motifReactTimer!=="undefined"){ clearTimeout(motifReactTimer); motifReactTimer=null; }
   if(typeof clearJudgeTimeout==="function") clearJudgeTimeout();
   if(typeof cancelFreezeShow==="function"){ cancelFreezeShow(); freezeActive=false; }
@@ -3533,9 +3712,16 @@ function refillCoins(){
   var ae=document.activeElement;
   var refillFocusedId=(ae&&(ae.id==="refillBtn"||ae.id==="refillBtn2"))?ae.id:null;
   baseCredit+=1000; /* shownDiff 不変＝投資として差枚に反映される */
-  if(spinning||judgePending||freezeActive) writePending();
+  var pendingBlocked=false;
+  if(spinning||judgePending||freezeActive)
+    pendingBlocked=(writePending()==="blocked");
   seRefill(); vibrate(30); /* 補充は通常のコイン音のみ (当たり演出は確定音側) */
-  setMsg("CREDITを1000補充しました（無料・差枚はそのままです）");
+  /* 回転中の補充で別タブ競合の警告が出た場合は、成功メッセージで
+     上書きせず警告を残す (2026-12-13 修正) */
+  if(pendingBlocked||pendingExternalSave)
+    setMsg("CREDITを1000補充しました。別タブで進行が更新されています。このゲームの終了後にそちらを反映します（このタブの結果で上書きしません）");
+  else
+    setMsg("CREDITを1000補充しました（無料・差枚はそのままです）");
   refreshDisplay(); saveData();
   /* 補充で押したボタンが消えたらフォーカスをレバーへ移す。案内側
      (refillBtn2) は案内ごと消えるため、残高がまだ100以下で
@@ -3612,7 +3798,7 @@ function startGame(){
   disarmResetButtons();
   cancelAutoNextGame(); /* 手動開始で旧・次ゲーム予約を無効化する */
   if($("bigoverlay").classList.contains("show")) overlayDone(); /* 保持中のAT終了画面等はレバーONで消す */
-  if(czEntryTimer){ clearTimeout(czEntryTimer); czEntryTimer=null; setFreezeShow(false); }
+  if(czEntryTimer||czEntryCallback){ clearCzEntryTimer(); setFreezeShow(false); }
   /* --- presentation director: peek ahead for 前兆/連続演出 --- */
   var peek=peekEvents(3);
   var isHit=function(e){ return !!(e.czStart||e.atStart); };
@@ -3646,7 +3832,7 @@ function startGame(){
     sinceAT:s.sinceAT,points:s.points};
   pendingPrePayload=publicSnapshotPayload(); /* 開示前の表示・データ表示機用 */
   var ev=step(s,gameRng);
-  if(!gaPlayStarted&&gaEvent("play_start")) gaPlayStarted=true;
+  ensureGaPlayStart();
   ev._czFinal=czFinal;
   ev._penalty=(modeBefore==="at"&&penaltyLeft>0);
   currentEv=ev;
@@ -3766,6 +3952,25 @@ function applyMispushCorrection(ev){
     /* 実払い出しでは19,000枚に届いていない: コンプリート取消 */
     completeUndone=true;
     s.completeCount=Math.max(0,s.completeCount-1);
+    if(ev.yuriSummary.games>=YURI_MAX){
+      /* 同じゲームが有利区間4,000G目でもある場合、コンプリートを
+         取り消しても上限強制終了 (cap4000) は成立する
+         (2026-12-13 修正: 以前は上限まで消えて4,001G目が遊べた)。
+         中断扱い (CZ・おかわり) は cap4000 でも同じなので残し、
+         AT終了記録は実払い出しへ直す。セット継続と重なった場合は
+         継続を成立させず、消化したセット数へ戻す。 */
+      ev.yuriEnd="cap4000";
+      ev.yuriSummary={games:ev.yuriSummary.games,
+        diff:ev.yuriSummary.diff+delta,reason:"cap4000"};
+      s.yuriActive=false; s.yuriGames=0; s.yuriDiff=0;
+      s.mode="normal"; s.pullLeft=0; s.czLeft=0; s.tokkaLeft=0;
+      s.czFromPullback=false;
+      if(ev.atEnd){
+        ev.atEnd.diff+=delta; s.atDiffTotal+=delta;
+        s.maxATDiff=Math.max(ev.atEnd.prevMax||0,ev.atEnd.diff);
+      }
+      if(ev.setContinue){ s.atSet--; ev.setContinue=null; ev.setDiff=null; }
+    } else {
     /* コンプリート取消なら中断扱いも取り消す (CZ・おかわりは継続する) */
     if(ev.czInterrupted){ s.czInterrupted=Math.max(0,(s.czInterrupted||0)-1); ev.czInterrupted=false; }
     if(ev.pullbackInterrupted){ s.pullbackInterrupted=Math.max(0,(s.pullbackInterrupted||0)-1); ev.pullbackInterrupted=false; }
@@ -3797,6 +4002,7 @@ function applyMispushCorrection(ev){
          tokkaLeft が復元されず、継続したATでケーキタイムが消えた) */
       s.mode="at"; s.atLeftDiff=corrected;
       if(typeof ev.tokkaLeftAfter==="number") s.tokkaLeft=ev.tokkaLeftAfter;
+    }
     }
   } else {
     if(s.yuriActive) s.yuriDiff+=delta;
@@ -4056,6 +4262,7 @@ function finishGame(){
   var overlapNote=[addNote,tokkaNote].filter(Boolean).join("　");
   /* GA4イベント (結果開示時点・同一ゲームで1回だけ)。復元された
      AT/CZ途中状態では遷移イベント自体が発生しないので再送されない。 */
+  ensureGaPlayStart(); /* 復元ゲームでも遷移イベントより先に送る */
   if(!ev._gaSent){
     ev._gaSent=true;
     if(ev._freeze) gaEvent("freeze");
@@ -4155,14 +4362,12 @@ function finishGame(){
     placePres($("freezeLayer"),false);
     $("freezeBig").textContent=""; $("freezeSmall").textContent="";
     setFreezeShow(true);
-    clearTimeout(czEntryTimer);
-    czEntryTimer=setTimeout(function(){
-      czEntryTimer=null;
+    armCzEntryTimer(presShort()?220:520,function(){
       setFreezeShow(false);
       if(!mvPlaying()) setBgmDuck(1);
       showCutin("pair","お給仕チャンス！",true);
       showOverlay("お給仕チャンス！",(ev.cycleWin?"猫濃度MAX！":"")+"12G間・成功でAT確定",false,presShort()?900:1500);
-    },presShort()?220:520);
+    });
     seCZ(); setMood("surprise"); motifReact(2); setBubble(pick(LINES.cz),2);
     setCabinetLed("led-cz"); vibrate([40,50,40]);
     msg=(ev.cycleWin?"猫濃度MAXから":"")+"CZ「お給仕チャンス」突入！";
@@ -4372,6 +4577,20 @@ function renderHistory(){
 var PENDING_KEY="sakuna-sumasuro-pending-v1";
 var pendingPrePayload=null, pendingRestored=false, pendingDisp=null;
 var currentGameId=null, currentGameStartedAt=0;
+var pendingOwned=false; /* このタブが進行中キーの所有者か */
+/* 他タブ所有の進行中ゲームは、所有者が生きている間は上書き・消去・
+   復元しない (2026-12-13 修正: 以前は自分の開始より古い保存だと
+   ジャッジ／フリーズ待機中の他タブ分を上書き・削除していた)。
+   所有者は5秒ごとに保存を更新するので、presence で相手が見えるか
+   最終保存から2分以内なら生存とみなす。閉じたタブの残存分は
+   期限切れ後に上書き・復元できる (永久に復元不能にはならない)。 */
+var PENDING_EXPIRY_MS=120000;
+function pendingOwnerBlocks(d){
+  if(!d||!d.pending||!d.owner||d.owner===TAB_ID) return false;
+  if(d.gameId&&currentGameId&&d.gameId===currentGameId) return false;
+  if(typeof presencePeers!=="undefined"&&presencePeers[d.owner]) return true;
+  return Date.now()-(d.savedAt||0)<PENDING_EXPIRY_MS;
+}
 function captureDisp(){
   var cab=document.querySelector(".cabinet");
   var led=(cab.className.match(/led-[a-z]+/)||[""])[0];
@@ -4440,17 +4659,14 @@ function applyDisp(d){
   drawGraph(); /* 差枚履歴は開始時点のもの */
 }
 function writePending(){
-  if(VIEW_DATA||!currentEv||!spinning) return;
-  /* 別タブが自分より後に始めた進行中ゲームは上書きしない
-     (2026-12-13 修正: 2タブ同時プレイで進行中キーが競合していた。
-     自分の開始より前の残存分は、閉じたタブのものとして上書きする) */
+  if(VIEW_DATA||!currentEv||!spinning) return false;
   try{
     var raw0=localStorage.getItem(PENDING_KEY);
     if(raw0){ var d0=JSON.parse(raw0);
-      if(d0&&d0.pending&&d0.owner&&d0.owner!==TAB_ID&&
-         d0.gameId!==currentGameId&&(d0.savedAt||0)>currentGameStartedAt){
+      if(pendingOwnerBlocks(d0)){
+        pendingOwned=false;
         warnExternalSave();
-        return;
+        return "blocked";
       } }
   }catch(e){}
   try{
@@ -4473,12 +4689,20 @@ function writePending(){
       }
     }));
     pendingSaveWarned=false;
+    pendingOwned=true;
+    return true;
   }catch(e){
     if(!pendingSaveWarned){ pendingSaveWarned=true;
       warnSaveFailure("進行中ゲームの保存に失敗しました。リロードするとこのゲームを復元できない場合があります"); }
+    return false;
   }
 }
-function clearPending(){
+/* 所有者ハートビート: ジャッジ／フリーズ待機中も保存時刻を更新し、
+   他タブに「所有者が生きている」と分かるようにする */
+if(!VIEW_DATA) setInterval(function(){
+  if(pendingOwned&&spinning&&currentEv) writePending();
+},5000);
+function clearPending(force){
   /* 進行中分だけ消す。RNG位置は残し、ゲーム間の再読込でも抽選列を
      変えない。データ表示機のリセットでも同じ扱い (筐体のRNG位置を
      データ表示機側の乱数で上書きしない)。 */
@@ -4486,14 +4710,15 @@ function clearPending(){
   try{
     var raw=localStorage.getItem(PENDING_KEY);
     if(raw){ var d=JSON.parse(raw);
-      if(d&&d.pending&&d.owner&&d.owner!==TAB_ID&&
-         d.gameId!==currentGameId&&(d.savedAt||0)>currentGameStartedAt)
-        return; /* 別タブの進行中ゲームは消さない */
+      if(!force&&pendingOwnerBlocks(d))
+        return false; /* 別タブの進行中ゲームは消さない (明示リセットのみ force) */
       if(d&&typeof d.rngState==="number") rng=d.rngState; }
   }catch(e){}
+  pendingOwned=false;
   try{
     localStorage.setItem(PENDING_KEY,JSON.stringify(
       {v:1,rngState:rng,savedAt:Date.now(),owner:TAB_ID,pending:null}));
+    return true;
   }catch(e){
     if(!pendingSaveWarned){ pendingSaveWarned=true;
       warnSaveFailure("進行中ゲームの保存に失敗しました。リロードするとこのゲームを復元できない場合があります"); }
@@ -4522,6 +4747,9 @@ function restorePending(){
   var d=null;
   try{ d=JSON.parse(raw); }catch(e){ return false; }
   if(!d||d.v!==1) return false;
+  /* 他タブが待機中の進行中ゲームは復元しない (自分のもの・所有者
+     不明・期限切れ残存分だけが対象)。RNG位置も取り込まない。 */
+  if(pendingOwnerBlocks(d)) return false;
   if(typeof d.rngState==="number") rngState=d.rngState>>>0;
   var p=d.pending;
   if(!p||!p.ev||!p.s||!p.dispSnap) return false;
@@ -4592,6 +4820,13 @@ function restorePending(){
     currentEv._preFinishScheduled=true;
     setTimeout(preFinish,160);
   }
+  /* 所有権をこのタブへ移す (保存内容自体は書き換えない) */
+  pendingOwned=true;
+  try{
+    d.owner=TAB_ID; d.savedAt=Date.now();
+    localStorage.setItem(PENDING_KEY,JSON.stringify(d));
+  }catch(e){}
+  ensureGaPlayStart(); /* 復元ゲームも遷移イベントより前に play_start */
   restoredMsg="進行中のゲームを復元しました（抽選はそのままです）";
   return true;
 }
@@ -4621,6 +4856,12 @@ function restorePending(){
   }
   lever.addEventListener("pointerup",end);
   lever.addEventListener("pointercancel",function(){ dragging=false; setPull(0); });
+  /* Enterキー (フォーカス時のボタン既定動作) でもレバーを引く。
+     キーボード由来の click は detail=0 で、ポインタ操作の click と
+     区別できるため二重開始にはならない (2026-12-13 修正) */
+  lever.addEventListener("click",function(e){
+    if(e.detail===0) startGame();
+  });
 })();
 $("maxbet").addEventListener("click",placeBet);
 document.querySelectorAll(".stopbtn").forEach(function(b){
@@ -4688,6 +4929,15 @@ function toggleAuto(){
      必要なら新しい予約を張り直すので、切替前のタイマーが後から
      割り込んで終了画面を切ることはない。 */
   cancelAutoNextGame();
+  if(!auto&&atEndOverlayWasHold&&
+     $("bigoverlay").classList.contains("show")&&
+     Date.now()<atEndOverlayUntil){
+    /* AT終了画面の手動保持中にオートON→2.0秒以内にOFFへ戻したら
+       手動保持へ復帰する (2026-12-13 修正: 以前は保持に戻らず
+       2.0秒で消えていた) */
+    clearTimeout(overlayTimer); overlayTimer=null; overlayRemaining=null;
+    atEndOverlayHold=true; atEndOverlayWasHold=false; atEndOverlayUntil=0;
+  }
   if(auto&&judgePending) autoJudge();
   else if(auto&&spinning&&!freezeActive) scheduleAutoStops(effFast()?120:260);
   else if(auto&&!spinning&&!freezeActive){
@@ -4835,12 +5085,17 @@ function acquireWakeLock(fromEvent){
 acquireWakeLock(true);
 document.addEventListener("pointerdown",function(){ acquireWakeLock(true); },{passive:true});
 document.addEventListener("keydown",function(){ acquireWakeLock(true); });
-window.addEventListener("focus",function(){ acquireWakeLock(true); mvResumeAfterVisible(); });
+window.addEventListener("focus",function(){
+  acquireWakeLock(true);
+  if(typeof mvCheckExpiredScenes==="function") mvCheckExpiredScenes();
+  mvResumeAfterVisible();
+});
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState==="hidden"){
     applyBgmGain(); /* 非表示中はBGMゲイン0 (裏で鳴らさない) */
     pauseJudgeTimeout(); /* ジャッジ5秒タイマーを止める */
     pauseFreezeShow(); /* フリーズ演出を止める */
+    pausePresentationTimers(); /* 告知・CZ突入タイマーを止める */
     stopLiveSeNodes(); /* 予約済みSEを止め、復帰時の一斉発音を防ぐ */
     if(AC&&AC.state==="running"){
       try{ var sp=AC.suspend(); if(sp&&sp.catch) sp.catch(function(){}); }catch(e){}
@@ -4850,21 +5105,25 @@ document.addEventListener("visibilitychange",function(){
        PAUSED 報告側で wasPlayingOnHide が立っているので消さない
        (2026-12-13 修正: 以前はここで上書きして「自分で止めていた」
        扱いになり、タブ復帰でMVが再開しなかった)。 */
-    mv.wasPlayingOnHide=mv.wasPlayingOnHide||!!(mvPlaying()&&!mvTestActive());
+    mv.wasPlayingOnHide=mv.wasPlayingOnHide||!!mvPlaying();
     /* 読み込み中 (再生未確定・ウォッチドッグ稼働中) に離れた場合も記録:
        復帰時に「自分で止めた」と誤判定して再開しない経路を塞ぐ */
     mv.wasLoadingOnHide=mv.wasLoadingOnHide||!!(mv.sceneKey&&mv.visible&&
-      !mv.playing&&!mv.playingAt&&mv.watchTimer&&!mvTestActive());
+      !mv.playing&&!mv.playingAt&&mv.watchTimer);
     mvResumeSaveNow();
+    if(pendingOwned&&spinning&&currentEv) writePending(); /* 所有者生存を更新 */
+    mvPauseForHidden(); /* 非表示中はMV自体も止める (復帰時に再開) */
     saveData();
   } else if(document.visibilityState==="visible"){
     acquireWakeLock(true);
     if(AC&&(AC.state==="suspended"||AC.state==="interrupted")){
       try{ var rp3=AC.resume(); if(rp3&&rp3.catch) rp3.catch(function(){}); }catch(e){}
     }
+    mvCheckExpiredScenes(); /* 非表示中に期限切れしたテスト／プレミアを止める */
     bgmRestoreOnVisible(); /* mvResumeAfterVisible がフラグを消費する前に判定 */
     if(typeof mv!=="undefined"&&mv&&mv.watchTimer&&mv.sceneKey&&!mv.playing)
       mvWatchStart(mv.sceneKey,mv.watchPhase||(mv.plain?"plain":"api"),true);
+    resumePresentationTimers(); /* 告知・CZ突入の残り時間を再開 */
     mvResumeAfterVisible();
     resumeFreezeShow();
     resumeJudgeTimeout();
@@ -4889,7 +5148,10 @@ window.addEventListener("pagehide",function(){
 window.addEventListener("beforeunload",function(){ mvResumeSaveNow(); saveData(); });
 window.addEventListener("pageshow",function(e){
   acquireWakeLock(true);
-  if(e.persisted){ bgmRestoreOnVisible(); mvResumeAfterVisible(true); }
+  if(e.persisted){
+    if(typeof mvCheckExpiredScenes==="function") mvCheckExpiredScenes();
+    bgmRestoreOnVisible(); mvResumeAfterVisible(true);
+  }
 });
 $("muteBtn").addEventListener("click",function(){
   muted=!muted; this.textContent=muted?"音 OFF":"音 ON";
@@ -5293,6 +5555,8 @@ var mv={on:true,ready:false,player:null,current:null,loading:false,
         watchTimer:null,watchKey:null,watchPhase:null,watchDeferred:false,seekGuardUntil:0,plainHelloTimer:null,
         testUntil:0,testPath:null,testTimer:null,loopRestartAt:0,
         pendingScrollKey:null,testRestoreOff:false,testRestoreClicking:false,
+        playerState:null,adState:null,stallMs:0,stallStage:0,
+        stallLastPos:null,stallTickAt:0,
         plainHost:"www.youtube-nocookie.com",plainHostTried:false};
 /* 「MV再生不可」を起動直後から表示しないための設計 (2026-12-12 修正):
    以前はページ読み込み時のAPIプリロードが失敗/タイムアウトしただけで
@@ -5360,6 +5624,7 @@ function mvSceneContinues(){
    seek, so leaving/returning after a loop resumes near the head of
    the song. */
 function mvLoopRestart(fromEnded){
+  if(document.visibilityState==="hidden") return false; /* 非表示中はループ再開しない */
   if(VIEW_DATA||!mv.on||!mv.visible||!mv.sceneKey) return false;
   if(!mvSceneContinues()&&Date.now()>=mv.premiereGraceUntil) return false;
   /* 画面外で曲切替が保留中 (sceneKey=新曲、再生中=旧曲) に旧曲が
@@ -5422,6 +5687,42 @@ var MV_RESUME_KEY="sakuna-sumasuro-mv-resume";
 /* 一時的なMV場面 (MV診断テスト) は、元の場面の再生位置保存を
    上書きしない。mvTestActive はその判定を兼ねる。 */
 function mvTestActive(){ return Date.now()<mv.testUntil; }
+/* 非表示化でMV自体へpauseを送る (2026-12-13 修正: 以前は止めて
+   おらず、バックグラウンド再生が続く環境ではゲーム停止中もMVだけ
+   進んでループしていた)。手動一時停止中 (playing=false) は
+   wasPlayingOnHide を立てないので復帰時に勝手に再開せず、
+   audioBlocked の無音再生はラッチを残したまま止めて復帰時に
+   無音で再開する。再生不可ラッチ中は何もしない。 */
+function mvPauseForHidden(){
+  if(VIEW_DATA||!mv.on||mv.blocked||!mv.sceneKey||!mv.visible) return;
+  mv.wasPlayingOnHide=mv.wasPlayingOnHide||!!mv.playing;
+  mv.wasLoadingOnHide=mv.wasLoadingOnHide||!!(!mv.playing&&!mv.playingAt&&mv.watchTimer);
+  mv.unmuteTriedAt=0; mv.startUnmuteSeq++; /* pauseを解除拒否と誤判定しない */
+  mv.playing=false;
+  mv.stallMs=0; mv.stallTickAt=0; mv.stallLastPos=null;
+  if(mv.plain) mvPlainCommand("pauseVideo");
+  else if(mv.ready&&mv.player){ try{ mv.player.pauseVideo(); }catch(e){} }
+}
+/* 非表示中に期限を過ぎたコンプリート30秒／診断テスト150秒を
+   復帰時に再判定して止める (2026-12-13 修正: 以前はサスペンドで
+   タイマーが失われ、戻っても曲が流れ続け／再開していた)。
+   テスト停止はレイヤー・キャプション・高速ラッチも片付ける。 */
+function mvCheckExpiredScenes(){
+  if(VIEW_DATA||document.visibilityState==="hidden") return false;
+  var now=Date.now();
+  if(mv.testPath&&mv.testUntil&&now>=mv.testUntil){
+    mvDiagTestStop("テスト再生: 150秒経過で終了（復帰時に期限を再判定）");
+    return true;
+  }
+  if(mv.premiereGraceUntil&&now>=mv.premiereGraceUntil&&
+     s.mode!=="at"&&s.mode!=="pullback"&&!(s.mode==="cz"&&s.czFromPullback)){
+    mv.premiereGraceUntil=0;
+    s.premiereSong=false;
+    mvPauseToStage();
+    return true;
+  }
+  return false;
+}
 function mvResumeClearSeed(){ mv.resumeKey=null; mv.resumeSec=0; mv.resumeApplied=false; }
 function mvResumeClear(){
   mvResumeClearSeed();
@@ -5521,7 +5822,7 @@ function mvResumeReseed(){
    場合は戻ってもMVが始まらなかった。ユーザーが自分で一時停止して
    いた場合は尊重する (forceSync のBFCache復帰と曲終了時を除く)。 */
 function mvResumeAfterVisible(forceSync){
-  if(VIEW_DATA) return;
+  if(VIEW_DATA||document.visibilityState==="hidden") return;
   if(resultHidden()) return; /* 開示時の同期で再開する。wasPlayingOnHide は消さない */
   var was=mv.wasPlayingOnHide; mv.wasPlayingOnHide=false;
   var wasLoading=mv.wasLoadingOnHide; mv.wasLoadingOnHide=false;
@@ -5532,8 +5833,16 @@ function mvResumeAfterVisible(forceSync){
     !mv.playingAt&&mv.watchTimer);
   if(mvTestActive()){
     /* 診断テスト中でも、非表示で保留したウォッチドッグは復帰時に
-       30秒へ再設定する (BGM復帰判定と食い違わせない) */
-    if(mv.on&&!mv.blocked&&mv.visible&&mv.sceneKey&&!mv.playing&&mv.watchTimer)
+       30秒へ再設定する (BGM復帰判定と食い違わせない)。
+       非表示化で止めたテスト再生は、期限内ならここで再開する。 */
+    if((was||wasLoading)&&mv.on&&!mv.blocked&&mv.visible&&mv.sceneKey&&!mv.playing){
+      if(mv.plain){ mvApplyVolume(); mvPlainCommand("playVideo"); mvPlainHello(); }
+      else if(mv.ready&&mv.player){
+        try{ if(mvIosMutedStartPending()) mv.player.mute(); mv.player.playVideo(); }catch(e){}
+      }
+      mvStampPlaySend(mv.sceneKey);
+      mvWatchStart(mv.sceneKey,mv.watchPhase||(mv.plain?"plain":"api"),true);
+    } else if(mv.on&&!mv.blocked&&mv.visible&&mv.sceneKey&&!mv.playing&&mv.watchTimer)
       mvWatchStart(mv.sceneKey,mv.watchPhase||(mv.plain?"plain":"api"),true);
     return;
   }
@@ -5642,6 +5951,14 @@ function mvTapPromptSync(){
   var iosEarly=!!(mvIsIOS()&&mv.iosMutedStart);
   var show=!!(mv.on&&mv.visible&&mv.sceneKey&&!mv.blocked&&
     (mv.audioBlocked||iosEarly)&&!mvSilentByUser());
+  /* 再試行上限到達後のクールダウン中は、タップしても効かないのに
+     促しだけ出る状態にしない (2026-12-13 修正)。再許可時点で
+     通常の促しへ戻る (800ms監視で追随。自動再試行はしない)。 */
+  var now=Date.now();
+  var cooldown=!!((mv.gestureRetries>=4&&now-mv.gestureRetryAt<30000)||
+    (mv.gesturePlayRetries>=6&&now-mv.gesturePlayRetryAt<30000));
+  var text=cooldown?"少し待ってから画面タップで音声ON":"画面タップで音声ON";
+  if(el.textContent!==text) el.textContent=text;
   if(el.hidden===!show) return;
   el.hidden=!show;
 }
@@ -5700,6 +6017,8 @@ function mvEnforceSinglePlayer(){
       mvClearPlainFrame();
     }
   }
+  if(document.visibilityState==="hidden"&&mv.on&&mv.visible&&mv.sceneKey&&mv.playing)
+    mvPauseForHidden(); /* 非表示中に再生が続いていたら止める */
   if(mvPlaying()&&bgmDuck!==0) setBgmDuck(0); /* MV再生中はオリジナルBGMを重ねない */
 }
 /* 「映像が暗いまま」fix (2026-12-12): playback is unmuted by
@@ -5948,6 +6267,83 @@ function mvMonitorAudio(){
   mv.healAttempts++;
   mvSendUnmute();
 }
+/* 再生確定後のバッファリング／ストール監視 (2026-12-13 修正:
+   以前は再生確定後に映像が固まると、MV OFF→ONまで復旧しなかった)。
+   表示中のみ、再生確定済み (playingAt>0) の場面で、状態3
+   (バッファリング) や位置停滞が15秒続いたら再生を再送し、さらに
+   15秒続いたら経路フォールバック／再読込、それでも駄目なら
+   再生不可フォールバックへ進む。広告中・手動一時停止中・
+   読込直後・シーク直後・曲末間際は誤判定しない。 */
+var MV_STALL_MS=15000;
+function mvStallReset(){
+  mv.stallMs=0; mv.stallStage=0; mv.stallLastPos=null; mv.stallTickAt=0;
+}
+function mvMonitorStall(){
+  var now=Date.now();
+  if(document.visibilityState==="hidden"||VIEW_DATA||!mv.on||!mv.visible||
+     !mv.sceneKey||mv.blocked||!mv.playingAt||mv.pendingKey||mv.restartKey){
+    mv.stallTickAt=0; return;
+  }
+  var dt=mv.stallTickAt?Math.min(2000,now-mv.stallTickAt):0;
+  mv.stallTickAt=now;
+  if(mv.playerState===2||(!mv.playing&&mv.playerState!==3)){ mvStallReset(); return; }
+  if(typeof mv.adState==="number"&&mv.adState>0){ mv.stallMs=0; mv.stallLastPos=null; return; }
+  if(now<mv.seekGuardUntil||(mv.sceneLoadAt&&now-mv.sceneLoadAt<5000)){
+    mv.stallMs=0; mv.stallLastPos=null; return;
+  }
+  var pos=null,dur=null;
+  if(mv.plain){ pos=mv.plainPos||0; }
+  else if(mv.ready&&mv.player&&mv.player.getCurrentTime){
+    try{ pos=mv.player.getCurrentTime(); }catch(e){}
+    try{ if(mv.player.getDuration) dur=mv.player.getDuration(); }catch(e){}
+  }
+  if(typeof pos!=="number"||!isFinite(pos)) return;
+  if(typeof dur==="number"&&dur>1&&dur-pos<2){ mv.stallMs=0; mv.stallLastPos=pos; return; }
+  if(mv.stallLastPos!==null&&pos>mv.stallLastPos+0.4){
+    mvStallReset(); mv.stallLastPos=pos; mv.stallTickAt=now; return;
+  }
+  if(mv.stallLastPos!==null&&pos<mv.stallLastPos-2){
+    mvStallReset(); mv.stallLastPos=pos; mv.stallTickAt=now; return; /* ループ／シーク */
+  }
+  if(mv.stallLastPos===null) mv.stallLastPos=pos;
+  mv.stallMs+=dt;
+  if(mv.stallMs<MV_STALL_MS) return;
+  mv.stallMs=0; mv.stallStage++;
+  var key=mv.sceneKey, stage=mv.stallStage;
+  var resumePos=Math.max(mvSceneStartSec(key),pos);
+  mvDiagLog("再生ストールを検知（scene="+key+"、位置"+Math.round(pos)+"秒で15秒停滞）→ 復旧段階"+stage);
+  if(stage===1){
+    mv.playing=false;
+    if(mvSilentByUser()||mv.audioBlocked||mvIosMutedStartPending()) mvSendMute();
+    else mvSendUnmute();
+    if(mv.plain){ mvPlainCommand("playVideo"); mvPlainHello(); }
+    else if(mv.ready&&mv.player){ try{ mv.player.playVideo(); }catch(e){} }
+    mvStampPlaySend(key);
+    mvWatchStart(key,mv.plain?"plain":"api",true);
+    return;
+  }
+  if(stage===2){
+    mv.playing=false; mv.playingAt=0;
+    if(mvTestActive()){
+      /* テスト中は経路を混ぜず同じ経路で再読込する */
+      if(mv.plain) mvStartPlain(key,true,resumePos,mvSilentByUser()||mv.audioBlocked);
+      else if(mv.ready&&mv.player){
+        try{ mv.player.loadVideoById({videoId:MV_VIDEOS[key].id,startSeconds:resumePos}); }catch(e){}
+        mvWatchStart(key,"api",true);
+      }
+    } else {
+      var wasAudioBlocked=mv.audioBlocked;
+      if(!mv.plain) mv.apiFailed=true;
+      mvStartPlain(key,true,resumePos,mvSilentByUser()||wasAudioBlocked);
+      /* ストール復旧の再読込で無音ラッチを勝手に解除しない */
+      if(wasAudioBlocked){ mv.audioBlocked=true; mvCaptionTitle(key); }
+    }
+    return;
+  }
+  mvStallReset();
+  if(mvTestActive()) mvDiagTestStop("テスト再生: ストールが復旧しないため終了");
+  else mvBlockedFallback(key);
+}
 /* A game gesture (lever / stop / key) is fresh user activation.
    (1) 再生中だが無音 (audioBlocked): 既存の操作時ミュート解除再試行。
    (2) A案 (2026-12-13 操作タイミング再生): MV場面が表示中で未再生の
@@ -5968,8 +6364,24 @@ var MV_GESTURE_UNMUTE_MAX=4;
    30秒経てば操作時再試行を再許可する (回数を戻すだけで、時間経過
    による自動再試行はしない。送信はあくまで操作の瞬間だけ)。 */
 var MV_GESTURE_RETRY_RESET_MS=30000;
+function mvGestureTargetOk(e){
+  /* 無関係な操作 (データパネル・タブ・リンク等) で再試行回数を
+     消費しないよう、対象を筐体・下部バーのゲーム操作と
+     ゲーム用キーに絞る (2026-12-13 修正) */
+  if(!e) return false;
+  if(e.type==="keydown"){
+    var code=e.code||"", key=((e.key||"")+"").toLowerCase();
+    return ["Space","KeyJ","KeyK","KeyL","KeyA","KeyF","Enter"].indexOf(code)>=0||
+      [" ","j","k","l","a","f","enter"].indexOf(key)>=0;
+  }
+  var t=e.target;
+  if(!t||!t.closest) return false;
+  if(t.closest("a")) return false;
+  return !!t.closest(".cabinet,.gamebar");
+}
 function mvGestureRetry(e){
   if(e&&e.type==="keydown"&&e.repeat) return;
+  if(!mvGestureTargetOk(e)) return;
   if(VIEW_DATA||!mv.on||!mv.visible||!mv.sceneKey||mv.blocked) return;
   if(mv.playing){
     /* 再生中だが無音: 既存の操作時ミュート解除再試行を維持 */
@@ -6053,6 +6465,9 @@ function mvDisableCaptions(fromApiChange){
 }
 function mvConfirmPlaying(){
   if(!mv.visible) return;
+  if(document.visibilityState==="hidden"){
+    mv.wasPlayingOnHide=true; mv.playing=true; mvPauseForHidden(); return;
+  }
   /* 再生確定でタブ離脱フラグは役目を終える (2026-12-13 修正:
      古いフラグが残ると、後の手動一時停止を復帰時に上書きする)。 */
   mv.wasPlayingOnHide=false; mv.wasLoadingOnHide=false;
@@ -6068,6 +6483,7 @@ function mvConfirmPlaying(){
     if(mv.plain) mvStopApiPlayer(); else mvClearPlainFrame();
   }
   mv.playing=true;
+  if(!wasPlaying){ mv.stallMs=0; mv.stallStage=0; mv.stallLastPos=null; mv.stallTickAt=0; }
   if(!mvTestActive()) mvDiag.flags.apiFellBack=false; /* 実場面の再生で診断の経路混線表示を残さない */
   if(!wasPlaying){
     mv.playingAt=Date.now();
@@ -6076,8 +6492,11 @@ function mvConfirmPlaying(){
   }
   if(!wasPlaying) mvDisableCaptions(false); /* captions off at playback start */
   /* Normal MV actually playing: drop to normal speed. The premiere
-     (『Re,bloom*』) is the exception: fast stays allowed while it flows. */
-  setMvSlowLatch(!mvPremiereScene());
+     (『Re,bloom*』) is the exception: fast stays allowed while it flows.
+     ラッチは実際に再生中の曲基準: 画面外保留中の新曲や診断テストでは
+     切り替えない (2026-12-13 修正)。 */
+  var loadedKey=mv.plain?mv.plainKey:mv.current;
+  setMvSlowLatch(!mvTestActive()&&loadedKey!=="premiere");
   mvWatchClear();
   clearTimeout(mv.plainHelloTimer); mv.plainHelloTimer=null;
   setBgmDuck(0); /* MV confirmed playing: original BGM stops */
@@ -6163,8 +6582,10 @@ function mvBlockedFallback(key){
   setMsg("この表示ではMVを再生できないため、ステージ映像＋BGMで続けます（情報バーのリンクからYouTubeで見られます）");
 }
 function mvLayerShow(show){
+  var wasVisible=mv.visible;
   mv.visible=!!show;
   $("lcd").classList.toggle("mv-active",!!show);
+  if(wasVisible!==mv.visible) queueFitRecalc(); /* LCD min-height変化 */
   /* MVが後から表示されてもジャッジ・告知が液晶の下に隠れないよう、
      表示中のものは液晶直下の演出バーへ移す。MVが消えたらジャッジも
      告知オーバーレイ (AT終了画面等) も液晶へ戻す (2026-12-13 修正:
@@ -6262,9 +6683,17 @@ window.addEventListener("message",function(e){
     if(mv.audioBlocked||mv.healEpisode) mvDiagLog("音声ONを確認（埋め込み経路）");
     mvAudioHealthy();
   }
-  if(state!==null&&state!==mvDiag.lastPlainState){
-    mvDiag.lastPlainState=state;
-    mvDiagLog("埋め込み経路: 状態="+mvDiagStateName(state));
+  if(data.event==="infoDelivery"&&data.info&&
+     typeof data.info.adState==="number") mv.adState=data.info.adState;
+  if(state!==null){
+    mv.playerState=state;
+    if(state!==mvDiag.lastPlainState){
+      mvDiag.lastPlainState=state;
+      mvDiagLog("埋め込み経路: 状態="+mvDiagStateName(state));
+    }
+  }
+  if(state===1&&document.visibilityState==="hidden"){
+    mv.wasPlayingOnHide=true; mv.playing=true; mvPauseForHidden(); return;
   }
   if(state===1) mvConfirmPlaying();
   else if(state===0){
@@ -6288,6 +6717,11 @@ window.addEventListener("message",function(e){
   }
 });
 function mvStartPlain(key,restart,startSec,forceMute){
+  if(document.visibilityState==="hidden"){
+    /* 非表示中は経路切替で新規開始しない。復帰時の同期で始める */
+    mv.pendingKey=key; mv.pendingBypassThrottle=true;
+    return;
+  }
   var v=MV_VIDEOS[key];
   mv.standbyCued=false; /* 場面開始: 次に通常時へ戻ったら待機設定を1回 */
   if(mv.blocked){ mvCaptionBlocked(key); return; }
@@ -6381,6 +6815,7 @@ function mvStopPlain(keepPos){
    actually stopping playback (MV toggled OFF); presentations never call
    this. Scene changes use mvPauseToStage. */
 function mvStopPlayback(){
+  setMvSlowLatch(false); /* MVが止まっている間は高速ラッチを残さない */
   mv.standbyCued=false; /* 停止後は通常時で待機設定を1回やり直す */
   clearTimeout(mv.pendingTimer); mv.pendingKey=null; mv.pendingBypassThrottle=false;
   mv.sceneKey=null; mv.activeSceneKey=null;
@@ -6398,8 +6833,12 @@ function mvStopPlayback(){
    change clears the muted-only latch and heal caps, then applies
    at once (unmuted by default, preparation included; the start
    unmute at PLAYING then re-sends it). */
-function mvSyncVolume(){
-  if(mv.visible){
+function mvSyncVolume(internal){
+  /* internal=true (API onReady等の操作でない同期) では無音ラッチを
+     消さずミュート解除も送らない (2026-12-13 修正: 遅れたonReadyが
+     操作なしでラッチを解除し、タップ促し方針に反して映像が
+     途切れ得た)。解除は操作時再試行 (mvGestureRetry) のみ。 */
+  if(mv.visible&&!internal){
     /* 音量0へ下げた場合も無音故障ラッチは解除する (故障ではなく意思
        表示のため)。音量を上げた場合は従来通りその場で音声ONに戻す。 */
     if(mv.audioBlocked&&mv.sceneKey){ mv.audioBlocked=false; mvCaptionTitle(mv.sceneKey); }
@@ -6507,9 +6946,9 @@ function mvPlay(key,restart,startSec,force,bypassThrottle){
      落とす)。MV OFF では mvPlay 自体が呼ばれず、再生不可フォール
      バック (mvBlockedFallback)・MV OFF・場面終了 (mvPauseToStage) で
      ラッチは外れて高速に戻る。 */
-  if(key==="premiere") setMvSlowLatch(false);
-  else if(mv.visible) setMvSlowLatch(true);
-  else renderSpeedBtn(); /* sceneKey changed: keep the premiere label honest */
+  /* 高速ラッチの切替は画面内へ入って実際に開始する時点まで遅らせる:
+     画面外保留中は現在再生中の旧曲基準のままにする
+     (2026-12-13 修正)。診断テストではラッチを立てない。 */
   mvCaptionTitle(key);
   /* No deferral for announcement overlays / judge / freeze (A案): the
      MV starts and keeps playing through them at full volume; their UI
@@ -6538,6 +6977,9 @@ function mvPlay(key,restart,startSec,force,bypassThrottle){
   }
   var wasPendingScene=(mv.pendingKey===key);
   mv.pendingKey=null; mv.pendingBypassThrottle=false;
+  if(key==="premiere"||testActive) setMvSlowLatch(false);
+  else if(mv.visible) setMvSlowLatch(true);
+  else renderSpeedBtn();
   mv.pendingScrollKey=key; /* この場面は提示済み: 以後引き戻さない */
   /* 画面外で保留していた場面が画面内へ戻ったら、画面外の待ち時間を
      再生待ちに数えずウォッチドッグ期限を30秒へ再設定する */
@@ -6604,7 +7046,7 @@ function mvPlay(key,restart,startSec,force,bypassThrottle){
       mv.sceneLoadAt=Date.now(); mv.loadRetryUsed=false;
       mv.unmuteTriedAt=0;
       mv.iosMutedStart=!!(mvIsIOS()&&!mvSilentByUser());
-      if(mvSilentByUser()||mv.iosMutedStart) mv.player.mute(); else mvSendUnmute();
+      if(mvSilentByUser()||mv.iosMutedStart||mv.audioBlocked) mv.player.mute(); else mvSendUnmute();
       mvTapPromptSync(); /* iOSはMV表示直後からタップ促しを出す */
       /* プレイヤーが既に保存位置で止まっている (MV OFF→ONなど) 場合は
          読み直さずそのまま再開する。 */
@@ -6860,9 +7302,9 @@ function mvCreatePlayer(){
            iOS無音開始 (mvPlay mutes again before load/play). */
         if(mv.plain&&mv.visible){
           mvStopApiPlayer(); /* 埋め込み再生中に準備できたAPIは鳴らさない */
-        } else {
+          } else {
           try{
-            if(mvSilentByUser()||mvIsIOS()) mv.player.mute();
+            if(mvSilentByUser()||mvIsIOS()||mv.audioBlocked) mv.player.mute();
             else { mv.player.unMute(); mv.player.setVolume(mvTargetVolume()); }
           }catch(e){}
         }
@@ -6870,13 +7312,15 @@ function mvCreatePlayer(){
         if(!mvSilentByUser()&&!(mv.plain&&mv.visible))
           mvDiagLog(mvIsIOS()?"API経路: iOS無音開始のため無音待機（再生開始直後にミュート解除）"
                              :"API経路: デフォルトでミュート解除（音量"+mvTargetVolume()+"）");
-        mvSyncVolume();
+        mvSyncVolume(true);
         /* If a plain embed is already playing this scene, do not restart
            it by switching to the API player mid-song; the API player
            takes over from the next scene. */
         if(!(mv.plain&&mv.visible)) mvSyncForMode();
       },
       onStateChange:function(e){
+        mv.playerState=e.data;
+        try{ if(mv.player&&mv.player.getAdState) mv.adState=mv.player.getAdState(); }catch(err){}
         if(e.data!==mvDiag.lastApiState){
           mvDiag.lastApiState=e.data;
           mvDiagLog("API経路: 状態="+mvDiagStateName(e.data));
@@ -6890,6 +7334,9 @@ function mvCreatePlayer(){
             mvStopApiPlayer();
           }
           return;
+        }
+        if(e.data===1&&document.visibilityState==="hidden"){
+          mv.wasPlayingOnHide=true; mv.playing=true; mvPauseForHidden(); return;
         }
         if(e.data===1){ mvConfirmPlaying(); } /* unmute again immediately at playback start */
         else if(e.data===2||e.data===0){
@@ -7009,6 +7456,7 @@ function mvDiagTestClear(logMsg){
   var wasTest=mvTestActive()||!!mv.testPath;
   mv.testUntil=0; mv.testPath=null;
   clearTimeout(mv.testTimer);
+  if(wasTest) setMvSlowLatch(false); /* テストで高速ラッチを残さない */
   /* テスト再生位置を場面曲へ持ち越さない (テスト中だった時だけ) */
   if(wasTest){ mv.plainPos=0; mv.plainPosKey=null; mv.plainPosAt=0; }
   if(logMsg) mvDiagLog(logMsg);
@@ -7142,7 +7590,7 @@ $("mvDiagCopyBtn").addEventListener("click",function(){
 mvCaption("｜MV待機中");
 if(!VIEW_DATA){
   mvLoadApi(); /* data window: no player, diagnosis runs in the cabinet */
-  setInterval(function(){ mvEnforceSinglePlayer(); mvMonitorAudio(); mvTapPromptSync(); },800); /* 多重再生防止＋無音検知 (audioBlocked中は自動再試行せずタップ促し表示を維持。リピートは曲終了検知時のみ) */
+  setInterval(function(){ mvEnforceSinglePlayer(); mvMonitorAudio(); mvMonitorStall(); mvTapPromptSync(); },800); /* 多重再生防止＋無音検知 (audioBlocked中は自動再試行せずタップ促し表示を維持。リピートは曲終了検知時のみ) */
 }
 
 /* ================= simulator (independent of today's setting) ================= */
@@ -7210,6 +7658,11 @@ function setSyncStatus(text){
 }
 function applySnapshot(p){
   if(!p||p.v!==1||!p.s) return;
+  /* storage 同期ではセーブ本体がそのまま届くため、経路によらず
+     内部値 (設定値・継続率・疑似連判定) をここで除去する
+     (2026-12-13 修正: 以前は storage 経由だけ除去を迂回していた) */
+  delete p.s.setting; delete p.s.contRate;
+  p.renzoku=p.renzoku?validRenzoku(p.renzoku,p.s.mode):null;
   var prevSetting=(typeof s!=="undefined"&&s&&typeof s.setting==="number")?s.setting:null;
   s=Object.assign(newState(dailySetting()),p.s);
   /* 日付跨ぎで継続中のAT/CZは前日の設定のまま (筐体側 loadData と同じ)。
@@ -7261,7 +7714,7 @@ function performReset(msg,ackResetId,adoptResetAt){
     mv.premiereGraceUntil=0;
   }
   currentGameStartedAt=Date.now(); /* 明示リセットは進行中キーも消す */
-  clearPending();
+  clearPending(true);
   clearStalePresentation(); /* 旧告知・タイマーを残さない */
   syncSettingRecord(); /* 保留中の設定統一をリセット後の状態へ反映する */
   s=newState(dailySetting());
@@ -7282,7 +7735,7 @@ var dataResetTimer=null, dataResetPendingId=null, diagRequestTimer=null;
 function dataStandaloneReset(){
   disarmResetButtons();
   currentGameStartedAt=Date.now();
-  clearPending();
+  clearPending(true);
   clearStalePresentation();
   /* No cabinet answered: write the reset payload directly. If a cabinet
      is open without BroadcastChannel, its storage-event handler sees
@@ -7341,88 +7794,113 @@ function requestDiagFromCabinet(action){
    (保存済みの古い heartbeat は読まないので、再読込直後に
    自分の前身を別タブと誤検知しない)。PWAとSafariのように
    ストレージ／チャンネルが分断される組み合わせでは検知できない。 */
-var PRESENCE_KEY="sakuna-sumasuro-cabinet-presence";
+var PRESENCE_KEY_PREFIX="sakuna-sumasuro-cabinet-presence-";
 var PRESENCE_HEARTBEAT_MS=2000;  /* heartbeat 送信間隔 */
-var PRESENCE_EXPIRY_MS=6500;     /* これだけ途絶えたら相手は閉じたとみなす */
+var PRESENCE_EXPIRY_MS=6500;     /* 表示中相手: これだけ途絶えたら閉じたとみなす */
+/* 非表示を通知した相手は、裏タブがサスペンドされて heartbeat が
+   止まっても長く保持する (2026-12-13 修正: 以前は6.5秒で警告が
+   消え、切り替えた瞬間にオートが止まる形で事前警告にならなかった)。
+   閉じた場合は pagehide の bye で即消え、bye が届かない終了でも
+   この期限で消える。 */
+var PRESENCE_HIDDEN_EXPIRY_MS=600000;
 var PRESENCE_GRACE_MS=1000;      /* 起動直後の猶予 (この間の受信は無視) */
-var presencePeers={};            /* 相手タブID -> 最終受信時刻 */
+var presencePeers={};            /* 相手タブID -> {at:最終受信, hidden:非表示か} */
 var presenceStartedAt=0, presenceLastReplyAt=0, presenceLastSendAt=0;
-var presenceUseStorage=false, presenceTimer=null;
+var presenceUseStorage=false, presenceTimer=null, presenceAnnounced=false;
 function presenceBannerSync(){
   var el=document.getElementById("multiTabNotice");
   if(!el) return;
   var show=!VIEW_DATA&&Object.keys(presencePeers).length>0;
-  if(el.hidden===!show) return;
+  if(el.hidden===!show) return; /* 変化時だけ触る (再読み上げ繰り返し防止) */
+  if(show&&presenceAnnounced) el.removeAttribute("role");
+  if(show) presenceAnnounced=true; /* role=alert の読み上げは初回だけ */
   el.hidden=!show;
-  /* 下部バーの高さが変わるのでフィット倍率を合わせ直す */
+  el.setAttribute("aria-hidden",show?"false":"true");
+  /* 表示領域はCSSで常時確保済みなので高さは変わらないが、
+     フィット倍率の基準高さだけ合わせておく */
   try{
-    if(typeof uiPrefs!=="undefined"&&uiPrefs.fit&&
-       typeof applyCabinetScale==="function"){
-      var refit=function(){
-        applyCabinetScale();
-        var bar=document.querySelector(".gamebar");
-        if(bar&&typeof lastGamebarH!=="undefined") lastGamebarH=bar.offsetHeight;
-      };
-      if(typeof requestAnimationFrame==="function") requestAnimationFrame(refit);
-      else refit();
-    }
+    var bar=document.querySelector(".gamebar");
+    if(bar&&typeof lastGamebarH!=="undefined") lastGamebarH=bar.offsetHeight;
   }catch(e){}
 }
 function presencePrune(now){
+  now=now||Date.now();
   var changed=false;
   for(var id in presencePeers){
-    if(now-presencePeers[id]>PRESENCE_EXPIRY_MS){
+    var peer=presencePeers[id];
+    var expiry=(peer&&peer.hidden)?PRESENCE_HIDDEN_EXPIRY_MS:PRESENCE_EXPIRY_MS;
+    if(now-((peer&&peer.at)||0)>expiry){
       delete presencePeers[id]; changed=true;
     }
   }
   if(changed) presenceBannerSync();
 }
-function presenceNotePeer(tabId){
+function presenceNotePeer(tabId,hidden){
   if(VIEW_DATA||!tabId||tabId===TAB_ID) return;
   var now=Date.now();
   if(now-presenceStartedAt<PRESENCE_GRACE_MS) return; /* 起動直後の猶予 */
-  presencePeers[tabId]=now;
+  presencePeers[tabId]={at:now,hidden:!!hidden};
   presenceBannerSync();
 }
 function presenceForgetPeer(tabId){
   if(!tabId||tabId===TAB_ID) return;
   if(presencePeers[tabId]){ delete presencePeers[tabId]; presenceBannerSync(); }
 }
-function presenceSend(ping,forceStorage){
+function presenceStorageKey(){ return PRESENCE_KEY_PREFIX+TAB_ID; }
+function presenceSend(ping,forceStorage,bypassThrottle){
   if(VIEW_DATA) return;
   var now=Date.now();
-  if(now-presenceLastSendAt<700) return; /* focus等の連打で送り過ぎない */
+  /* 応答 (bypassThrottle) は送信スロットルで落とさない: 落ちると
+     相手の検知が次の heartbeat まで遅れる (2026-12-13 修正) */
+  if(!bypassThrottle&&now-presenceLastSendAt<700) return;
+  /* storage 代替経路では書き込み頻度を下げる (タブ別キーで競合も
+     避ける)。表示中相手の期限6.5秒に対して4秒間隔で十分。 */
+  var useStorage=forceStorage||presenceUseStorage||!syncBC;
+  if(useStorage&&ping&&!bypassThrottle&&now-presenceLastSendAt<3500) return;
   presenceLastSendAt=now;
-  var msg={type:"cabinet-presence",tabId:TAB_ID,ping:!!ping,at:now};
+  var msg={type:"cabinet-presence",tabId:TAB_ID,instance:TAB_INSTANCE_ID,
+    ping:!!ping,hidden:document.visibilityState==="hidden",at:now};
   if(syncBC&&!presenceUseStorage&&!forceStorage){
     try{ syncBC.postMessage(msg); return; }
     catch(e){ presenceUseStorage=true; /* 以後は storage 代替へ */ }
   }
-  try{ localStorage.setItem(PRESENCE_KEY,JSON.stringify(msg)); }catch(e){}
+  try{ localStorage.setItem(presenceStorageKey(),JSON.stringify(msg)); }catch(e){}
 }
 function presenceSendBye(){
   if(VIEW_DATA) return;
   presenceLastSendAt=0;
-  var msg={type:"cabinet-presence-bye",tabId:TAB_ID,at:Date.now()};
+  var msg={type:"cabinet-presence-bye",tabId:TAB_ID,instance:TAB_INSTANCE_ID,at:Date.now()};
   if(syncBC&&!presenceUseStorage){
     try{ syncBC.postMessage(msg); return; }
     catch(e){ presenceUseStorage=true; }
   }
-  try{ localStorage.setItem(PRESENCE_KEY,JSON.stringify(msg)); }catch(e){}
+  try{ localStorage.setItem(presenceStorageKey(),JSON.stringify(msg)); }catch(e){}
 }
 function presenceHandleMessage(m,viaStorage){
   if(VIEW_DATA||!m||!presenceStartedAt) return; /* 検知開始前は応答しない */
+  /* タブ複製で sessionStorage ごと複写され TAB_ID が重なった場合、
+     instance の大きい側が新しいIDへ移って検知・所有権を分ける */
+  if(m.tabId===TAB_ID&&m.instance&&m.instance!==TAB_INSTANCE_ID){
+    if(TAB_INSTANCE_ID>m.instance){
+      TAB_ID="tab-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*4294967296).toString(36);
+      try{ sessionStorage.setItem("sakuna-sumasuro-tab-id",TAB_ID); }catch(e){}
+      presenceLastSendAt=0;
+      presenceSend(true,!!viaStorage,true);
+    }
+    return;
+  }
   if(m.type==="cabinet-presence"){
-    presenceNotePeer(m.tabId);
+    presenceNotePeer(m.tabId,m.hidden);
     /* ping には応答する: 相手が裏タブでタイマーを間引かれていても、
        メッセージ受信で応答できるので検知が途切れにくい。応答は
-       ping:false で往復させず、応答間隔も制限する。storage 経由で
-       届いた ping への応答は storage へ書いて相手へ返す。 */
+       ping:false で往復させず、応答間隔も制限するが、送信
+       スロットルでは落とさない。storage 経由で届いた ping への
+       応答は storage へ書いて相手へ返す。 */
     if(m.ping&&m.tabId&&m.tabId!==TAB_ID){
       var now=Date.now();
       if(now-presenceLastReplyAt>=800){
         presenceLastReplyAt=now;
-        presenceSend(false,!!viaStorage);
+        presenceSend(false,!!viaStorage,true);
       }
     }
   } else if(m.type==="cabinet-presence-bye"){
@@ -7435,10 +7913,29 @@ function presenceHandleStorageValue(raw){
   try{ m=JSON.parse(raw); }catch(e){ return; }
   presenceHandleMessage(m,true);
 }
+function presenceCleanupStorageKeys(){
+  /* タブ別キーの残存分を掃除する (期限切れ・古い bye のみ) */
+  try{
+    var now=Date.now(), remove=[];
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k.indexOf(PRESENCE_KEY_PREFIX)!==0) continue;
+      if(k===presenceStorageKey()) continue;
+      try{
+        var m=JSON.parse(localStorage.getItem(k)||"null");
+        var age=now-((m&&m.at)||0);
+        if(!m||age>PRESENCE_HIDDEN_EXPIRY_MS||
+           (m.type==="cabinet-presence-bye"&&age>60000)) remove.push(k);
+      }catch(e){ remove.push(k); }
+    }
+    remove.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+  }catch(e){}
+}
 function startCabinetPresence(){
   if(VIEW_DATA||presenceTimer) return;
   presenceStartedAt=Date.now();
   if(!syncBC) presenceUseStorage=true;
+  presenceCleanupStorageKeys();
   presenceSend(true);
   /* 猶予明けにもう一度 ping して、相手の応答で速やかに検知する */
   setTimeout(function(){ presenceSend(true); },PRESENCE_GRACE_MS+150);
@@ -7450,10 +7947,22 @@ function startCabinetPresence(){
      (bye が届かない終了でも heartbeat 途絶で期限切れになる) */
   window.addEventListener("pagehide",presenceSendBye);
   window.addEventListener("beforeunload",presenceSendBye);
-  window.addEventListener("pageshow",function(){ presenceSend(true); });
-  window.addEventListener("focus",function(){ presenceSend(true); });
+  /* BFCache復帰・フォーカス・表示復帰では古い警告を即判定する
+     (2026-12-13 修正: 以前は最大2秒残っていた) */
+  window.addEventListener("pageshow",function(){
+    presencePrune(Date.now()); presenceSend(true,false,true);
+  });
+  window.addEventListener("focus",function(){
+    presencePrune(Date.now()); presenceSend(true);
+  });
   document.addEventListener("visibilitychange",function(){
-    if(!document.hidden) presenceSend(true);
+    if(document.hidden){
+      /* 非表示化を即通知し、相手側で長く保持してもらう */
+      presenceSend(true,false,true);
+    } else {
+      presencePrune(Date.now());
+      presenceSend(true,false,true);
+    }
   });
 }
 function handleSyncMessage(m){
@@ -7553,7 +8062,10 @@ function checkExternalSave(){
 }
 if(syncBC) syncBC.onmessage=function(e){ handleSyncMessage(e.data); };
 window.addEventListener("storage",function(e){
-  if(e.key===PRESENCE_KEY){ presenceHandleStorageValue(e.newValue); return; }
+  if(e.key&&e.key.indexOf(PRESENCE_KEY_PREFIX)===0){
+    if(e.key!==presenceStorageKey()) presenceHandleStorageValue(e.newValue);
+    return;
+  }
   if(e.key==="sakuna-sumasuro-reset-disarm"){ disarmResetButtons(true); return; }
   if(e.key===SETTING_KEY){
     /* 2タブ同時初回で別々に抽選した場合の統一 (データ表示機も同じ記録に寄る) */
@@ -7641,6 +8153,25 @@ function openDataPopout(){
     ["mvPlayer","mvPlain"].forEach(function(id){
       var el=clone.querySelector("#"+id); if(el) el.innerHTML="";
     });
+    /* クローンDOMに開示前の演出状態を残さない (2026-12-13 修正):
+       告知・ジャッジ・フリーズ・カットイン等の表示クラスと文面、
+       MV表示状態、吹き出しの期待度表示を初期化してから切り出す */
+    [["#bigoverlay","bigoverlay"],["#judge","judge"],
+     ["#freezeLayer","freezelayer"],["#cutin","cutin"],
+     ["#flash","flash"],["#addpop","addpop"]].forEach(function(pair){
+      var el=clone.querySelector(pair[0]);
+      if(el) el.className=pair[1];
+    });
+    ["#bigText","#bigSmall","#freezeBig","#freezeSmall",
+     "#judgeTitle","#judgeSub","#cutinBox"].forEach(function(sel){
+      var el=clone.querySelector(sel); if(el) el.innerHTML="";
+    });
+    var lcdClone=clone.querySelector("#lcd");
+    if(lcdClone) lcdClone.classList.remove("mv-active");
+    var bubbleClone=clone.querySelector("#bubble");
+    if(bubbleClone){ bubbleClone.className="bubble"; bubbleClone.textContent=""; }
+    var noticeClone=clone.querySelector("#multiTabNotice");
+    if(noticeClone){ noticeClone.hidden=true; noticeClone.setAttribute("aria-hidden","true"); }
     /* 別ウィンドウではGA4を数えない (2026-12-13 修正: クローンに
        公開版のGA4タグが含まれ、開くたびページビューが増えていた)。
        本体スクリプトは gtag 参照を含むが巨大なので、小さい
@@ -7756,18 +8287,42 @@ function applyCabinetScale(){
   var cab=document.querySelector(".cabinet"), wrap=$("cabWrap"), lcd=$("lcd");
   var layout=document.querySelector(".layout");
   var availW=layout?layout.clientWidth:(window.innerWidth-12);
-  var natW=Math.max(280,Math.min(600,availW));
+  /* デスクトップでデータパネル表示中は、パネル幅を差し引いた
+     利用可能幅から倍率を決める (2026-12-13 修正: 以前は全幅基準で
+     筐体が拡大し、パネルが極端に細くなっていた)。パネルには
+     最低340px+間隔を確保する。 */
+  var panelShown=document.documentElement.classList.contains("show-side");
+  var desktopRow=(window.innerWidth||0)>=1024;
+  var availCabW=(panelShown&&desktopRow)?Math.max(280,availW-340-14):availW;
+  var natW=Math.max(280,Math.min(600,availCabW));
   cab.style.width=natW+"px";
   var natH=cab.offsetHeight, lcdW=lcd.clientWidth||natW;
   var floor=Math.min(1,200/Math.max(1,lcdW));
+  var bar=document.querySelector(".gamebar");
   var want;
   if(uiPrefs.fit){
     /* ゲーム用ボタンは筐体外の下部バーにあるので、その高さも差し引く */
-    var bar=document.querySelector(".gamebar");
     var availH=(window.innerHeight||800)-10-(bar?bar.offsetHeight+10:0);
-    want=Math.min(availW/natW,availH/Math.max(1,natH),1.5);
+    want=Math.min(availCabW/natW,availH/Math.max(1,natH),1.5);
   } else want=uiPrefs.scale;
   var applied=Math.max(floor,Math.min(1.5,want));
+  if(panelShown&&desktopRow&&bar){
+    /* 下部バーも筐体列の幅に合わせ、パネルを圧迫しない。
+       幅変更でバーの高さが変わる場合は1回だけ倍率を合わせ直す。 */
+    var barW=Math.max(280,Math.min(600,Math.round(natW*applied)));
+    if(bar.style.width!==barW+"px"){
+      var barHBefore=bar.offsetHeight;
+      bar.style.width=barW+"px";
+      if(uiPrefs.fit&&bar.offsetHeight!==barHBefore){
+        var availH2=(window.innerHeight||800)-10-(bar.offsetHeight+10);
+        want=Math.min(availCabW/natW,availH2/Math.max(1,natH),1.5);
+        applied=Math.max(floor,Math.min(1.5,want));
+        bar.style.width=Math.max(280,Math.min(600,Math.round(natW*applied)))+"px";
+      }
+    }
+  } else if(bar&&bar.style.width){
+    bar.style.width=""; /* モバイル／パネル非表示はCSS幅へ戻す */
+  }
   cab.style.transform="scale("+applied+")";
   wrap.style.width=(natW*applied)+"px";
   wrap.style.height=(natH*applied)+"px";

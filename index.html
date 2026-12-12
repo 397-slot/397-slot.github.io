@@ -535,6 +535,7 @@ html.view-data .multitabnotice{display:none}
   font-size:14px;padding:10px 28px;min-height:44px}
 .siteupdate .note{margin:7px 0 0}
 html.view-data .siteupdate{display:none}
+.appversion{margin-top:12px;text-align:center;font-size:11px;color:var(--muted);letter-spacing:.05em}
 .mvdiag{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);margin:8px 0}
 .mvdiag-btns{display:flex;flex-wrap:wrap;gap:7px}
 .mvdiag-verdict{margin-top:9px;font-weight:800;font-size:13px;line-height:1.6}
@@ -1142,9 +1143,14 @@ html.density-l .hist{font-size:15px}
   <button class="chipbtn siteupdate-btn" id="siteUpdateBtn" type="button">サイト更新</button>
   <p class="note">最新版を読み直します（セーブデータは消えません）</p>
 </div>
+<div class="appversion" id="appVersion" aria-label="バージョン"></div>
 </div>
 <script>
 "use strict";
+/* バージョン表示 (ページ最下部)。反映のたびに公開版キャッシュ番号
+   (sw.js の CACHE_NAME) と揃えて、ここだけ更新する。 */
+var APP_VERSION="v40";
+document.getElementById("appVersion").textContent=APP_VERSION;
 /* symbols: hand-drawn SVG + fan-art images (same motifs as the A-type machine) */
 var SYM = {
   R:{label:"リボン", svg:'<svg viewBox="0 0 64 64"><path d="M30 34 L16 52 L24 54 L28 46 L32 56 L38 46 L42 54 L50 52 L36 34Z" fill="url(#gPink)" stroke="#b81e5e" stroke-width="2"/><path d="M31 30 Q8 12 7 26 Q6 40 31 36Z" fill="url(#gPink)" stroke="#b81e5e" stroke-width="2"/><path d="M33 30 Q56 12 57 26 Q58 40 33 36Z" fill="url(#gPink)" stroke="#b81e5e" stroke-width="2"/><rect x="26" y="26" width="12" height="13" rx="4" fill="#e04a82" stroke="#b81e5e" stroke-width="2"/><ellipse cx="30" cy="30" rx="2.6" ry="3.4" fill="#ffb3cd"/></svg>'},

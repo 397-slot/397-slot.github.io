@@ -178,6 +178,10 @@ button{font-family:inherit;cursor:pointer}
   font-size:21px;font-size:clamp(18px,4.1cqw,25px);
   box-shadow:0 6px 26px rgba(255,180,0,.7),0 0 0 3px rgba(255,209,102,.45);
   animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
+/* フリーズの黒画面用: 暗転レイヤー (z-index:9) の上に吹き出しを
+   出す。暗転の静寂を壊さないよう、虹色「フリーズ」表示の瞬間に
+   だけこのクラスを付けて差し込み、フリーズ終了で外す。 */
+.bubble.freeze-line{z-index:11}
 @keyframes bubblePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .bubble::before{content:"";position:absolute;left:10px;top:50%;width:19px;height:19px;transform:translateY(-50%);
   background:radial-gradient(circle at 50% 68%,#ff6fa5 34%,transparent 36%),radial-gradient(circle at 18% 38%,#ff6fa5 17%,transparent 19%),radial-gradient(circle at 40% 24%,#ff6fa5 17%,transparent 19%),radial-gradient(circle at 62% 24%,#ff6fa5 17%,transparent 19%),radial-gradient(circle at 84% 38%,#ff6fa5 17%,transparent 19%)}
@@ -682,7 +686,6 @@ html.density-l .hist{font-size:15px}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さくなスロット">
 <!-- PWA:END -->
-
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -2110,7 +2113,10 @@ function placePres(el,inStrip){
   var target=inStrip?$("presStrip"):$("lcd");
   if(el.parentNode!==target) target.appendChild(el);
 }
-function setFreezeShow(on){ $("freezeLayer").classList.toggle("show",!!on); }
+function setFreezeShow(on){
+  $("freezeLayer").classList.toggle("show",!!on);
+  if(!on) $("bubble").classList.remove("freeze-line");
+}
 /* ===== ロングフリーズ演出 (実機寄り) =====
    流れ: リール回転 → 揃った瞬間にリールロック風に静止＋無音の
    「溜め」 → 長めの暗転・無音 → 虹色「フリーズ」 → 「確定」＋
@@ -2169,6 +2175,10 @@ function runFreezeShow(opts){
   at(tText,function(){
     $("freezeBig").textContent="フリーズ";
     $("freezeSmall").textContent="";
+    /* 暗転の静寂を最後まで保ち、虹色「フリーズ」が出る瞬間に
+       黒画面の上へ驚きのセリフを差し込む (確定表示まで残す)。 */
+    setBubble("えええ！？やばいやばい、フリーズだよ！？",3);
+    $("bubble").classList.add("freeze-line");
   });
   at(tConfirm,function(){
     $("freezeBig").textContent="確定";
@@ -2670,9 +2680,9 @@ function startGame(){
     seRenzoku(renzoku.stage);
     if(renzoku.stage===1){ setBubble(pick(LINES.weak),1); setMood("surprise"); motifReact(1); }
     if(renzoku.stage===2){
-      var colName={blue:"青",green:"緑",red:"赤"}[renzoku.color]||"";
+      var colName={blue:"青い光",green:"緑の光",red:"赤い光"}[renzoku.color]||"光";
       var colLevel=renzoku.color==="blue"?1:2;
-      setBubble(colName+"い光…！期待できるかも",colLevel);
+      setBubble(colName+"…！期待できるかも",colLevel);
       motifReact(colLevel);
       showCutin(renzoku.color==="red"?"ribbon":"paw",renzoku.color==="red"?"赤い光！":"期待できる…！",renzoku.color==="red");
       if(renzoku.color==="red"){ flash("red"); vibrate([30,40,30]); }

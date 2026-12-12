@@ -682,6 +682,7 @@ html.density-l .hist{font-size:15px}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="さくなスロット">
 <!-- PWA:END -->
+
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1625,12 +1626,22 @@ var MOOD_BADGE={ base:"", smile:"♪", wink:"♡", surprise:"！", shy:"…" };
 /* 吹き出しセリフ (2026-12-12): 丁寧な猫メイド口調ではなく、配信での
    素の言い回しに寄せた。AT名「さくふぁみラッシュ」はセリフでは言わない。 */
 var LINES={
-  normal:["あてぃし、今日もがんばるよ〜","ケーキ焼けたけど、食べる？"],
-  zone:["ん？なんだかドキドキしてきた…","この辺り、チャンスかも？"],
-  cz:["お給仕チャンス！がんばって！","あと少し…お願い！"],
-  at:["ラッシュ、歌うよ〜♪","まだまだいくよ！"],
-  tokka:["ケーキタイム！いっぱい揃えてね"],
-  pull:["おかわりする？","引き戻し狙おう！"]
+  normal:["あてぃし、今日もがんばるよ〜","ケーキ焼けたけど、食べる？",
+    "むーちゃん、今日も元気だね〜","あてぃし、リボン直してきたよ",
+    "紅茶でも飲んで、ゆっくりいこ？"],
+  zone:["ん？なんだかドキドキしてきた…","この辺り、チャンスかも？",
+    "あてぃしの勘、信じてみる？"],
+  cz:["お給仕チャンス！がんばって！","あと少し…お願い！",
+    "あてぃしもドキドキしてる…！"],
+  at:["ラッシュ、歌うよ〜♪","まだまだいくよ！","この調子でいこ、いこ！"],
+  tokka:["ケーキタイム！いっぱい揃えてね",
+    "ケーキいっぱい焼くから、揃えてね！",
+    "あてぃしのケーキ、逃がさないでね？"],
+  pull:["おかわりする？","引き戻し狙おう！",
+    "あてぃし、まだ終わりたくないな…"],
+  weak:["あれ…？気のせいかな","ん？今の、なんだろ…"],
+  strong:["これは…チャンスだよ！","やばい、これは来てるかも…！"],
+  confirm:["確定だよ！やったね！","やった！確定だよ、あてぃし嬉しい！"]
 };
 function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 
@@ -2580,18 +2591,18 @@ function applyTierVisual(tier){
      + red LED + layered SE + vibration, confirm = rainbow確定画面. */
   if(tier==="weak"){
     setCabinetLed("led-weak"); seWeak(); motifReact(1);
-    if(presRng()<0.6){ showCutin("paw","あれ…？",false); setBubble("あれ…？気のせいかな",1); }
-    else setBubble("あれ…？気のせいかな",1);
+    if(presRng()<0.6) showCutin("paw","あれ…？",false);
+    setBubble(pick(LINES.weak),1);
   } else if(tier==="strong"){
     setCabinetLed("led-strong"); flash("red"); seStrong(); vibrate([35,45,35]);
     motifReact(2);
     showCutin(presRng()<0.5?"pair":"ribbon","チャンス！",true);
-    setMood("surprise"); setBubble("これは…チャンスだよ！",2);
+    setMood("surprise"); setBubble(pick(LINES.strong),2);
   } else if(tier==="confirm"){
     setCabinetLed("led-rainbow"); flash("rainbow"); seConfirm(); vibrate([60,50,60,50,120]);
     motifReact(3);
     showOverlay("確定！","",true,presShort()?800:1500);
-    setMood("smile"); setBubble("確定だよ！やったね！",3);
+    setMood("smile"); setBubble(pick(LINES.confirm),3);
   }
 }
 function startGame(){
@@ -2657,7 +2668,7 @@ function startGame(){
     /* 連続演出 stage演出 */
     setCabinetLed(renzoku.stage>=3?"led-strong":"led-weak");
     seRenzoku(renzoku.stage);
-    if(renzoku.stage===1){ setBubble("あれ…？気のせいかな",1); setMood("surprise"); motifReact(1); }
+    if(renzoku.stage===1){ setBubble(pick(LINES.weak),1); setMood("surprise"); motifReact(1); }
     if(renzoku.stage===2){
       var colName={blue:"青",green:"緑",red:"赤"}[renzoku.color]||"";
       var colLevel=renzoku.color==="blue"?1:2;

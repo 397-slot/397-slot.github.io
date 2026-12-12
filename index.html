@@ -221,8 +221,8 @@ button{font-family:inherit;cursor:pointer}
   white-space:nowrap;overflow:hidden;
 }
 .lcdinfo #lcdinfo,.lcdinfo .mvnow{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* タップ促し表示 (2026-12-13): MVが無音で流れている間だけ情報バーに
-   常時出すバッジ。曲名・残り枚数 (#mvNow) とは別要素で flex:none の
+/* タップ促し表示 (2026-12-13): MVが無音で流れている間と、iOSで
+   MV表示直後から音声ON確認までの間だけ情報バーに常時出すバッジ。曲名・残り枚数 (#mvNow) とは別要素で flex:none の
    ため、キャプション更新で消えたり省略に埋もれたりしない (省略される
    のは曲名側)。映像・操作には重ならない。表示条件は mvTapPromptSync。 */
 .lcdinfo .mvtapprompt{
@@ -234,6 +234,33 @@ button{font-family:inherit;cursor:pointer}
 }
 .lcdinfo .mvtapprompt[hidden]{display:none}
 @keyframes mvtappromptpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.28)}}
+/* iOSオート注意ダイアログ (2026-12-13): iOS判定端末で初めてオートを
+   ONにした時だけ1回出す。オート・ゲーム進行は止めず、OKで閉じる。
+   MV中のタップ促しバッジ (.mvtapprompt) は従来通り併用する。 */
+.iosautodialog{
+  position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(20,10,40,.58);
+}
+.iosautodialog[hidden]{display:none}
+html.view-data .iosautodialog{display:none}
+.iosautodialog .box{
+  width:min(360px,calc(100vw - 40px));background:var(--panel);color:var(--page-fg);
+  border:2px solid var(--pink);border-radius:18px;padding:20px 20px 18px;text-align:center;
+  box-shadow:0 18px 48px rgba(0,0,0,.55),0 0 22px rgba(255,111,165,.45);
+  animation:pop .3s cubic-bezier(.2,1.8,.4,1);
+}
+.iosautodialog .title{font-size:17px;font-weight:900;line-height:1.5;color:var(--page-fg)}
+.iosautodialog p{margin:10px 0 0;font-size:14.5px;font-weight:700;line-height:1.65}
+.iosautodialog p strong{color:var(--pink)}
+.iosautodialog .sub{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.6}
+.iosautodialog button{
+  margin-top:16px;min-width:150px;min-height:48px;padding:11px 28px;
+  border-radius:999px;border:2px solid #ffb3cd;background:var(--pink);color:#fff;
+  font-size:16px;font-weight:900;box-shadow:0 3px 0 #a81e5e,0 0 14px rgba(255,111,165,.75);
+}
+.iosautodialog button:active{transform:translateY(2px);box-shadow:0 1px 0 #a81e5e}
+.iosautodialog button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .lcdinfo .mvnow{color:#ffd166}
 .lcdinfo .mvnow a{color:#ffd166}
 /* ステージ変化煽り (2026-12-12): 残り50枚を切ると情報バーの
@@ -716,7 +743,7 @@ html.density-l .tabpage table{font-size:14px}
 html.density-l .statcell .v{font-size:20px}
 html.density-l .hist{font-size:15px}
 @media (prefers-reduced-motion: reduce){
-  .cutin .cutinbox,.motifscene,.motifscene .deco svg,.motifscene .spark,.motifscene .pawtrail svg,.stage::before,.spotlight,.bubble,.bigoverlay .big,.addpop,.flash.go,.cabinet.led-strong,.cabinet.led-rainbow,.cabinet.led-hype,.lcdinfo .stagehype,.lcdinfo .mvtapprompt,.infobar.hype3,.infobar.bigadd,.pushbtn.red,.pushbtn.rainbow,.chipbtn.need-refill,.pointrow.dens-near .pointfill{animation:none}
+  .cutin .cutinbox,.motifscene,.motifscene .deco svg,.motifscene .spark,.motifscene .pawtrail svg,.stage::before,.spotlight,.bubble,.bigoverlay .big,.addpop,.flash.go,.cabinet.led-strong,.cabinet.led-rainbow,.cabinet.led-hype,.lcdinfo .stagehype,.lcdinfo .mvtapprompt,.iosautodialog .box,.infobar.hype3,.infobar.bigadd,.pushbtn.red,.pushbtn.rainbow,.chipbtn.need-refill,.pointrow.dens-near .pointfill{animation:none}
 }
 </style>
 <!-- PWA:BEGIN (sakuna-sumasuro-pwa) -->
@@ -935,7 +962,7 @@ html.density-l .hist{font-size:15px}
     <p>設定1〜6はこの端末（ブラウザ）ごとに日替わりです。その日初めて開いた時に配分35/30/20/8/4/3%で抽選され、同じ日はリロードやデータリセット、再訪でも変わりません。翌日に開くと抽選し直されます。ホールで台ごとに設定が違うのと同じで、他の人の設定とは関係ありません。現実のホールと同様に低設定が中心で、高設定を引く日はまれです（設定6は約33日に1日）。設定値は表示されません。配分加重の期待機械割は約99%で、甘くはありません。2026年12月13日までに初めて開いた端末は、その日だけ従来の全員共通設定を引き継いで翌日から端末ごとの抽選になり、それ以降に初めて開く端末は初日から端末ごとの抽選です（同日に旧版で遊んだデータがある場合は、その日の途中で設定が変わらないよう、その日は従来の共通設定を引き継ぎます）。<span id="settingMigrationNote" hidden></span></p>
     <h3>MV演出（デフォルトON）</h3>
     <p><b>YouTube側の仕様により、曲の再生前に広告が流れる場合があります。</b>広告の有無・長さはYouTube側で決まり、このサイト側では止められません。広告が終わればそのまま曲が始まります（再生開始の確認は30秒待つので、広告明けに始まれば再生不可にはなりません）。</p>
-    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「さくふぁみラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中の曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』、プレミア中なら『Re,bloom*』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。引き戻し成功でATに戻る場合、ステージ曲はそのまま継続しますが（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、プレミア曲は次のATへ持ち越さず、フリーズ・万枚などのプレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』を最初から再生します。引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。AT・おかわりチャンス・プレミア中は曲が最後まで流れて音が切れたら頭へ戻り、同じ曲を繰り返し再生します。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わっても止めずに引き戻し「おかわりチャンス」とおかわり経由CZまで流し続けます（曲が終わればループします。通常時に戻ると停止します）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。引き戻し成功で次のATに入る場合はプレミアを持ち越さず、プレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』から始まります。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。フリーズだけは実機同様、リールロックの溜めと長めの暗転・無音を挟むため、流れていた曲はいったん止まり、確定後に『Re,bloom*』が最初から始まります。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（iPhone・iPadでは音あり自動再生制限のため最初から無音で開始し、再生が始まった直後に解除を試みます。それ以外の表示環境で音声ONでの開始が止まる場合も無音で開始し直して、再生開始直後に解除します）。MVが表示中でまだ再生が始まっていない間は、レバー・停止ボタンなどのゲーム操作のタイミングでも再生とミュート解除を再試行します。再生中はプレイヤーの実際のミュート状態・音量を監視します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「画面タップで音声ON」と出し続けます。その場合、映像が止まって再開を繰り返さないよう時間経過での自動再試行はせず、画面タップやレバー・停止ボタンなどのゲーム操作・音量操作の瞬間にミュート解除を再試行します。プレイヤーをタップしても音が出ます）。再生開始の確認は各経路で30秒待ちます（再生できない環境ではステージ映像に戻るまで少し長くかかります）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（同じ曲・場面の間はそのままステージ映像＋BGMで続け、300枚到達での曲切替・次のAT突入（引き戻し成功でのAT突入も含みます）・プレミア開始など次の曲・場面に切り替わると待機状態に戻って改めて再生を試行します。MV演出をOFF→ONし直しても再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアから引き戻し成功で次のATのステージ曲『にゃんにゃんきゅるるん猫濃度』に切り替わると再び通常速度になり、通常時などに戻ると自動で高速に戻ります（おかわりチャンス・おかわり経由CZでプレミア曲が続いている間は高速のままです）。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。音量スライダーを0にした場合は無音で見る意思表示として扱い、MVの無音故障とは判定しません（音量を上げると音声ONに戻ります）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
+    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「さくふぁみラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中の曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』、プレミア中なら『Re,bloom*』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。引き戻し成功でATに戻る場合、ステージ曲はそのまま継続しますが（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、プレミア曲は次のATへ持ち越さず、フリーズ・万枚などのプレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』を最初から再生します。引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。AT・おかわりチャンス・プレミア中は曲が最後まで流れて音が切れたら頭へ戻り、同じ曲を繰り返し再生します。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わっても止めずに引き戻し「おかわりチャンス」とおかわり経由CZまで流し続けます（曲が終わればループします。通常時に戻ると停止します）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。引き戻し成功で次のATに入る場合はプレミアを持ち越さず、プレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』から始まります。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。フリーズだけは実機同様、リールロックの溜めと長めの暗転・無音を挟むため、流れていた曲はいったん止まり、確定後に『Re,bloom*』が最初から始まります。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（iPhone・iPadでは音あり自動再生制限のため最初から無音で開始し、再生が始まった直後に解除を試みます。その間、音声ONが確認できるまで情報バーに「画面タップで音声ON」と表示します（画面やレバー・停止ボタンをタップすると音声ONを再試行します）。iPhone・iPadで初めてオートをONにした時だけ、ダイアログでもこの注意を1回表示します（2回目以降は表示せず、表示中もオートは止まりません。MV演出OFFの時は表示せず、次にMV演出ONでオートをONにした時に表示します）。それ以外の表示環境で音声ONでの開始が止まる場合も無音で開始し直して、再生開始直後に解除します）。MVが表示中でまだ再生が始まっていない間は、レバー・停止ボタンなどのゲーム操作のタイミングでも再生とミュート解除を再試行します。再生中はプレイヤーの実際のミュート状態・音量を監視します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「画面タップで音声ON」と出し続けます。その場合、映像が止まって再開を繰り返さないよう時間経過での自動再試行はせず、画面タップやレバー・停止ボタンなどのゲーム操作・音量操作の瞬間にミュート解除を再試行します。プレイヤーをタップしても音が出ます）。再生開始の確認は各経路で30秒待ちます（再生できない環境ではステージ映像に戻るまで少し長くかかります）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（同じ曲・場面の間はそのままステージ映像＋BGMで続け、300枚到達での曲切替・次のAT突入（引き戻し成功でのAT突入も含みます）・プレミア開始など次の曲・場面に切り替わると待機状態に戻って改めて再生を試行します。MV演出をOFF→ONし直しても再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアから引き戻し成功で次のATのステージ曲『にゃんにゃんきゅるるん猫濃度』に切り替わると再び通常速度になり、通常時などに戻ると自動で高速に戻ります（おかわりチャンス・おかわり経由CZでプレミア曲が続いている間は高速のままです）。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。音量スライダーを0にした場合は無音で見る意思表示として扱い、MVの無音故障とは判定しません（音量を上げると音声ONに戻ります）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
     <h3>演出について（内部抽選に連動）</h3>
     <p>液晶は立ち絵ではなくモチーフ装飾（リボン・足跡・ケーキ・ティーカップ・星）で構成し、中央は空けています。通常時は背景の光の粒が緩やかに流れ、リボンが揺れるなど、モチーフが静かに動きます。レア役・前兆・確定時はモチーフ全体が大きく跳ねて発光し、セリフ吹き出しも期待度に合わせて色と大きさが変わります（弱=水色、強=ピンク赤、確定=金色）。演出はすべて内部抽選の結果に対して振り分けられます。確定演出・虹色は本当に確定した時だけ出ます。強演出（大カットイン＋赤フラッシュ＋筐体LED赤発光）でも外れることがあり、弱演出（小カットイン）から逆転することもあります。期待度の実測値は解析タブに載せています。</p>
     <ul>
@@ -953,7 +980,7 @@ html.density-l .hist{font-size:15px}
       <li>有利区間内の差枚が19,000枚に到達するとコンプリート機能が発動し、強制終了します。</li>
     </ul>
     <h3>MV診断</h3>
-    <p>MVが再生できない場合の原因切り分け用です。テスト再生ボタンを押すと、ATに入っていなくても液晶にAT開始時ステージ曲『にゃんにゃんきゅるるん猫濃度』を表示して再生を試みます（150秒で自動終了、「テスト停止」で即終了。液晶が見える位置まで自動でスクロールします）。場面曲を横取りしないよう、AT・おかわりチャンス・プレミア等の場面中とゲーム進行中は開始できず、テスト中に場面へ移行するとテストは終了して場面曲が優先されます。「API経路」はYouTube IFrame API経由、「埋め込み経路」は通常の埋め込みiframe経由で、実際のMV演出と同じ手順（デフォルトでミュート解除、iPhone・iPadでは無音開始、再生開始直後にもミュート解除、無音で流れる場合は自動再試行せず「画面タップで音声ON」を表示）で再生します。押してから30秒ほど待って、下の判定とログを確認し、「診断結果をコピー」で結果を報告してください。別ウィンドウに切り出したデータ表示機から押した場合は、筐体画面の液晶でテスト再生が実行され、判定とログがこちらに同期表示されます（同期できない環境では筐体画面のパネルから押してください）。</p>
+    <p>MVが再生できない場合の原因切り分け用です。テスト再生ボタンを押すと、ATに入っていなくても液晶にAT開始時ステージ曲『にゃんにゃんきゅるるん猫濃度』を表示して再生を試みます（150秒で自動終了、「テスト停止」で即終了。液晶が見える位置まで自動でスクロールします）。場面曲を横取りしないよう、AT・おかわりチャンス・プレミア等の場面中とゲーム進行中は開始できず、テスト中に場面へ移行するとテストは終了して場面曲が優先されます。「API経路」はYouTube IFrame API経由、「埋め込み経路」は通常の埋め込みiframe経由で、実際のMV演出と同じ手順（デフォルトでミュート解除、iPhone・iPadでは無音開始して表示直後から音声ON確認まで「画面タップで音声ON」を表示、再生開始直後にもミュート解除、無音で流れる場合は自動再試行せず表示を継続）で再生します。押してから30秒ほど待って、下の判定とログを確認し、「診断結果をコピー」で結果を報告してください。別ウィンドウに切り出したデータ表示機から押した場合は、筐体画面の液晶でテスト再生が実行され、判定とログがこちらに同期表示されます（同期できない環境では筐体画面のパネルから押してください）。</p>
     <div class="mvdiag">
       <div class="mvdiag-btns">
         <button class="chipbtn" id="mvDiagApiBtn" type="button">API経路テスト再生</button>
@@ -1084,6 +1111,15 @@ html.density-l .hist{font-size:15px}
     <div id="simOut"><p class="note">結果はここに表示されます。</p></div>
   </div>
 </section>
+</div>
+<!-- iOSオート注意ダイアログ: iOS判定端末で初めてオートをONにした時だけ表示 (既読は別キー保存)。オートは止めず、OKで閉じる。 -->
+<div class="iosautodialog" id="iosAutoDialog" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="iosAutoDialogTitle" aria-describedby="iosAutoDialogBody">
+    <div class="title" id="iosAutoDialogTitle">MVの音は画面タップでONになります</div>
+    <p id="iosAutoDialogBody">iPhone・iPadでは、オート中にMVが無音で始まることがあります。<br><strong>画面を1回タップすると音が出ます。</strong></p>
+    <p class="sub">MVが無音の間は、情報バーに「画面タップで音声ON」と表示されます。</p>
+    <button id="iosAutoDialogOk" type="button">OK</button>
+  </div>
 </div>
 <div class="siteupdate">
   <button class="chipbtn siteupdate-btn" id="siteUpdateBtn" type="button">サイト更新</button>
@@ -2692,12 +2728,32 @@ function setBubble(text,level){
   el.className="bubble";
   if(level){ void el.offsetWidth; el.className="bubble exp"+level; }
 }
-function setBubbleLevel(level){
+/* 通常時のセリフは現在のモードに合ったものを必ず出す。空にすると
+   吹き出し自体が見えなくなる (2026-12-13 修正の副作用で、通常
+   ゲームの大半で文面が空になっていた)。前ゲームの期待度セリフを
+   残さない目的は、色を通常へ戻して通常セリフに差し替えることで
+   果たす。直前と同じ文面は避けて、差し替わったことが分かるように
+   する。 */
+function defaultBubbleLine(mode,tokkaLeft,sinceAT){
+  var pool=mode==="at"?(tokkaLeft>0?LINES.tokka:LINES.at)
+    :mode==="cz"?LINES.cz
+    :mode==="pullback"?LINES.pull
+    :inZone(sinceAT||0)?LINES.zone:LINES.normal;
+  var line=pick(pool);
+  if(line===$("bubble").textContent&&pool.length>1)
+    line=pool[(pool.indexOf(line)+1)%pool.length];
+  return line;
+}
+function setBubbleLevel(level,mode){
   var el=$("bubble");
   el.className="bubble"+(level?" exp"+level:"");
-  /* レベルを通常へ戻す時は文面も消す (2026-12-13 修正: 前ゲームの
-     セリフが回転中・次ゲームまで残っていた) */
-  if(!level) el.textContent="";
+  /* レベルを通常へ戻す時は文面も通常セリフへ差し替える (空には
+     しない)。mode は呼び出し側が渡す: ゲーム開始時は抽選前の
+     modeBefore、結果開示時は開示後の s.mode。tokkaLeft/sinceAT も
+     開始時は抽選前・開示時は開示後の値なので、結果が漏れない。
+     回転中 (step 後・開示前) に s の値で呼んではいけない。 */
+  if(!level)
+    el.textContent=defaultBubbleLine(mode||s.mode,s.tokkaLeft,s.sinceAT);
 }
 /* レア役・前兆・確定でモチーフが大きく反応する (表示のみ)。
    中央は空けたまま四隅・左右の装飾全体が跳ねて発光する。 */
@@ -3480,7 +3536,7 @@ function startGame(){
     }
   }
   spinning=true; stopOrder=[]; naviOrder=null;
-  setBubbleLevel(0);
+  setBubbleLevel(0,modeBefore); /* 抽選前のモードの通常セリフ (結果は漏らさない) */
   /* 開示までの表示用スナップショット (step 前の状態) */
   dispSnap={mode:s.mode,czFromPullback:!!s.czFromPullback,tokkaLeft:s.tokkaLeft,
     atDiff:s.atDiff,atSongStage:s.atSongStage||0,premiereSong:!!s.premiereSong,
@@ -3918,7 +3974,7 @@ function finishGame(){
     replay:"むーちゃん揃い（リプレイ）",tama:"たまおね揃い！",blank:""}[ev.role];
   var msg=roleName?(roleName+"　"+pay+"枚"):"";
   if(mispush) msg="押し順ミス…ケーキがこぼれて2枚";
-  setMood("base"); setBubbleLevel(0);
+  setMood("base"); setBubbleLevel(0,s.mode); /* 開示後のモードの通常セリフ。各分岐があれば上書きする */
   var wasRenzoku=!!renzoku;
   if(renzoku&&(renzoku.stage>=3||ev.czStart||ev.atStart||s.mode!=="normal")) renzoku=null;
 
@@ -4253,7 +4309,19 @@ function applyDisp(d){
   $("todayCzWin").textContent=d.todayCzWin;
   $("todayAtAvg").textContent=d.todayAtAvg;
   $("todayPull").textContent=d.todayPull;
-  $("bubble").textContent=d.bubble; $("bubble").className=d.bubbleClass;
+  if(d.bubble){
+    $("bubble").textContent=d.bubble;
+    $("bubble").className=d.bubbleClass||"bubble";
+  } else {
+    /* 文面が空のまま保存された進行中分 (2026-12-13 修正の副作用) は、
+       開始時点のモード (dispSnap) の通常セリフで埋め直す。開示前の
+       状態だけを使うので結果は漏れない。 */
+    $("bubble").className="bubble";
+    $("bubble").textContent=defaultBubbleLine(
+      dispSnap?dispSnap.mode:s.mode,
+      dispSnap?dispSnap.tokkaLeft:s.tokkaLeft,
+      dispSnap?dispSnap.sinceAT:s.sinceAT);
+  }
   $("payline").className=d.payline;
   setCabinetLed(d.led||"");
   drawGraph(); /* 差枚履歴は開始時点のもの */
@@ -4446,6 +4514,45 @@ document.querySelectorAll(".stopbtn").forEach(function(b){
   b.addEventListener("click",function(){ stopReel(+b.getAttribute("data-stop")); });
 });
 $("pushBtn").addEventListener("click",judgeTap);
+/* ios-auto-dialog:start */
+/* iOSオート注意ダイアログ (2026-12-13): iOS判定端末で初めてオートを
+   ONにした時だけ1回表示し、2回目以降 (リロード・再訪含む) は出さない。
+   既読フラグはセーブ本体・設定記録とは別キーに保存する。表示した
+   時点で既読にする (OKを押さずに離れても再表示しない)。MV演出OFFの
+   時は表示せず既読にもしない (次にMV演出ONでオートをONにした時に
+   表示する)。非iOSでは出さない。オートの開始・ゲーム進行は止めず、
+   OKタップは通常の画面操作として扱うだけ (音声許可の特別扱いは
+   しない。MV中のタップ促しバッジは従来通り併用)。localStorageが
+   使えない環境ではこの読込中だけ1回に留める。 */
+var IOS_AUTO_NOTICE_KEY="sakuna-sumasuro-ios-auto-mv-notice";
+var iosAutoNoticeDone=false;
+function iosAutoDialogOpen(){
+  var d=$("iosAutoDialog");
+  return !!(d&&!d.hidden);
+}
+function closeIosAutoDialog(){
+  var d=$("iosAutoDialog");
+  if(!d||d.hidden) return;
+  d.hidden=true;
+  var b=$("autoBtn");
+  if(b){ try{ b.focus({preventScroll:true}); }catch(e){ try{ b.focus(); }catch(e2){} } }
+}
+function maybeShowIosAutoDialog(){
+  if(VIEW_DATA||iosAutoNoticeDone) return;
+  if(typeof mvIsIOS!=="function"||!mvIsIOS()) return;
+  if(typeof mv!=="undefined"&&mv&&!mv.on) return;
+  try{
+    if(localStorage.getItem(IOS_AUTO_NOTICE_KEY)){ iosAutoNoticeDone=true; return; }
+  }catch(e){}
+  iosAutoNoticeDone=true;
+  try{ localStorage.setItem(IOS_AUTO_NOTICE_KEY,"1"); }catch(e){}
+  var d=$("iosAutoDialog");
+  if(!d) return;
+  d.hidden=false;
+  var ok=$("iosAutoDialogOk");
+  if(ok){ try{ ok.focus({preventScroll:true}); }catch(e){ try{ ok.focus(); }catch(e2){} } }
+}
+/* ios-auto-dialog:end */
 function toggleAuto(){
   if(siteUpdating){ setMsg("サイト更新中です。読み直しが終わるまでお待ちください"); return; }
   if(!auto&&creditShort()&&!spinning&&!judgePending&&!freezeActive){
@@ -4462,6 +4569,9 @@ function toggleAuto(){
   if(auto&&judgePending) autoJudge();
   else if(auto&&spinning&&!freezeActive) scheduleAutoStops(effFast()?120:260);
   else if(auto&&!spinning&&!freezeActive) startGame();
+  /* iOS初回オートONの注意ダイアログは、オート開始後に重ねて出す
+     (表示中もオート・ゲーム進行は止めない)。 */
+  if(auto) maybeShowIosAutoDialog();
 }
 function toggleFast(){
   fast=!fast;
@@ -4476,6 +4586,7 @@ function toggleFast(){
              :"通常速度");
 }
 $("autoBtn").addEventListener("click",toggleAuto);
+$("iosAutoDialogOk").addEventListener("click",closeIosAutoDialog);
 $("speedBtn").addEventListener("click",toggleFast);
 $("refillBtn").addEventListener("click",refillCoins);
 $("refillBtn2").addEventListener("click",refillCoins);
@@ -4691,6 +4802,18 @@ document.addEventListener("focusin",function(e){
 window.addEventListener("keydown",function(e){
   if(VIEW_DATA) return; /* data window is display-only */
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
+  /* iOSオート注意ダイアログ表示中は、ゲーム用キーを裏で効かせない
+     (オート自体は止めない)。OKは Enter / Space / Esc でも閉じられる。 */
+  if(iosAutoDialogOpen()){
+    var dkey=((e.key||"")+"").toLowerCase(), dcode=e.code||"";
+    if(dcode==="Escape"||dkey==="escape"||dcode==="Enter"||dkey==="enter"||
+       dcode==="Space"||dkey===" "||dkey==="spacebar"){
+      e.preventDefault(); closeIosAutoDialog();
+    } else if(dcode!=="Tab"&&dkey!=="tab"){
+      e.preventDefault();
+    }
+    return;
+  }
   var t=e.target, tag=(t&&t.tagName)||"";
   if(tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable)) return;
   if(tag==="INPUT"){
@@ -5147,6 +5270,7 @@ function mvLoopRestart(fromEnded){
     mvResumeWrite(key,start,mv.premiereGraceUntil||0);
   }
   if(fromEnded){ mv.playing=false; mvWatchStart(key,mv.plain?"plain":"api"); }
+  mvTapPromptSync(); /* iOS無音保護で再開した場合はタップ促しを出す */
   return true;
 }
 /* ===== 再生位置の保存・復元 (サイトを離れても続きから) =====
@@ -5356,18 +5480,27 @@ function mvCaptionTitle(key){
     "\" target=\"_blank\" rel=\"noopener\">"+v.title+"</a>』";
   mvTapPromptSync();
 }
-/* タップ促し表示 (2026-12-13「自動再試行停止＋タップ促し表示」):
-   MVが無音で流れている (audioBlocked で、ゲーム側音OFF・音量0では
-   ない) 間、情報バーの「画面タップで音声ON」バッジを出し続ける。
-   #mvNow キャプションとは別要素なので曲名・残り枚数の更新で消えず、
-   flex:none で省略にも埋もれない。音声ON確認 (mvAudioHealthy)・
-   場面終了/通常時復帰 (mvPauseToStage)・音OFF/音量0・MV OFFで消す。
-   呼び出しはキャプション更新・レイヤー表示切替・音量同期に加え
-   800ms監視ティックでも行い、どの経路でも状態に追随させる
+/* タップ促し表示 (2026-12-13「自動再試行停止＋タップ促し表示」+
+   「iOSの人にだけMV公開時に画面タップを促すコメント」):
+   情報バーの「画面タップで音声ON」バッジを、(1) MVが無音で流れて
+   いる (audioBlocked) 間は全環境で、(2) iOS判定の端末ではMV場面が
+   表示された直後 (無音開始 iosMutedStart で、まだ音声ON確認前) から
+   音声ONが確認できるまで出し続ける。非iOSの開始直後には出さない
+   (音あり開始が通れば促しは不要で、無音に落ちたら (1) で出る)。
+   iosMutedStart は音声ON確認 (mvAudioHealthy) で消えるため、その
+   時点で促しも消える。場面終了/通常時復帰 (mvPauseToStage)・
+   音OFF/音量0 (mvSilentByUser)・MV OFF・再生不可 (blocked) でも
+   消す。#mvNow キャプションとは別要素なので曲名・残り枚数の更新で
+   消えず、flex:none で省略にも埋もれない。プレイヤーには重ねない。
+   呼び出しはキャプション更新・レイヤー表示切替・音量同期・
+   iOS無音開始フラグ設定直後・音声ON確認に加え800ms監視ティックでも
+   行い、どの経路でも状態に追随させる
    (冪等: 変化がある時だけ hidden を切り替える)。 */
 function mvTapPromptSync(){
   var el=$("mvTapPrompt"); if(!el||typeof mv==="undefined") return;
-  var show=!!(mv.on&&mv.visible&&mv.sceneKey&&mv.audioBlocked&&!mvSilentByUser());
+  var iosEarly=!!(mvIsIOS()&&mv.iosMutedStart);
+  var show=!!(mv.on&&mv.visible&&mv.sceneKey&&!mv.blocked&&
+    (mv.audioBlocked||iosEarly)&&!mvSilentByUser());
   if(el.hidden===!show) return;
   el.hidden=!show;
 }
@@ -5617,6 +5750,7 @@ function mvAudioHealthy(){
   mv.audioBlocked=false; mv.iosMutedStart=false; mvHealReset();
   mvDiag.flags.unmuteOk=true; mvDiag.flags.audioBlocked=false;
   if(wasBlocked&&mv.sceneKey) mvCaptionTitle(mv.sceneKey);
+  mvTapPromptSync(); /* iOS開始直後の促しも音声ON確認で即消す */
 }
 /* Self-heal monitor (800ms): while the MV plays and the game is
    音ON, verify the player is actually audible. Muted or volume 0
@@ -6314,6 +6448,7 @@ function mvPlay(key,restart,startSec,force,bypassThrottle){
       mv.unmuteTriedAt=0;
       mv.iosMutedStart=!!(mvIsIOS()&&!mvSilentByUser());
       if(mvSilentByUser()||mv.iosMutedStart) mv.player.mute(); else mvSendUnmute();
+      mvTapPromptSync(); /* iOSはMV表示直後からタップ促しを出す */
       /* プレイヤーが既に保存位置で止まっている (MV OFF→ONなど) 場合は
          読み直さずそのまま再開する。 */
       var alreadyAtResume=false;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>結城さくな スマスロ 〜ふぁみりあラッシュ〜</title>
+<title>結城さくな スロット 〜さくふぁみラッシュ〜</title>
 <style>
 :root{
   --page-bg:#171126; --page-fg:#f3eafd; --panel:#241843; --panel2:#2d1f52;
@@ -199,7 +199,7 @@ button{font-family:inherit;cursor:pointer}
   60%{transform:translateY(-8px) scale(1)}100%{transform:translateY(-22px);opacity:0}}
 /* 大上乗せ (+60枚以上) 告知 (2026-12-12): MV曲は切り替えず、演出バーの
    大きな「大上乗せ +○○枚！」カウントアップ＋情報バーの金色発光＋
-   筐体LED虹点滅＋専用ファンファーレ (MV音量だけダッキング) で知らせる。
+   筐体LED虹点滅＋専用ファンファーレ (MV音量は下げない) で知らせる。
    告知は液晶直下の演出バー/情報バー側で、MVプレイヤーには重ねない。 */
 .addpop.big{font-size:31px;min-width:88px;color:#ffe9b3;
   text-shadow:0 0 18px rgba(255,209,102,1),0 0 6px #ff9ec4,0 2px 0 #7a4a06}
@@ -244,40 +244,80 @@ button{font-family:inherit;cursor:pointer}
   border-radius:8px;pointer-events:none;transition:box-shadow .2s}
 .payline.win{box-shadow:0 0 18px rgba(255,209,102,.95);border-color:var(--gold)}
 
-/* ===== controls ===== */
-.controls{display:flex;align-items:stretch;gap:9px;margin-top:11px;position:relative}
-.maxbet{
-  flex:none;width:74px;border-radius:12px;border:2px solid #8a6ac9;color:#fff;font-weight:900;font-size:13px;
-  background:linear-gradient(180deg,#6b4fa3,#4a3577);box-shadow:0 4px 0 #2a1a4e;line-height:1.3;padding:6px 2px;
+/* ===== controls: 実機の下部操作パネル (2026-12-12) =====
+   筐体に付く操作系は実機と同じ3点だけ: 左にレバー、中央下に
+   ストップボタン3つ、右側にMAXBET。オート・高速・MV・データ表示・
+   コイン補充・音量・表示サイズなどのゲーム用ボタンは筐体の外側の
+   下部バー (.gamebar) に分ける。仕様・確率・キー割り当ては不変。 */
+.controls{
+  display:flex;align-items:center;gap:10px;margin-top:11px;position:relative;
+  padding:12px 12px 10px;border-radius:16px;
+  background:linear-gradient(180deg,#4a3577,#2a1a4e 55%,#1d123d);
+  border:2px solid #6b4fa3;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -10px 18px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.4);
 }
-.maxbet:active{transform:translateY(3px);box-shadow:0 1px 0 #2a1a4e}
+/* パネル四隅のネジ */
+.controls::before,.controls::after{content:"";position:absolute;top:6px;width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#e8eef7,#8a97ad 70%);box-shadow:inset 0 -1px 2px rgba(0,0,0,.6)}
+.controls::before{left:7px}.controls::after{right:7px}
+.maxbet{
+  flex:none;width:76px;align-self:stretch;border-radius:14px;border:2px solid #8a6ac9;color:#fff;
+  font-weight:900;font-size:14px;letter-spacing:.04em;
+  background:linear-gradient(180deg,#6b4fa3,#4a3577);
+  box-shadow:0 5px 0 #140c28,inset 0 2px 6px rgba(255,255,255,.35);line-height:1.3;padding:6px 2px;
+}
+.maxbet::before{content:"";display:block;width:12px;height:12px;margin:0 auto 5px;border-radius:50%;
+  background:#3a2566;border:2px solid rgba(255,255,255,.55);transition:background .15s,box-shadow .15s}
+.maxbet:active{transform:translateY(4px);box-shadow:0 1px 0 #140c28}
 .maxbet.placed{background:linear-gradient(180deg,#ff8ab5,#e04a82);border-color:#ffb3cd}
-.leverwrap{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:64px}
+.maxbet.placed::before{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.maxbet .betsub{display:block;font-size:10px;font-weight:800;color:#ffd3e4;margin-top:3px;letter-spacing:.1em}
+.leverwrap{flex:none;display:flex;flex-direction:column;align-items:center;width:66px}
 .lever{
-  width:56px;height:74px;border-radius:14px;border:2px solid #8a6ac9;position:relative;touch-action:none;
-  background:linear-gradient(180deg,#3a2566,#241843);box-shadow:0 4px 0 #140c28;color:#d9c8ff;
+  width:62px;height:92px;border-radius:16px;border:2px solid #8a6ac9;position:relative;touch-action:none;
+  background:radial-gradient(ellipse 70% 34% at 50% 78%,#553a86,#241843 75%);
+  box-shadow:0 5px 0 #140c28,inset 0 2px 6px rgba(255,255,255,.25);color:#d9c8ff;
   font-size:10px;font-weight:800;padding:0;
 }
-.lever .shaft{position:absolute;left:50%;top:8px;width:8px;height:34px;margin-left:-4px;border-radius:4px;
+.lever::after{content:"";position:absolute;left:50%;bottom:17px;width:34px;height:12px;margin-left:-17px;
+  border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#120a2a,#3a2566 80%);
+  border:1.5px solid #6b4fa3}
+.lever .shaft{position:absolute;left:50%;top:14px;width:9px;height:46px;margin-left:-4.5px;border-radius:4px;z-index:1;
   background:linear-gradient(90deg,#9aa7bd,#e8eef7,#9aa7bd);transform-origin:50% 100%}
-.lever .knob{position:absolute;left:50%;top:0;width:34px;height:34px;margin-left:-17px;border-radius:50%;
+.lever .knob{position:absolute;left:50%;top:2px;width:40px;height:40px;margin-left:-20px;border-radius:50%;z-index:2;
   background:radial-gradient(circle at 34% 30%,#ffd3e4,#ff6fa5 55%,#c22e6e);
-  box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 -4px 8px rgba(120,0,50,.5)}
-.lever .leverlab{position:absolute;left:0;right:0;bottom:4px}
+  box-shadow:0 5px 12px rgba(0,0,0,.55),inset 0 -5px 9px rgba(120,0,50,.5)}
+.lever .leverlab{position:absolute;left:0;right:0;bottom:3px;z-index:1}
 .lever:disabled{opacity:.45}
-.lever.ready{box-shadow:0 4px 0 #140c28,0 0 16px rgba(255,111,165,.85)}
-.stops{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.lever.ready{box-shadow:0 5px 0 #140c28,0 0 16px rgba(255,111,165,.85)}
+.stops{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center}
 .stopbtn{
-  border-radius:14px;border:2.5px solid #8a6ac9;color:#fff;font-weight:900;font-size:15px;min-height:74px;
-  background:radial-gradient(circle at 50% 28%,#7a5ac0,#4a3577 75%);
-  box-shadow:0 5px 0 #2a1a4e,inset 0 2px 6px rgba(255,255,255,.35);
+  justify-self:center;width:min(88px,100%);aspect-ratio:1;min-height:58px;padding:0;
+  border-radius:50%;border:3px solid #8a6ac9;color:#fff;font-weight:900;font-size:17px;line-height:1.15;
+  background:radial-gradient(circle at 50% 26%,#8a6ac9,#4a3577 72%);
+  box-shadow:0 6px 0 #140c28,inset 0 3px 8px rgba(255,255,255,.4),inset 0 -8px 14px rgba(0,0,0,.35);
 }
-.stopbtn:active:not(:disabled),.stopbtn.key-pressed{transform:translateY(4px);box-shadow:0 1px 0 #2a1a4e}
-.stopbtn .keylab{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;color:#d9c8ff;margin-top:2px}
+.stopbtn:active:not(:disabled),.stopbtn.key-pressed{transform:translateY(5px);box-shadow:0 1px 0 #140c28,inset 0 3px 8px rgba(255,255,255,.4)}
+.stopbtn .keylab{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#ffd3e4;margin-top:2px}
 .cabinet:focus{outline:none}
 .stopbtn:disabled{opacity:.38}
-.stopbtn.navi-next{border-color:var(--gold);box-shadow:0 5px 0 #2a1a4e,0 0 18px rgba(255,209,102,.95)}
-.subcontrols{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;position:relative;align-items:center}
+.stopbtn.navi-next{border-color:var(--gold);box-shadow:0 6px 0 #140c28,0 0 20px rgba(255,209,102,.95),inset 0 3px 8px rgba(255,255,255,.4)}
+/* ===== 筐体の外側: ゲーム用下部バー ===== */
+.cabcolumn{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;min-width:0}
+@media (min-width:1024px){.cabcolumn{width:auto;flex:none}}
+.gamebar{
+  width:min(600px,calc(100vw - 20px));background:var(--panel);border:1.5px solid var(--line);
+  border-radius:14px;padding:10px 12px 11px;color:var(--page-fg);
+}
+.gamebar .msgline{margin-top:0;color:var(--page-fg);text-shadow:none}
+.gamebar .refillnotice{color:#ffe9f3}
+.gamebar .chipbtn{background:var(--panel2);border-color:var(--line);color:var(--page-fg)}
+.gamebar .chipbtn.on{background:var(--pink);border-color:#ffb3cd;color:#fff}
+.gamebar .chipbtn.need-refill{background:var(--pink);border-color:#ffb3cd;color:#fff}
+.gamebar .volwrap{color:var(--muted)}
+.gamebar .scalerow .slabel{color:var(--muted)}
+.gamebar .scalerow .sval{color:var(--page-fg)}
+.subcontrols{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;position:relative;align-items:center}
 .chipbtn{
   border-radius:999px;border:1.5px solid #6b4fa3;background:#2d1f52;color:#e6dbff;
   font-size:12.5px;font-weight:800;padding:7px 13px;min-height:36px;
@@ -361,13 +401,16 @@ button{font-family:inherit;cursor:pointer}
   .reel .cell svg,.reel .cell img.sym-img{height:32px;width:32px}
   .payline{height:42px}
   .dcell .v{font-size:14px}
-  .stopbtn{min-height:60px;font-size:14px}
-  .lever{height:62px}.maxbet{width:64px;font-size:12px}
+  .stopbtn{min-height:58px;font-size:15px}
+  .lever{width:56px;height:84px}.leverwrap{width:58px}
+  .lever .knob{width:36px;height:36px;margin-left:-18px}
+  .maxbet{width:64px;font-size:12.5px}
   .msgline{font-size:12.5px;min-height:19px;margin-top:6px}
   .datastrip{margin-top:6px}.reelwindow{margin-top:6px;padding:6px}
   .infobar{height:48px;margin-top:6px;padding:4px 8px}
   .modebanner{font-size:13.5px}.modebanner .num{font-size:17px}
-  .controls{margin-top:8px}.subcontrols{margin-top:7px}
+  .controls{margin-top:8px;padding:10px 8px 8px;gap:7px}.subcontrols{margin-top:8px}
+  .gamebar{padding:9px 10px 10px}
 }
 /* ===== presentation (演出) additions ===== */
 .cabinet.led-weak{border-color:#8fd8ff;box-shadow:0 0 0 3px #140c28,0 0 22px rgba(111,227,255,.55),0 14px 40px rgba(0,0,0,.55)}
@@ -498,7 +541,7 @@ button{font-family:inherit;cursor:pointer}
 }
 .infobar .infomain{flex:1;min-width:0}
 .reelwindow.glow{border-color:var(--gold);box-shadow:inset 0 2px 12px rgba(0,0,0,.7),0 0 22px rgba(255,209,102,.85)}
-/* 周期ポイント gauge (normal play; points reset on CZ/AT entry) */
+/* 猫濃度 bar (normal play; points reset on CZ/AT entry) */
 .pointrow{display:flex;align-items:center;gap:8px;margin-top:7px;position:relative;height:30px;
   background:#120a2a;border:1.5px solid #553a86;border-radius:11px;padding:5px 10px}
 .pointrow .plabel{font-size:11px;font-weight:800;color:#d9c8ff;white-space:nowrap}
@@ -530,7 +573,7 @@ button{font-family:inherit;cursor:pointer}
    MV player proportions never break; pinch zoom is untouched. */
 html.view-cabinet .side{display:none}
 html.view-cabinet.show-side .side{display:block}
-html.view-data .cabwrap{display:none}
+html.view-data .cabwrap,html.view-data .cabcolumn{display:none}
 html.view-data .side{max-width:780px;width:100%}
 html.view-cabinet #cabinetBtn{display:none}
 html.view-data #dataPopBtn{display:none}
@@ -562,7 +605,7 @@ html.density-l .hist{font-size:15px}
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="さくなスマスロ">
+<meta name="apple-mobile-web-app-title" content="さくなスロット">
 <!-- PWA:END -->
 </head>
 <body>
@@ -579,12 +622,13 @@ html.density-l .hist{font-size:15px}
 </defs></svg>
 
 <div class="wrap"><div class="layout">
+<div class="cabcolumn">
 <div class="cabwrap" id="cabWrap">
-<section class="cabinet" aria-label="スマスロ筐体" tabindex="-1">
+<section class="cabinet" aria-label="スロット筐体" tabindex="-1">
   <div class="marquee">
     <span class="lamp" id="lamp1"></span><span class="lamp" id="lamp2"></span><span class="lamp" id="lamp3"></span>
-    <span class="title">結城さくな スマスロ</span>
-    <span class="sub">〜ふぁみりあラッシュ〜<br>AT機・メダルレス</span>
+    <span class="title">結城さくな スロット</span>
+    <span class="sub">〜さくふぁみラッシュ〜<br>AT機・メダルレス</span>
   </div>
 
   <div class="lcd" id="lcd">
@@ -642,8 +686,8 @@ html.density-l .hist{font-size:15px}
 
   <div class="presstrip" id="presStrip"></div>
 
-  <div class="pointrow" id="pointrow" aria-label="周期ポイント">
-    <span class="plabel">周期ポイント</span>
+  <div class="pointrow" id="pointrow" aria-label="猫濃度">
+    <span class="plabel">猫濃度</span>
     <div class="pointbar"><div class="pointfill" id="pointFill"></div></div>
     <span class="pnum" id="pointNum">0/200pt</span>
   </div>
@@ -664,8 +708,8 @@ html.density-l .hist{font-size:15px}
     <div class="payline" id="payline"></div>
   </div>
 
-  <div class="controls">
-    <button class="maxbet" id="maxbet" type="button">MAX<br>BET</button>
+  <!-- 実機の下部操作パネル: 左レバー / 中央ストップ3つ / 右MAXBET -->
+  <div class="controls" aria-label="操作パネル">
     <div class="leverwrap">
       <button class="lever ready" id="lever" type="button" aria-label="レバー（引く／タップで回転）">
         <span class="shaft" id="leverShaft"></span><span class="knob" id="leverKnob"></span>
@@ -677,8 +721,18 @@ html.density-l .hist{font-size:15px}
       <button class="stopbtn" data-stop="1" type="button" disabled title="Kキーでも停止できます" aria-label="中リール停止（Kキー）">中<span class="keylab">K</span></button>
       <button class="stopbtn" data-stop="2" type="button" disabled title="Lキーでも停止できます" aria-label="右リール停止（Lキー）">右<span class="keylab">L</span></button>
     </div>
+    <button class="maxbet" id="maxbet" type="button" aria-label="MAX BET（3枚掛け）">MAX<br>BET<span class="betsub">3枚掛け</span></button>
   </div>
+</section>
+</div>
 
+<!-- 筐体の外側: ゲーム用ボタン・案内・表示サイズの下部バー -->
+<div class="gamebar" aria-label="ゲーム設定">
+  <div class="msgline" id="msg">MAX BET → レバーでスタート（レバーだけでも回ります）</div>
+  <div class="refillnotice" id="refillNotice" role="alert" hidden>
+    <span>クレジット不足です。コインを補充してください</span>
+    <button class="refillgo" id="refillBtn2" type="button">コイン補充 +1000枚</button>
+  </div>
   <div class="subcontrols">
     <button class="chipbtn" id="dataWinBtn" type="button" aria-expanded="false" aria-controls="dataPanel" title="データカウンタ・グラフ・解析・遊び方をこの画面に表示します">データ表示機</button>
     <button class="chipbtn" id="autoBtn" type="button" aria-pressed="false" title="Aキーでも切り替えできます">オート</button>
@@ -691,11 +745,6 @@ html.density-l .hist{font-size:15px}
       <input type="range" id="vol" min="0" max="100" value="70" aria-label="音量">
     </span>
   </div>
-  <div class="msgline" id="msg">MAX BET → レバーでスタート（レバーだけでも回ります）</div>
-  <div class="refillnotice" id="refillNotice" role="alert" hidden>
-    <span>クレジット不足です。コインを補充してください</span>
-    <button class="refillgo" id="refillBtn2" type="button">コイン補充 +1000枚</button>
-  </div>
   <div class="scalerow" aria-label="筐体の表示サイズ">
     <span class="slabel">表示サイズ</span>
     <input type="range" id="scaleRange" min="50" max="150" step="5" value="100" aria-label="筐体の表示サイズ（50%〜150%）">
@@ -703,7 +752,7 @@ html.density-l .hist{font-size:15px}
     <button class="chipbtn" id="fitBtn" type="button" aria-pressed="false" title="ウィンドウサイズに合わせて自動でフィットします">フィット</button>
     <span class="swarn" id="scaleWarn"></span>
   </div>
-</section>
+</div>
 </div>
 
 <section class="side" id="dataPanel" aria-label="データ表示機">
@@ -734,17 +783,17 @@ html.density-l .hist{font-size:15px}
     <canvas id="graph" width="640" height="300"></canvas>
     <h3>AT履歴</h3>
     <ul class="hist" id="hist"><li><span>まだATに入っていません</span><span></span></li></ul>
-    <p class="note">クレジット・差枚・総ゲーム数・CZ／AT回数・AT履歴・スランプグラフ・最大差枚と、進行中の状態（通常時G数・周期ポイント・ATの残り枚数など）はこの端末に保存され、リロードしても続きから遊べます。日付が変わると「本日のデータ」は区切られてリセットされ（クレジットは持ち越し）、設定も新しい日のものになります。設定は日替わりで、その日の日付から決まります（リロード・データリセットでは変わりません）。設定値は表示されません。配分はホール寄りで低設定が中心です（解析タブ参照）。このデータ表示は筐体画面の「データ表示機」ボタンで同じ画面内に開閉でき、筐体の進行（総G・差枚・CZ／AT回数・グラフ・履歴・解析の実測値）がリアルタイムに反映されます。パネル上部の「別ウィンドウ」で別ウィンドウに切り出すこともできます（開けない・同期できない環境ではこのパネルを使ってください）。データリセットは筐体・データ表示機のどちらからでもできます。</p>
+    <p class="note">クレジット・差枚・総ゲーム数・CZ／AT回数・AT履歴・スランプグラフ・最大差枚と、進行中の状態（通常時G数・猫濃度・ATの残り枚数など）はこの端末に保存され、リロードしても続きから遊べます。日付が変わると「本日のデータ」は区切られてリセットされ（クレジットは持ち越し）、設定も新しい日のものになります。設定は日替わりで、その日の日付から決まります（リロード・データリセットでは変わりません）。設定値は表示されません。配分はホール寄りで低設定が中心です（解析タブ参照）。このデータ表示は筐体の下のバーにある「データ表示機」ボタンで同じ画面内に開閉でき、筐体の進行（総G・差枚・CZ／AT回数・グラフ・履歴・解析の実測値）がリアルタイムに反映されます。パネル上部の「別ウィンドウ」で別ウィンドウに切り出すこともできます（開けない・同期できない環境ではこのパネルを使ってください）。データリセットは筐体・データ表示機のどちらからでもできます。</p>
   </div>
 
   <div class="tabpage" id="tab-howto">
     <h3>ゲームの流れ</h3>
-    <p>通常時 → CZ「お給仕チャンス」（12G・成功率約40%）→ AT「ふぁみりあラッシュ」（差枚管理型・純増約2.8枚/G）→ 引き戻し「おかわりチャンス」（20G）、という現代AT機の流れです。3枚掛け固定・中段1ライン判定、メダルレスで電子メダルの枚数・差枚を表示します。ATはゲーム数ではなく「あと○枚」の差枚で管理され、上乗せも枚数上乗せです。</p>
+    <p>通常時 → CZ「お給仕チャンス」（12G・成功率約40%）→ AT「さくふぁみラッシュ」（差枚管理型・純増約2.8枚/G）→ 引き戻し「おかわりチャンス」（20G）、という現代AT機の流れです。3枚掛け固定・中段1ライン判定、メダルレスで電子メダルの枚数・差枚を表示します。ATはゲーム数ではなく「あと○枚」の差枚で管理され、上乗せも枚数上乗せです。</p>
     <ul>
-      <li><b>通常時</b>：成立役で<b>周期ポイント</b>が貯まり（ハズレ+1、リプレイ+2、ケーキ+4、ティーカップ+15、カニ+20、オムライス+40）、200pt到達で<b>周期CZ抽選</b>（設定1で18%〜設定6で27%）。加えてケーキ／ティーカップ／カニ／オムライス成立時にもCZ抽選があり、オムライスはAT直撃抽選もあります。200・400・600G台の前半はCZ優遇ゾーンで、役抽選2.5倍・周期抽選1.8倍。ポイントはCZ／AT突入でリセットされます。液晶下のゲージで蓄積が見えます。</li>
-      <li><b>天井</b>：通常時900G到達でAT確定（CZ失敗でもカウンタは継続）。実機同様、天井までの残りゲーム数は表示しません。表示されるのはデータカウンタ相当の「前回ATからのゲーム数」（通常時○G）と、ゾーン接近・周期ポイントの示唆だけです。</li>
+      <li><b>通常時</b>：成立役で<b>猫濃度</b>が貯まり（ハズレ+1、リプレイ+2、ケーキ+4、ティーカップ+15、カニ+20、オムライス+40）、200pt到達で<b>猫濃度CZ抽選</b>（設定1で18%〜設定6で27%）。加えてケーキ／ティーカップ／カニ／オムライス成立時にもCZ抽選があり、オムライスはAT直撃抽選もあります。200・400・600G台の前半はCZ優遇ゾーンで、役抽選2.5倍・猫濃度抽選1.8倍。猫濃度はCZ／AT突入でリセットされます。液晶下の表示で蓄積が見えます。</li>
+      <li><b>天井</b>：通常時900G到達でAT確定（CZ失敗でもカウンタは継続）。実機同様、天井までの残りゲーム数は表示しません。表示されるのはデータカウンタ相当の「前回ATからのゲーム数」（通常時○G）と、ゾーン接近・猫濃度の示唆だけです。</li>
       <li><b>CZ「お給仕チャンス」</b>：12G間、毎ゲーム成功抽選。レア役ほど成功率アップ。足跡・リボンのモチーフカットインはチャンス示唆。</li>
-      <li><b>AT「ふぁみりあラッシュ」</b>：歌枠ステージ。差枚管理型で、セット開始時に「あと○枚」（55／85／135／210枚の抽選）が決まり、獲得差枚がそれに届くとセット継続抽選（継続率は突入時に決定、オーラの色で示唆）。カニ／ティーカップ／オムライスで枚数上乗せ抽選（+30枚／+60枚）。ケーキ揃いは押し順ナビに従って止めると8枚、順番を間違えると2枚にこぼれて、さらに<b>ペナルティ区間</b>（10G間、押し順ナビが出なくなります）に突入します。ペナルティ中は順番を当てれば8枚、外せば2枚。オート時は常にナビ通りに押します。</li>
+      <li><b>AT「さくふぁみラッシュ」</b>：歌枠ステージ。差枚管理型で、セット開始時に「あと○枚」（55／85／135／210枚の抽選）が決まり、獲得差枚がそれに届くとセット継続抽選（継続率は突入時に決定、オーラの色で示唆）。カニ／ティーカップ／オムライスで枚数上乗せ抽選（+30枚／+60枚）。ケーキ揃いは押し順ナビに従って止めると8枚、順番を間違えると2枚にこぼれて、さらに<b>ペナルティ区間</b>（10G間、押し順ナビが出なくなります）に突入します。ペナルティ中は順番を当てれば8枚、外せば2枚。オート時は常にナビ通りに押します。</li>
       <li><b>特化ゾーン「ケーキタイム」</b>：AT中のオムライス成立時などに突入する8G間、ケーキ揃いで+15枚上乗せ。MV曲は切り替わらず、流れていた曲がそのまま継続します（告知演出のみ）。</li>
       <li><b>引き戻し「おかわりチャンス」</b>：AT終了後20G。CZ抽選優遇＋直撃抽選でAT引き戻しを狙います。MV曲はAT中のステージ曲を止めずにそのまま流し続け、引き戻し成功でATに戻っても継続します（失敗して通常時に戻ると停止します。プレミア曲はAT終了で終わり、おかわりではステージ曲に戻ります）。</li>
       <li><b>たまおね揃い</b>：プレミア役。通常時・CZ・おかわり中に出ればAT確定＋ケーキタイム確定でロングフリーズが発生します。AT中のたまおね揃いはケーキタイム＋100枚のみで、フリーズ・プレミアは発生しません。</li>
@@ -775,7 +824,7 @@ html.density-l .hist{font-size:15px}
       <li><b>筐体LED・バイブ</b>：演出の強さで筐体フレームが発光し、モバイルでは振動します。オート／高速時は演出が短縮され、PUSHジャッジも自動で進みます。</li>
     </ul>
     <h3>MV演出（デフォルトON）</h3>
-    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「ふぁみりあラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中のステージ曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。プレミア曲『Re,bloom*』だけはAT終了で終わり、おかわりではステージ曲に戻ります。引き戻し成功でATに戻っても曲はそのまま継続し（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わるまで流し続けます（曲が終わればループします）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。ATが終了した時点でプレミアも終わり、おかわりチャンスではステージ曲に戻ります。引き戻し成功で次のATに入ってもプレミアは持ち越しません。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイ・フリーズの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（表示環境が音声ONでの開始を止める場合だけ無音で開始し直して、再生開始直後に解除します）。再生中はプレイヤーの実際のミュート状態・音量を監視し、無音のままならミュート解除を自動で再送して直します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「映像タップで音声ON」と出ます。その場合もレバー・停止ボタンなどのゲーム操作や時間経過で解除を再試行し、プレイヤーをタップしても音が出ます）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（MV演出をOFF→ONし直すと再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアが終わっておかわりチャンスのステージ曲に戻ると再び通常速度になり、通常時などに戻ると自動で高速に戻ります。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
+    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「さくふぁみラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中のステージ曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。プレミア曲『Re,bloom*』だけはAT終了で終わり、おかわりではステージ曲に戻ります。引き戻し成功でATに戻っても曲はそのまま継続し（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。AT・おかわりチャンス・プレミア中は曲が終わっても途切れず、最後の無音部分を避けて終了の少し前に頭へ戻り、同じ曲を繰り返し再生します。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わるまで流し続けます（曲が終わればループします）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。ATが終了した時点でプレミアも終わり、おかわりチャンスではステージ曲に戻ります。引き戻し成功で次のATに入ってもプレミアは持ち越しません。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイ・フリーズの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（表示環境が音声ONでの開始を止める場合だけ無音で開始し直して、再生開始直後に解除します）。再生中はプレイヤーの実際のミュート状態・音量を監視し、無音のままならミュート解除を自動で再送して直します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「映像タップで音声ON」と出ます。その場合もレバー・停止ボタンなどのゲーム操作や時間経過で解除を再試行し、プレイヤーをタップしても音が出ます）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（MV演出をOFF→ONし直すと再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアが終わっておかわりチャンスのステージ曲に戻ると再び通常速度になり、通常時などに戻ると自動で高速に戻ります。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
     <h3>MV診断</h3>
     <p>MVが再生できない場合の原因切り分け用です。テスト再生ボタンを押すと、ATに入っていなくても液晶にAT開始時ステージ曲『にゃんにゃんきゅるるん猫濃度』を表示して再生を試みます（90秒で自動終了、「テスト停止」で即終了。液晶が見える位置まで自動でスクロールします）。「API経路」はYouTube IFrame API経由、「埋め込み経路」は通常の埋め込みiframe経由で、実際のMV演出と同じ手順（デフォルトでミュート解除、再生開始直後にもミュート解除、再生中は無音を検知して自動で再送）で再生します。押してから15秒ほど待って、下の判定とログを確認し、「診断結果をコピー」で結果を報告してください。別ウィンドウに切り出したデータ表示機から押した場合は、筐体画面の液晶でテスト再生が実行され、判定とログがこちらに同期表示されます（同期できない環境では筐体画面のパネルから押してください）。</p>
     <div class="mvdiag">
@@ -815,7 +864,7 @@ html.density-l .hist{font-size:15px}
       <tr><td>5</td><td>4%</td><td>1/305</td><td>493枚</td><td>293枚</td><td>11.8%</td><td>107.1%</td></tr>
       <tr><td>6</td><td>3%</td><td>1/284</td><td>529枚</td><td>316枚</td><td>13.5%</td><td>111.8%</td></tr>
     </table>
-    <p class="note">初当たり＝通常時からのAT突入（引き戻し除く）。通常時コイン持ち約37G/50枚、AT純増約2.82枚/G（差枚管理）、CZ成功率約40%。周期ポイントは約1/90Gで200ptに到達し、CZ突入の約46%は周期抽選経由です。</p>
+    <p class="note">初当たり＝通常時からのAT突入（引き戻し除く）。通常時コイン持ち約37G/50枚、AT純増約2.82枚/G（差枚管理）、CZ成功率約40%。猫濃度は約1/90Gで200ptに到達し、CZ突入の約46%は猫濃度抽選経由です。</p>
     <h3>設定判別の手がかり</h3>
     <table>
       <tr><th>設定</th><th>CZ突入率</th><th>天井割合</th><th>引き戻し率</th></tr>
@@ -844,7 +893,7 @@ html.density-l .hist{font-size:15px}
       <tr><td>たまおね揃い</td><td>1/4096</td><td>8枚</td><td>AT＋ケーキタイム確定</td></tr>
     </table>
     <h3>CZ抽選率（通常時・設定3換算）</h3>
-    <p class="note">周期ポイント200pt到達時の周期CZ抽選は設定1で18%、設定3で20%、設定6で27%（ゾーン中は1.8倍）。下表は成立役ごとの役抽選です。</p>
+    <p class="note">猫濃度200pt到達時の猫濃度CZ抽選は設定1で18%、設定3で20%、設定6で27%（ゾーン中は1.8倍）。下表は成立役ごとの役抽選です。</p>
     <table>
       <tr><th>成立役</th><th>CZ抽選率</th><th>CZ中 成功抽選率</th></tr>
       <tr><td>ケーキ</td><td>約0.21%</td><td>5%</td></tr>
@@ -853,7 +902,7 @@ html.density-l .hist{font-size:15px}
       <tr><td>オムライス</td><td>約10.4%</td><td>80%</td></tr>
       <tr><td>リプレイ／ハズレ</td><td>低確率</td><td>2%／1.7%</td></tr>
     </table>
-    <p class="note">役抽選・周期抽選とも設定で変化し、CZ突入率は設定6が設定1の約1.46倍です。ゾーン中（200/400/600G台前半）は役抽選2.5倍・周期抽選1.8倍。引き戻し中は役抽選優遇＋直撃抽選あり。</p>
+    <p class="note">役抽選・猫濃度抽選とも設定で変化し、CZ突入率は設定6が設定1の約1.46倍です。ゾーン中（200/400/600G台前半）は役抽選2.5倍・猫濃度抽選1.8倍。引き戻し中は役抽選優遇＋直撃抽選あり。</p>
     <h3>AT継続率の振り分け</h3>
     <table>
       <tr><th>継続率</th><th>55%</th><th>65%</th><th>75%</th><th>85%</th><th>92%</th></tr>
@@ -863,7 +912,7 @@ html.density-l .hist{font-size:15px}
     </table>
     <p class="note">継続率はAT突入時に決定し、そのAT中は固定。セット開始時のオーラ色（青→緑→橙→赤→虹）で継続率帯を示唆します（下の演出期待度参照）。ATは差枚管理型で、セット開始時に「あと○枚」（55枚52%／85枚28%／135枚14%／210枚6%）が抽選されます。上乗せ：カニで+30枚/+60枚、ティーカップで+30枚、オムライスで+60枚またはケーキタイム（8G、ケーキ揃いで+15枚）。</p>
     <h3>演出期待度（シミュレーション実測）</h3>
-    <p class="note">演出は内部抽選結果に連動して振り分けられます。確定・虹は本当に確定した時だけ出現し、強演出でも外れ、弱演出からも逆転します。下表は設定3・200万Gの演出ディレクター込みシミュレーション実測値です（設定により数%前後します）。差枚管理化・周期ポイント導入後も、機械割・初当たり・AT期待枚数は従来水準を維持しています。</p>
+    <p class="note">演出は内部抽選結果に連動して振り分けられます。確定・虹は本当に確定した時だけ出現し、強演出でも外れ、弱演出からも逆転します。下表は設定3・200万Gの演出ディレクター込みシミュレーション実測値です（設定により数%前後します）。差枚管理化・猫濃度導入後も、機械割・初当たり・AT期待枚数は従来水準を維持しています。</p>
     <table>
       <tr><th>演出</th><th>期待度</th><th>備考</th></tr>
       <tr><td>通常時・強演出（大カットイン＋赤フラッシュ）</td><td>約51%</td><td>CZ／AT期待度</td></tr>
@@ -919,13 +968,13 @@ var SYM = {
   H:{label:"", svg:'<svg viewBox="0 0 64 64"><path d="M32 50 Q12 34 15 21 Q18 11 27 14 Q31 16 32 20 Q33 16 37 14 Q46 11 49 21 Q52 34 32 50Z" fill="#f3d9e8" stroke="#ddb3cc" stroke-width="2"/></svg>'}
 };
 /*CORE-BEGIN*/
-/* ===== 結城さくな スマスロ 〜ふぁみりあラッシュ〜 core lottery =====
+/* ===== 結城さくな スロット 〜さくふぁみラッシュ〜 core lottery =====
    Pure state machine shared by the game UI and the simulator.
    step(state, rng) advances exactly one game and returns an event object.
    rng() must return [0,1). No DOM, no storage, no timers in here
    (persistence lives in the UI layer; the state is plain JSON data).
    Real-machine寄せ仕様: 中段1ライン・3枚掛け、ATは差枚管理型
-   (あと○枚 + 枚数上乗せ), 通常時は周期ポイント200pt到達で周期CZ抽選,
+   (あと○枚 + 枚数上乗せ), 通常時は猫濃度200pt到達で猫濃度CZ抽選,
    天井900G (残りG数は表示しない), 有利区間4,000G, コンプリート19,000枚.
    Measured (3M games/setting, correct push order): payout 96.8/97.1/
    100.3/103.4/107.1/111.8%, distribution-weighted ~99.0%, first hit
@@ -955,7 +1004,7 @@ var TOKKA_GAMES = 8;          /* cake-time length */
 
 /* per-setting parameters.
    czScale multiplies the role-based CZ-entry lottery in normal play;
-   cycleCZ is the CZ lottery rate when 周期ポイント reach 200pt
+   cycleCZ is the CZ lottery rate when 猫濃度 reach 200pt
    (x1.8 inside a zone). Together they keep the CZ-entry rate and its
    setting gap at the pre-cycle level.
    cont is the AT set-continuation-rate distribution [[rate, weight], ...]. */
@@ -1309,8 +1358,8 @@ function seATStart(){ jingle([523,659,784,1047,784,1047,1319,1568],0.12,"square"
 function seFail(){ jingle([494,440,392,330],0.16,"triangle",0.13); }
 function seAdd(){ jingle([988,1319,1568],0.08,"triangle",0.15); }
 /* 大上乗せ専用ファンファーレ: 上昇アルペジオ+きらめき+締めの和音。
-   MV曲は切り替えず、この音が鳴る間だけMV音量をダッキングする
-   (showOverlay の duckFactor)。通常上乗せの seAdd とは別物。 */
+   MV曲は切り替えず音量も下げず、その上に重ねて鳴らす。
+   通常上乗せの seAdd とは別物。 */
 function seBigAdd(){ jingle([659,784,988,1319,1568,2093],0.085,"square",0.085);
   if(AC){ var t=AC.currentTime; noiseHit(t+0.42,0.28,0.11,5600);
     [1047,1319,1568,2093].forEach(function(f){ tone(f,t+0.52,0.65,"triangle",0.13); }); } }
@@ -1399,7 +1448,7 @@ var BGM_CHORDS={
   pull:[[246,293,370],[220,277,329],[196,246,293],[220,261,329]]
 };
 /* Original AT / tokka melodies (not shared with the other machines).
-   32-step idol-pop line for ふぁみりあラッシュ, brighter variant for ケーキタイム. */
+   32-step idol-pop line for さくふぁみラッシュ, brighter variant for ケーキタイム. */
 var MELODY_AT=[1047,0,1319,1568,0,1319,1047,0,1175,0,1319,1568,1760,0,1568,1319,
                1047,0,1319,1568,0,1760,1568,1319,1175,1319,1047,0,784,0,1047,0];
 var MELODY_TOKKA=[1568,1760,2093,1760,1568,1319,1568,0,1760,2093,2349,2093,1760,1568,1319,0,
@@ -1484,7 +1533,7 @@ var LINES={
   normal:["いらっしゃいませ、ご主人様♪","今日もがんばりましょうね","ケーキ、焼きたてですよ","今日のケーキは特別ですよ","お屋敷まであと少し…？"],
   zone:["なんだか胸がドキドキします…","この辺り、チャンスかも？"],
   cz:["お給仕チャンスです！","あと少し、がんばって！","みんな、お願い！"],
-  at:["ふぁみりあラッシュ、歌います♪","みんな、盛り上がってー！","まだまだいきますよ！"],
+  at:["さくふぁみラッシュ、歌います♪","みんな、盛り上がってー！","まだまだいきますよ！"],
   tokka:["ケーキタイム！いっぱい揃えてね♪"],
   pull:["おかわり、いかがですか？","引き戻し、狙いましょう！"]
 };
@@ -1505,8 +1554,8 @@ var spinning=false, auto=false, fast=false;
    while the premiere MV keeps flowing. The latch is also cleared when
    the MV scene ends (mvPauseToStage: normal / 通常CZ / 引き戻し失敗),
    on blocked fallback, or when MV is toggled OFF -- never on the
-   presentation ducking for overlays/judge/freeze (the MV keeps playing
-   through them), so announcement pacing inside a normal-MV AT stays
+   presentations (overlays/judge/freeze; the MV keeps playing through
+   them at full volume), so announcement pacing inside a normal-MV AT stays
    normal too.
    While latched and fast is ON, effFast()/presShort() report normal
    speed for game pacing and presentation shortening alike (even with
@@ -1542,7 +1591,7 @@ var peakDiff=0;          /* 本日の最大差枚 */
 var penaltyLeft=0;       /* AT押し順ペナルティ区間: 残りG数 (ナビなし) */
 /* ===== persistence (localStorage, 日単位) =====
    Credit/diff, counters, AT history, slump graph, peak diff and the
-   in-progress machine state (mode, sinceAT, 周期ポイント, AT残り枚数,
+   in-progress machine state (mode, sinceAT, 猫濃度, AT残り枚数,
    有利区間, penalty) survive reloads. The date is the unit: when the
    local date changes, today's data is cut over (credit carries over,
    yesterday's summary is kept) and the daily setting rolls. Saving
@@ -1776,8 +1825,8 @@ function setBubble(text){ $("bubble").textContent=text; }
 function setMsg(text){ $("msg").textContent=text; }
 /* A案 (2026-12-12): the MV never pauses for a presentation. While it is
    (or is about to be) the LCD picture, announcements / judge / freeze
-   text go to the strip below the LCD instead of over the player, and
-   the MV volume ducks under the presentation SE, restoring after.
+   text go to the strip below the LCD instead of over the player; the
+   MV keeps playing at full volume and the SE plays over it.
    mvPresStripWanted also covers AT entry, where the 確定 overlay shows
    in the same tick the MV starts. */
 function mvPresStripWanted(){
@@ -1798,17 +1847,15 @@ function setFreezeShow(on){ $("freezeLayer").classList.toggle("show",!!on); }
 function overlayDone(){
   $("bigoverlay").className="bigoverlay";
   clearInterval(bigAddCountTimer); /* 大上乗せカウントアップ終了 */
-  mvDuckEnd("overlay"); /* volume back up */
   mvResumeAfterOverlay();
 }
-function showOverlay(big,small,gold,ms,html,duckFactor,extraClass){
+function showOverlay(big,small,gold,ms,html,extraClass){
   var ov=$("bigoverlay");
   clearInterval(bigAddCountTimer); /* 別の告知に差し替わったら数え上げを止める */
   $("bigText").textContent=big;
   if(html) $("bigSmall").innerHTML=small||""; else $("bigSmall").textContent=small||"";
   ov.className="bigoverlay show"+(gold?" gold":"")+(extraClass?" "+extraClass:"");
   placePres(ov,mvPresStripWanted());
-  mvDuckStart("overlay",duckFactor||0.3);
   clearTimeout(overlayTimer);
   overlayTimer=setTimeout(overlayDone,ms||1900);
 }
@@ -1914,8 +1961,8 @@ function atSongRemainHTML(){
 }
 /* 300枚到達の告知演出 (共通部): 専用SE+筐体LED虹点滅+バイブ。
    告知表示そのものは各分岐の showOverlay が演出バーに出し
-   (MVプレイヤーには重ねない)、その間MVは止めずに showOverlay の
-   ダッキングで音量だけ下がり、告知終了で元に戻る。LEDは告知の間
+   (MVプレイヤーには重ねない)、その間MVは止めず音量も下げずに
+   流し続ける。LEDは告知の間
    refreshDisplay のモードLEDより優先され、終了後に戻る。 */
 var stageLedUntil=0, stageLedTimer=null;
 function stageChangeFx(delayMs){
@@ -1936,15 +1983,14 @@ function stageChangeFx(delayMs){
    代わりに ①液晶直下の演出バー (MV時はプレイヤーに重ねない) に
    「大上乗せ +○○枚！」を大きく出し枚数をカウントアップ
    (情報バーの +○○枚 表示も大きく) ②筐体LED虹色点滅+強めのバイブ
-   ③専用ファンファーレ (seBigAdd) の間だけMV音量をダッキング
-   (showOverlay の duckFactor 0.2、告知終了で元に戻る)
+   ③専用ファンファーレ (seBigAdd) をMV音量を下げずに重ねる
    ④情報バーの残り枚数表示を金色に発光、で知らせる。
    LED/発光は告知の間 refreshDisplay のモードLEDより優先され、
    終了後に戻る。300枚ステージ変化・プレミア突入の曲切り替えは
    従来通りで、ケーキタイムでは曲を切り替えない。確率・機械割は不変。 */
 function bigAddFx(n,sub){
   var ms=presShort()?950:1700;
-  showOverlay("大上乗せ +0枚！",sub||"",true,ms,false,0.2,"bigadd");
+  showOverlay("大上乗せ +0枚！",sub||"",true,ms,false,"bigadd");
   var cur=0, inc=presShort()?10:5, stepMs=presShort()?28:45;
   bigAddCountTimer=setInterval(function(){
     cur=Math.min(n,cur+inc);
@@ -2020,7 +2066,7 @@ function refreshDisplay(){
   } else if(s.mode==="at"){
     mb.className="modebanner at";
     mb.innerHTML="<span class='contlamp' style='background:"+contColor({blue:0.55,green:0.65,orange:0.75,red:0.85,rainbow:0.92}[auraColor]||0.55)+"'></span>"+
-      (s.tokkaLeft>0?"ケーキタイム <span class='num'>"+s.tokkaLeft+"</span>G":"ふぁみりあラッシュ")+
+      (s.tokkaLeft>0?"ケーキタイム <span class='num'>"+s.tokkaLeft+"</span>G":"さくふぁみラッシュ")+
       " あと<span class='num'>"+Math.max(0,s.atLeftDiff)+"</span>枚　"+s.atSet+"セット　獲得 "+Math.max(0,s.atDiff)+"枚";
   } else if(s.mode==="pullback"){
     mb.className="modebanner pull";
@@ -2032,10 +2078,10 @@ function refreshDisplay(){
   /* lcd info */
   var info="";
   if(s.mode==="normal"){
-    /* 天井までの残りG数は表示しない (実機寄り)。ゾーン示唆と周期ポイントのみ */
+    /* 天井までの残りG数は表示しない (実機寄り)。ゾーン示唆と猫濃度のみ */
     info=(inZone(s.sinceAT)?"ゾーン中！CZ抽選優遇":zoneApproach()?"ゾーン接近…":"通常ステージ")+
       (renzoku?"　連続演出"+renzoku.stage+"/3":"")+
-      (s.points>=160?"　周期到達間近！":"　周期 "+s.points+"/"+CYCLE_PT+"pt");
+      (s.points>=160?"　猫濃度到達間近！":"　猫濃度 "+s.points+"/"+CYCLE_PT+"pt");
   } else if(s.mode==="cz"){ info="成功すればAT確定！レア役が熱い"+(s.czLeft<=1?"　最終G・PUSHジャッジ！":""); }
   else if(s.mode==="at"){
     /* The song caption (#mvNow, same info bar) carries the stage-change
@@ -2063,7 +2109,7 @@ function refreshDisplay(){
     }
   }
   $("lcdinfo").textContent=info;
-  /* 周期ポイント gauge */
+  /* 猫濃度 bar */
   $("pointFill").style.width=Math.min(100,s.points/CYCLE_PT*100)+"%";
   $("pointNum").textContent=s.points+"/"+CYCLE_PT+"pt";
   $("pointrow").className="pointrow"+(s.mode==="normal"?"":" dim");
@@ -2080,7 +2126,7 @@ function updateStats(){
   var cells=[
     ["総ゲーム数",s.totalGames],["通常時G数",s.normalGames],["前回ATから",s.sinceAT+"G"],
     ["AT回数",s.atCount],["初当たり",fh],["CZ回数",s.czCount],
-    ["CZ突入率",czr],["CZ成功率",czw],["周期到達",s.cycleCount+"回"],
+    ["CZ突入率",czr],["CZ成功率",czw],["猫濃度到達",s.cycleCount+"回"],
     ["最大獲得",s.maxATDiff+"枚"],["最大差枚",(peakDiff>0?"+":"")+peakDiff+"枚"],
     ["差枚",(shownDiff>0?"+":"")+shownDiff]
   ];
@@ -2275,7 +2321,7 @@ function startGame(){
     setMood("surprise");
   }
   if(ev.cycle&&!ev.czStart&&currentTier==="none"&&!renzoku){
-    setBubble("周期到達…抽選中！"); flash("");
+    setBubble("猫濃度到達…抽選中！"); flash("");
   }
   if(modeBefore==="cz"&&czFinal) setBubble("最終G…PUSHでジャッジです！");
   if(zoneApproach()&&!renzoku&&currentTier==="none"&&presRng()<0.5){
@@ -2290,24 +2336,21 @@ function startGame(){
   refreshDisplay(); updateStopButtons();
   if(freeze){
     freezeActive=true;
-    /* A案: the MV keeps flowing through the freeze; only its volume
-       ducks deep under the silence/confirm SE. The freeze text goes
+    /* A案: the MV keeps flowing at full volume through the freeze
+       (演出ダッキングは2026-12-12に全廃)。The freeze text goes
        to the strip below the LCD while MV is the picture. */
     placePres($("freezeLayer"),mvPresStripWanted());
-    mvDuckStart("freeze",0.12);
     updateStopButtons();
-    /* 2026-12-12: 演出ダッキング全廃。フリーズ中も音楽はそのまま */
     $("freezeBig").textContent=""; $("freezeSmall").textContent="";
     setTimeout(function(){ setFreezeShow(true); },presShort()?150:450);
     setTimeout(function(){
       $("freezeBig").textContent="確定";
-      $("freezeSmall").textContent=ev.role==="tama"?"たまおね出現！ふぁみりあラッシュ＋ケーキタイム確定":"ふぁみりあラッシュ確定！";
+      $("freezeSmall").textContent=ev.role==="tama"?"たまおね出現！さくふぁみラッシュ＋ケーキタイム確定":"さくふぁみラッシュ確定！";
       seConfirm(); vibrate([70,60,70,60,160]); setCabinetLed("led-rainbow");
       /* Re,bloom* starts after the freeze layer hides (below) */
     },presShort()?700:1500);
     setTimeout(function(){
       setFreezeShow(false); freezeActive=false;
-      mvDuckEnd("freeze");
       mvPremiere(); /* Re,bloom* を0秒から。そのATが終わるまで継続 (MV OFFでもラッチだけ立てる) */
       if(!mv.on&&!mvPlaying()) setBgmDuck(1);
       updateStopButtons();
@@ -2352,8 +2395,8 @@ function preFinish(){
     var tier=pickDistPres(cont?BATTLE_PRES.cont:BATTLE_PRES.end,presRng);
     var color2=tier==="strong"?"red":tier==="weak"?"blue":"white";
     judgePending={type:"battle",tapsNeed:1,tapsDone:0};
-    /* A案: the MV keeps flowing through the battle; showJudge puts the
-       PUSH judge in the strip below the LCD and ducks the MV volume. */
+    /* A案: the MV keeps flowing at full volume through the battle;
+       showJudge puts the PUSH judge in the strip below the LCD. */
     showJudge("お給仕バトル！",color2,
       (tier==="strong"?"赤オーラ！勝てば継続！":tier==="weak"?"青オーラ…勝てば継続！":"勝てば継続！"),true);
     seBattle();
@@ -2407,7 +2450,6 @@ function showJudge(title,color,sub,battle){
   $("gaugeFill").style.width="0%";
   $("judge").className="judge show";
   placePres($("judge"),mvPresStripWanted());
-  mvDuckStart("judge",0.22); /* MV volume down under the judge SE */
   updateStopButtons();
   armJudgeTimeout();
 }
@@ -2415,7 +2457,6 @@ function hideJudge(){
   clearJudgeTimeout();
   $("judge").className="judge";
   judgePending=null;
-  mvDuckEnd("judge"); /* MV volume back up (finishGame may re-duck for its overlay) */
   /* finishGame() decides the next MV scene; avoid a BGM blip if the MV
      scene continues (AT / おかわり / おかわり経由CZ) */
   if(!mvPlaying()&&!(mv.on&&
@@ -2502,12 +2543,12 @@ function finishGame(){
     var entryName={cz:"お給仕チャンス成功！",ceiling:"天井到達！",direct:"オムライス直撃！",
       tama:"たまおね出現！",pullback:"引き戻し成功！"}[ev.atStart]||"";
     auraColor=pickDistPres(AURA_PRES[String(s.contRate)]||AURA_PRES["0.65"],presRng);
-    showOverlay("ふぁみりあラッシュ確定！",
+    showOverlay("さくふぁみラッシュ確定！",
       entryName+"　初期 あと"+ev.atStartDiff+"枚　"+AURA_NAME[auraColor]+"（継続率示唆）",true,presShort()?1300:2200);
     seATStart(); if(currentTier==="confirm") seConfirm();
     setMood("smile"); setBubble(pick(LINES.at));
     setCabinetLed("led-at"); vibrate([50,50,100]);
-    msg=entryName+" AT「ふぁみりあラッシュ」突入！ "+AURA_NAME[auraColor];
+    msg=entryName+" AT「さくふぁみラッシュ」突入！ "+AURA_NAME[auraColor];
     if(ev.tokkaStart) msg+=" ケーキタイム確定！";
     if(ev.atStart==="pullback"){
       /* 引き戻し成功: おかわり中に流れていたステージ曲を頭出し・
@@ -2525,7 +2566,7 @@ function finishGame(){
   } else if(ev.czStart){
     /* CZ entry: darkening -> cut-in -> CZ screen. 通常CZはMVなしで
        mvSyncForMode が止めるが、おかわり経由CZは引き戻しの曲を
-       止めずに流し続ける (告知は演出バー、音量だけダッキング)。 */
+       止めずに流し続ける (告知は演出バー、音量は下げない)。 */
     placePres($("freezeLayer"),false);
     $("freezeBig").textContent=""; $("freezeSmall").textContent="";
     setFreezeShow(true);
@@ -2533,11 +2574,11 @@ function finishGame(){
       setFreezeShow(false);
       if(!mvPlaying()) setBgmDuck(1);
       showCutin("pair","お給仕チャンス！",true);
-      showOverlay("お給仕チャンス！",(ev.cycleWin?"周期到達！":"")+"12G間・成功でAT確定",false,presShort()?900:1500);
+      showOverlay("お給仕チャンス！",(ev.cycleWin?"猫濃度到達！":"")+"12G間・成功でAT確定",false,presShort()?900:1500);
     },presShort()?220:520);
     seCZ(); setMood("surprise"); setBubble(pick(LINES.cz));
     setCabinetLed("led-cz"); vibrate([40,50,40]);
-    msg=(ev.cycleWin?"周期到達から":"")+"CZ「お給仕チャンス」突入！";
+    msg=(ev.cycleWin?"猫濃度到達から":"")+"CZ「お給仕チャンス」突入！";
     mvSyncForMode(); /* 通常CZ: no MV / おかわり経由CZ: 曲を継続 */
   } else if(ev.czFail){
     showOverlay("残念…","お給仕チャンス失敗",false,presShort()?800:1300);
@@ -2613,8 +2654,8 @@ function finishGame(){
     }
     if(bigAdd){
       /* 大上乗せ: MV曲は切り替えず流し続け、演出バーの大きな告知+
-         LED虹点滅+強バイブ+専用ファンファーレ (MV音量だけ
-         ダッキング) +情報バーの金色発光で知らせる (bigAddFx)。
+         LED虹点滅+強バイブ+専用ファンファーレ (MV音量は
+         下げない) +情報バーの金色発光で知らせる (bigAddFx)。
          同じゲームで300枚に到達した場合は副題でステージ変化も
          告知し、到達演出 (stageChangeFx) と曲切り替えは従来通り。 */
       bigAddFx(ev.addDiff,songChanged
@@ -2632,7 +2673,7 @@ function finishGame(){
          at the end of finishGame; ケーキタイム中でも切り替わる)。 */
       showOverlay("300枚到達！","ステージ変化『"+MV_VIDEOS.api.title+"』",
         true,presShort()?850:1400);
-      stageChangeFx(ev.addDiff>0?160:0); /* 専用SE+LED虹点滅+バイブ。MVは止めず告知中だけダッキング */
+      stageChangeFx(ev.addDiff>0?160:0); /* 専用SE+LED虹点滅+バイブ。MVは止めず音量も下げない */
       flash("gold"); setMood("smile");
       setBubble("300枚到達です！ステージ変化♪");
       msg+="　300枚到達！ステージ変化『"+MV_VIDEOS.api.title+"』";
@@ -2967,7 +3008,7 @@ mvDiagInit();
 /* ================= MV演出 (YouTube official embed, A案: 液晶差し替え) =================
    The player is statically placed inside the LCD (#mvLayer) from page load
    and is never moved in the DOM (moving it would reload the iframe).
-   MV plays only at the climax — AT「ふぁみりあラッシュ」 (特化ゾーン
+   MV plays only at the climax — AT「さくふぁみラッシュ」 (特化ゾーン
    「ケーキタイム」中も同じ曲が継続), premiere moments (freeze / 万枚 /
    complete), and the 引き戻し「おかわりチャンス」that follows an AT.
    Normal play and CZ use the original stage with no MV, so it never
@@ -2981,7 +3022,11 @@ mvDiagInit();
    inherits it). 煽り演出は従来通り。ケーキタイム never switches the
    song (告知演出のみ、終了時も頭出しなし).
    プレミア (AT突入時のfreeze / AT中の万枚):『Re,bloom*』starts from 0s and
-   keeps flowing until that AT ends (looping; s.premiereSong latch) —
+   keeps flowing until that AT ends (s.premiereSong latch) —
+   like every rush scene (AT / おかわり / おかわり経由CZ / premiere),
+   the song loops from its head instead of ending, cutting the
+   trailing silence a few seconds before the video ends
+   (mvLoopCheck / mvLoopRestart, both playback paths) —
    no 30s hand-back, and neither the 300枚 stage change nor
    ケーキタイム switches it away. AT終了でプレミアも終わり、おかわり
    チャンスではステージ曲に戻る。引き戻し成功の次のATにも持ち越さない
@@ -3000,7 +3045,7 @@ mvDiagInit();
    (+60枚以上) never switches the song either (2026-12-12: the old 8s
    アピっちゃうもん♡ moment was retired); bigAddFx announces it in the strip
    below the LCD with a count-up, rainbow cabinet LED, strong
-   vibrate, a dedicated fanfare over a ducked MV volume, and a
+   vibrate, a dedicated fanfare over the full-volume MV, and a
    gold-glowing info bar, while the song keeps flowing.
    The info bar caption shows「あと○枚でステージ変化」+ song title
    before 300枚, and the song title only after it. 煽り (2026-12-12):
@@ -3008,7 +3053,7 @@ mvDiagInit();
    (atSongHypeLevel / hypeShownLevel, updated only at game end so the
    pre-drawn result never leaks mid-spin), and the arrival moment gets
    a strip announcement + dedicated SE + rainbow cabinet LED + vibrate
-   (stageChangeFx) while the MV keeps playing, ducked only under the SE.
+   (stageChangeFx) while the MV keeps playing at full volume under the SE.
    Compliance rules implemented here:
    - While the player is shown, .lcd.mv-active hides every other LCD child
      (display:none), so no overlay/frame/visual element sits in front of it.
@@ -3019,9 +3064,9 @@ mvDiagInit();
    - A案 (2026-12-12「継続でも停めずに流す」): presentations never pause
      the MV. Battle judge / PUSH judge wait / set-continuation and other
      announcement overlays / freeze run while it keeps playing; their UI
-     sits in the strip below the LCD (never over the player) and the MV
-     volume only ducks under the presentation SE (mvDuckStart/End),
-     restoring when the presentation ends. Scene changes: AT entry
+     sits in the strip below the LCD (never over the player); the MV
+     volume never ducks (ダッキング全廃 2026-12-12) and the SE plays
+     over it. Scene changes: AT entry
      (except pullback re-entry, which continues the song) /
      300枚ステージ変化 / premiere start at 0s (complete premiere
      starts at the 2:47 chorus); ケーキタイム and set
@@ -3080,7 +3125,7 @@ mvDiagInit();
    while hidden resumes in place (mvResumeAfterVisible). */
 var MV_VIDEOS={
   api:     {id:"qq-mSLxJjtw", title:"アピっちゃうもん♡", label:"ステージ変化"},
-  nyan:    {id:"uzN0taK8eC4", title:"にゃんにゃんきゅるるん猫濃度", label:"ふぁみりあラッシュ"},
+  nyan:    {id:"uzN0taK8eC4", title:"にゃんにゃんきゅるるん猫濃度", label:"さくふぁみラッシュ"},
   premiere:{id:"aeMXTgGHJCo", title:"Re,bloom*", label:"プレミア演出"}
 };
 /* コンプリート時だけ『Re,bloom*』のサビ 2:47 から再生する (フリーズ・万枚は0秒から)。 */
@@ -3089,7 +3134,7 @@ var mv={on:true,ready:false,player:null,current:null,loading:false,
         visible:false,pendingKey:null,pendingTimer:null,
         premiereGraceUntil:0,apiTimer:null,
         lastScrollAt:0,lastApiTry:0,apiFailed:false,
-        plain:false,plainKey:null,plainStartedAt:0,
+        plain:false,plainKey:null,
         plainPos:0,plainPosKey:null,sceneKey:null,restartKey:null,activeSceneKey:null,
         restartStartSec:0,sceneStartSec:0,sceneStartKey:null,
         resumeKey:null,resumeSec:0,resumeApplied:false,plainPosAt:0,
@@ -3100,7 +3145,8 @@ var mv={on:true,ready:false,player:null,current:null,loading:false,
         startUnmuteSeq:0,startUnmuteSentAt:0,playerMuted:null,mutedStartRetry:false,
         captionsOffDone:false,captionsApiOffDone:false,
         watchTimer:null,watchKey:null,watchPhase:null,plainHelloTimer:null,
-        testUntil:0,testPath:null,testTimer:null,duckReasons:{},
+        testUntil:0,testPath:null,testTimer:null,loopRestartAt:0,
+        plainDuration:0,plainDurationKey:null,
         plainHost:"www.youtube-nocookie.com",plainHostTried:false};
 /* 「MV再生不可」を起動直後から表示しないための設計 (2026-12-12 修正):
    以前はページ読み込み時のAPIプリロードが失敗/タイムアウトしただけで
@@ -3122,6 +3168,77 @@ function mvCaption(text){ $("mvNow").textContent=text; }
    Keyed by scene so a stale complete start can never leak into another
    song (e.g. MV turned back ON during a later AT). */
 function mvSceneStartSec(key){ return (key&&mv.sceneStartKey===key)?(mv.sceneStartSec||0):0; }
+/* ラッシュ中ループ (2026-12-12): AT・おかわりチャンス (おかわり経由CZ
+   含む)・プレミア中は、曲が終わっても途切れないよう同じ曲を場面の
+   開始位置 (通常0秒) から繰り返す。曲の最後の無音部分をカットする
+   ため、終了を待たず無音に入る少し前に頭へ戻す (mvLoopCheck)。
+   各MVの無音区間の長さは不明なので、終了4秒前を目安にカットする
+   (実測できたら曲ごとに調整)。コンプリートの30秒プレミア区間
+   (premiereGraceUntil) はループ対象外で、従来通り30秒で止まる。
+   曲切替タイミング (300枚到達・プレミア・通常戻り) は従来通りで、
+   ここでは同じ場面が続く間だけ頭出しする。 */
+var MV_LOOP_TAIL_SEC={nyan:4,api:4,premiere:4};
+function mvSceneContinues(){
+  return s.mode==="at"||s.mode==="pullback"||(s.mode==="cz"&&s.czFromPullback);
+}
+/* Restart the current scene song from its start position on whichever
+   path is active. fromEnded=true when the player reported ENDED (the
+   early-cut monitor normally pre-empts it; this is the safety net for
+   both paths, incl. a plain embed whose loop=1 was ignored).
+   Resume bookkeeping is reset to the scene start together with the
+   seek, so leaving/returning after a loop resumes near the head of
+   the song, never back in the trailing silence. */
+function mvLoopRestart(fromEnded){
+  if(VIEW_DATA||!mv.on||!mv.visible||!mv.sceneKey) return false;
+  if(!mvSceneContinues()&&Date.now()>=mv.premiereGraceUntil) return false;
+  var now=Date.now();
+  if(now-mv.loopRestartAt<4000) return true; /* seek still landing */
+  var key=mv.sceneKey, start=mvSceneStartSec(key);
+  mv.loopRestartAt=now;
+  mvDiagLog("曲を頭からリピート再生（scene="+key+"、"+
+    (fromEnded?"曲終了を検知":"最後の無音部分をカット")+"）");
+  if(mv.plain){
+    if(muted||mv.audioBlocked) mvPlainCommand("mute"); else mvSendUnmute();
+    mvPlainCommand("seekTo",[start,true]);
+    mvPlainCommand("playVideo");
+  } else if(mv.ready&&mv.player){
+    try{
+      if(muted||mv.audioBlocked) mv.player.mute(); else mvSendUnmute();
+      mv.player.seekTo(start,true); mv.player.playVideo();
+    }catch(e){ return false; }
+  } else return false;
+  mv.plainPos=start; mv.plainPosKey=key; mv.plainPosAt=now;
+  if(!mvTestActive()){
+    mvResumeClearSeed();
+    mvResumeWrite(key,start,mv.premiereGraceUntil||0);
+  }
+  if(fromEnded){ mv.playing=false; mvWatchStart(key,mv.plain?"plain":"api"); }
+  return true;
+}
+/* Early loop cut: while a rush scene continues, watch the playback
+   position and jump back to the head MV_LOOP_TAIL_SEC before the
+   video ends, so the trailing silence never plays. Duration comes
+   from the player itself (API getDuration / plain infoDelivery), so
+   no per-video length is hardcoded; if it is unknown the ENDED
+   safety net above still loops. Runs on the 800ms monitor tick. */
+function mvLoopCheck(){
+  if(VIEW_DATA||!mv.on||!mv.visible||!mv.playing||mv.blocked) return;
+  if(mvTestActive()||!mv.sceneKey||!mvSceneContinues()) return;
+  if(Date.now()<mv.premiereGraceUntil) return; /* コンプリート30秒区間 */
+  var key=mv.sceneKey, dur=0, pos=null;
+  if(mv.plain&&mv.plainKey===key){
+    if(mv.plainDurationKey===key) dur=mv.plainDuration||0;
+    pos=mvCurrentPosSec(key);
+  } else if(mv.ready&&mv.player&&mv.current===key){
+    try{
+      if(mv.player.getDuration) dur=mv.player.getDuration()||0;
+      if(mv.player.getCurrentTime) pos=mv.player.getCurrentTime();
+    }catch(e){ return; }
+  }
+  if(!(dur>30)||typeof pos!=="number"||!isFinite(pos)) return;
+  var tail=MV_LOOP_TAIL_SEC[key]||4;
+  if(pos>=dur-tail&&pos>mvSceneStartSec(key)+20) mvLoopRestart(false);
+}
 /* ===== 再生位置の保存・復元 (サイトを離れても続きから) =====
    Saved separately from the game snapshot: position updates must not
    be blocked by the between-games save guard (spinning/judge/freeze)
@@ -3315,11 +3432,9 @@ function mvWatchStart(key,phase){
     }
   },phase==="api"?5000:8000);
 }
-/* MV volume ducking は 2026-12-12 に全廃 (Auaua「全部やめて」):
-   演出中もMVは常にフル音量。効果音はSEバス増幅でしっかり鳴らす。
-   mvDuckStart/End は呼び出し側を変えないための no-op として残す。 */
-function mvDuckFactor(){ return 1; }
-function mvTargetVolume(){ return Math.round((+$("vol").value)*mvDuckFactor()); }
+/* MV音量は演出中も下げない (2026-12-12 ダッキング全廃)。
+   効果音はSEバス増幅でしっかり鳴らす。 */
+function mvTargetVolume(){ return +$("vol").value; }
 /* Send unMute at the target volume to whichever path is active.
    Every send stamps unmuteTriedAt/startUnmuteSentAt: the stamp is
    what lets a pause caused by this unmute be recognised as
@@ -3357,8 +3472,6 @@ function mvApplyVolume(){
   if(mv.audioBlocked) return; /* muted-only for now: gesture/monitor retries */
   mvSendUnmute(); /* unmuted by default, even during preparation */
 }
-function mvDuckStart(reason,factor){ /* no-op: ダッキング全廃 (2026-12-12) */ }
-function mvDuckEnd(reason){ /* no-op: ダッキング全廃 (2026-12-12) */ }
 /* The playback-start unmute: immediately when PLAYING is first
    confirmed (on top of the default unmute before the start). Sent
    synchronously in the state handler at the target volume, then
@@ -3568,8 +3681,7 @@ function mvLayerShow(show){
    channel feeds the watchdog, so a plain
    embed that never plays is detected instead of leaving the LCD
    black. Stopping (scene change / MV OFF) clears the src, so it
-   never plays while hidden. Presentations never stop it (A案
-   ducking only). */
+   never plays while hidden. Presentations never stop it (A案). */
 function mvPlainCommand(func,args){
   var frame=$("mvPlainFrame");
   if(!frame||!frame.contentWindow) return;
@@ -3613,6 +3725,12 @@ window.addEventListener("message",function(e){
      typeof data.info.volume==="number"&&isFinite(data.info.volume))
     mv.playerVolume=data.info.volume;
   if(data.event==="infoDelivery"&&data.info&&
+     typeof data.info.duration==="number"&&isFinite(data.info.duration)&&
+     data.info.duration>0){
+    /* 無音カットループ用: 埋め込み経路の動画長 */
+    mv.plainDuration=data.info.duration; mv.plainDurationKey=mv.plainKey;
+  }
+  if(data.event==="infoDelivery"&&data.info&&
      typeof data.info.currentTime==="number"&&isFinite(data.info.currentTime)){
     /* 再生位置の保存用: 埋め込み経路の現在位置 */
     mv.plainPos=Math.max(0,data.info.currentTime);
@@ -3631,6 +3749,12 @@ window.addEventListener("message",function(e){
     mvDiagLog("埋め込み経路: 状態="+mvDiagStateName(state));
   }
   if(state===1) mvConfirmPlaying();
+  else if(state===0){
+    /* 曲終了: ラッシュ場面が続く間は頭からリピート (loop=1 が
+       効かなかった場合の保険。無音カットで通常はここまで来ない) */
+    mv.playing=false;
+    if(!mvLoopRestart(true)&&!freezeActive&&!judgePending) setBgmDuck(1);
+  }
   else if(state===2){
     mv.playing=false;
     mvResumeSaveNow(); /* 一時停止した位置から再開できるよう保存 */
@@ -3645,7 +3769,7 @@ function mvStartPlain(key,restart,startSec,forceMute){
   if(mv.plain&&mv.plainKey===key&&!restart){
     mvLayerShow(true);
     if(mv.playing) setBgmDuck(0);
-    else { mvApplyVolume(); mvPlainHello(); mvWatchStart(key,"plain"); }
+    else { mvApplyVolume(); mvPlainCommand("playVideo"); mvPlainHello(); mvWatchStart(key,"plain"); }
     return;
   }
   var frame=$("mvPlainFrame");
@@ -3687,8 +3811,8 @@ function mvStartPlain(key,restart,startSec,forceMute){
     "秒（autoplay=1&mute="+(startMuted?1:0)+"、"+
     (startMuted?"無音開始→再生開始直後にミュート解除":"デフォルトでミュート解除→再生開始時にもミュート解除")+"）");
   mv.plain=true; mv.plainKey=key;
+  mv.plainDuration=0; mv.plainDurationKey=null;
   mv.restartKey=null; mv.activeSceneKey=key;
-  mv.plainStartedAt=Date.now();
   mv.playing=false; mv.playingAt=0; mv.playerMuted=null; mv.playerVolume=null;
   mv.audioBlocked=false; mvHealReset(); /* fresh path: try the start unmute again */
   mv.mutedStartRetry=!!forceMute; /* a forced muted start must not retry muted again */
@@ -3704,7 +3828,7 @@ function mvStopPlain(keepPos){
     if(pos!==null){ mv.plainPos=pos; mv.plainPosKey=mv.plainKey; mv.plainPosAt=Date.now(); }
   }
   if(mv.plain) mv.playing=false;
-  mv.plain=false; mv.plainKey=null; mv.plainStartedAt=0;
+  mv.plain=false; mv.plainKey=null;
   clearTimeout(mv.plainHelloTimer); mv.plainHelloTimer=null;
   var frame=$("mvPlainFrame");
   if(frame){ frame.removeAttribute("src"); frame.style.display="none"; }
@@ -3712,8 +3836,8 @@ function mvStopPlain(keepPos){
   if(apiFrame&&apiFrame.tagName==="IFRAME") apiFrame.style.display="";
 }
 /* Pause first, then hide: the player never plays while hidden. Only for
-   actually stopping playback (MV toggled OFF); presentations duck the
-   volume instead and never call this. Scene changes use mvPauseToStage. */
+   actually stopping playback (MV toggled OFF); presentations never call
+   this. Scene changes use mvPauseToStage. */
 function mvStopPlayback(){
   clearTimeout(mv.pendingTimer); mv.pendingKey=null; mv.sceneKey=null; mv.activeSceneKey=null;
   mv.restartKey=null; mv.restartStartSec=0; mv.sceneStartSec=0; mv.sceneStartKey=null;
@@ -3747,8 +3871,8 @@ function mvViewportRatio(){
    startSeconds, plain embed reloaded with start=. The flag is kept in mv.restartKey until playback
    actually starts, so off-screen deferrals and per-game retries cannot
    lose it. A scene switch (at<->tokka<->premiere) also restarts. The
-   battle and the continuation announcement never pause the MV (A案,
-   ducking only) and set continuation / ケーキタイム never switch the
+   battle and the continuation announcement never pause the MV (A案;
+   volume never ducks either) and set continuation / ケーキタイム never switch the
    song; the 300枚ステージ変化 switches scene (nyan -> api), which
    restarts『アピっちゃうもん♡』at 0s via the
    activeSceneKey rule above, and a premiere switches to
@@ -3821,8 +3945,8 @@ function mvPlay(key,restart,startSec){
   else renderSpeedBtn(); /* sceneKey changed: keep the premiere label honest */
   mvCaptionTitle(key);
   /* No deferral for announcement overlays / judge / freeze (A案): the
-     MV starts and keeps playing through them; their UI is in the strip
-     below the LCD and the volume ducks under their SE. */
+     MV starts and keeps playing through them at full volume; their UI
+     is in the strip below the LCD. */
   /* Start only with at least half of the player visible. If the LCD is
      off-screen, scroll it into view (at most once per 10s so the page is
      never hijacked) and keep retrying while the scene is pending, so
@@ -3844,7 +3968,7 @@ function mvPlay(key,restart,startSec){
   if(mv.plain&&mv.plainKey===key&&!doRestart){
     mvLayerShow(true);
     if(mv.playing){ setBgmDuck(0); if(!testActive) mvResumeClearSeed(); }
-    else { mvApplyVolume(); mvPlainHello(); mvWatchStart(key,"plain"); }
+    else { mvApplyVolume(); mvPlainCommand("playVideo"); mvPlainHello(); mvWatchStart(key,"plain"); }
     return;
   }
   if(doRestart){ mv.plainPos=mv.restartStartSec; mv.plainPosKey=key; mv.plainPosAt=Date.now(); }
@@ -3889,6 +4013,16 @@ function mvPlay(key,restart,startSec){
             (resumePending?resumeSec:mvSceneStartSec(key))});
         if(resumePending) mv.resumeApplied=true;
       } else {
+        /* 曲が終わった状態で場面が続いている (非表示中に終了等) 場合は
+           頭からリピートする。それ以外は同じ場面の続きをそのまま再生。 */
+        var ended=false;
+        try{ ended=!!(mv.player.getPlayerState&&mv.player.getPlayerState()===0); }catch(e){}
+        if(ended&&mvSceneContinues()){
+          mv.loopRestartAt=Date.now();
+          mv.player.seekTo(mvSceneStartSec(key),true);
+          mv.plainPos=mvSceneStartSec(key); mv.plainPosKey=key; mv.plainPosAt=Date.now();
+          if(!testActive){ mvResumeClearSeed(); mvResumeWrite(key,mv.plainPos,mv.premiereGraceUntil||0); }
+        }
         mv.player.playVideo(); /* same scene continuing: keep position */
         if(alreadyAtResume) mv.resumeApplied=true;
       }
@@ -4087,24 +4221,10 @@ function mvCreatePlayer(){
           mv.playing=false;
           if(e.data===2&&mv.visible&&mvUnmutePauseSuspected()){ mvAudioBlocked(); return; }
           if(!freezeActive&&!judgePending&&(!mv.visible||e.data===2)) setBgmDuck(1);
-          if(e.data===0&&mv.on&&mv.visible&&!mv.plain){
-            /* loop while the same scene continues (only while visible;
-               おかわり中・おかわり経由CZ中も曲が終わったら頭から継続) */
-            if(Date.now()<mv.premiereGraceUntil||s.mode==="at"||s.mode==="pullback"||
-               (s.mode==="cz"&&s.czFromPullback)){
-              try{
-                /* Loop restart is unmuted by default too; the PLAYING
-                   confirm unmutes again (monitor re-sends while silent). */
-                if(muted) mv.player.mute(); else mvSendUnmute();
-                mv.player.seekTo(mvSceneStartSec(mv.sceneKey),true); mv.player.playVideo();
-                if(mv.sceneKey&&!mvTestActive()){
-                  mv.plainPos=mvSceneStartSec(mv.sceneKey);
-                  mv.plainPosKey=mv.sceneKey; mv.plainPosAt=Date.now();
-                  mvResumeWrite(mv.sceneKey,mv.plainPos,mv.premiereGraceUntil||0);
-                }
-              }catch(err){}
-              if(mv.sceneKey) mvWatchStart(mv.sceneKey,"api");
-            }
+          if(e.data===0&&!mv.plain){
+            /* 曲終了: ラッシュ場面が続く間は頭からリピート
+               (無音カット mvLoopCheck が通常は先に頭出しする保険) */
+            mvLoopRestart(true);
           }
         }
       },
@@ -4277,7 +4397,7 @@ $("mvDiagCopyBtn").addEventListener("click",function(){
 mvCaption("｜MV待機中");
 if(!VIEW_DATA){
   mvLoadApi(); /* data window: no player, diagnosis runs in the cabinet */
-  setInterval(mvMonitorAudio,800); /* 無音検知→ミュート解除の自動再送 */
+  setInterval(function(){ mvMonitorAudio(); mvLoopCheck(); },800); /* 無音検知→ミュート解除の自動再送＋無音カットループ監視 */
 }
 
 /* ================= simulator (independent of today's setting) ================= */
@@ -4311,7 +4431,7 @@ $("simRun").addEventListener("click",function(){
       ["初当たり",st.firstHitCount?"1/"+Math.round(st.normalGames/st.firstHitCount):"—"],
       ["CZ突入率（通常時）",czNormal?"1/"+Math.round(st.normalGames/czNormal):"—"],
       ["CZ成功率",st.czCount?Math.round(st.czWin/st.czCount*100)+"%":"—"],
-      ["周期到達",cycleHits?"1/"+Math.round(st.normalGames/cycleHits)+"（通常時）":"—"],
+      ["猫濃度到達",cycleHits?"1/"+Math.round(st.normalGames/cycleHits)+"（通常時）":"—"],
       ["AT回数",st.atCount+"回"],
       ["AT平均獲得",atDiffs.length?Math.round(atNet/atDiffs.length)+"枚":"—"],
       ["AT中央値",med+"枚"],
@@ -4622,7 +4742,9 @@ function applyCabinetScale(){
   var floor=Math.min(1,200/Math.max(1,lcdW));
   var want;
   if(uiPrefs.fit){
-    var availH=(window.innerHeight||800)-10;
+    /* ゲーム用ボタンは筐体外の下部バーにあるので、その高さも差し引く */
+    var bar=document.querySelector(".gamebar");
+    var availH=(window.innerHeight||800)-10-(bar?bar.offsetHeight+10:0);
     want=Math.min(availW/natW,availH/Math.max(1,natH),1.5);
   } else want=uiPrefs.scale;
   var applied=Math.max(floor,Math.min(1.5,want));

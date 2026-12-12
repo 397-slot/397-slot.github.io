@@ -272,7 +272,8 @@ button{font-family:inherit;cursor:pointer}
   background:radial-gradient(circle at 50% 28%,#7a5ac0,#4a3577 75%);
   box-shadow:0 5px 0 #2a1a4e,inset 0 2px 6px rgba(255,255,255,.35);
 }
-.stopbtn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #2a1a4e}
+.stopbtn:active:not(:disabled),.stopbtn.key-pressed{transform:translateY(4px);box-shadow:0 1px 0 #2a1a4e}
+.stopbtn .keylab{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;color:#d9c8ff;margin-top:2px}
 .stopbtn:disabled{opacity:.38}
 .stopbtn.navi-next{border-color:var(--gold);box-shadow:0 5px 0 #2a1a4e,0 0 18px rgba(255,209,102,.95)}
 .subcontrols{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;position:relative;align-items:center}
@@ -671,9 +672,9 @@ html.density-l .hist{font-size:15px}
       </button>
     </div>
     <div class="stops">
-      <button class="stopbtn" data-stop="0" type="button" disabled>左</button>
-      <button class="stopbtn" data-stop="1" type="button" disabled>中</button>
-      <button class="stopbtn" data-stop="2" type="button" disabled>右</button>
+      <button class="stopbtn" data-stop="0" type="button" disabled title="Jキーでも停止できます" aria-label="左リール停止（Jキー）">左<span class="keylab">J</span></button>
+      <button class="stopbtn" data-stop="1" type="button" disabled title="Kキーでも停止できます" aria-label="中リール停止（Kキー）">中<span class="keylab">K</span></button>
+      <button class="stopbtn" data-stop="2" type="button" disabled title="Lキーでも停止できます" aria-label="右リール停止（Lキー）">右<span class="keylab">L</span></button>
     </div>
   </div>
 
@@ -759,7 +760,7 @@ html.density-l .hist{font-size:15px}
       <li>データはこの端末に保存され、リロードしても続きから遊べます。日付が変わると本日のデータは区切られます。「データリセット」は確認のため2回押しで実行します。</li>
       <li>オート・高速プレイ対応。コイン補充は手動のみです。クレジットが3枚未満になると自動補充はされず、「コイン補充 +1000枚」ボタンを押したときだけ無料で補充されます（オート中も不足した時点でオートが止まり、補充の案内が出ます）。補充した枚数は投資として差枚に残るので、補充で差枚が増えることはありません。</li>
       <li>データ表示機はデフォルトで表示されます（閉じるとその状態が保存され、次回も閉じた状態で開きます）。データカウンタ・スランプグラフ・AT履歴・解析・遊び方・MV診断・シミュレータは「データ表示機」ボタンで同じ画面内に開閉できます（パネル上部の「別ウィンドウ」で別ウィンドウに切り出すこともできます）。筐体の表示サイズは下部のスライダー（50%〜150%）または「フィット」（ウィンドウに自動フィット）で変更でき、次回も維持されます。データ表示機の文字サイズも小／標準／大で変更できます。</li>
-      <li><b>キー割り当て</b>（キーボード）：<b>スペース</b>＝レバー／停止／ジャッジ、<b>A</b>＝オートON／OFF、<b>F</b>＝高速ON／OFF。</li>
+      <li><b>キー割り当て</b>（キーボード）：<b>スペース</b>＝レバー／停止／ジャッジ、<b>J</b>＝左リール停止、<b>K</b>＝中リール停止、<b>L</b>＝右リール停止（押し順ナビ・ペナルティ判定は停止ボタンと同じです）、<b>A</b>＝オートON／OFF、<b>F</b>＝高速ON／OFF。</li>
     </ul>
     <h3>演出について（内部抽選に連動）</h3>
     <p>演出はすべて内部抽選の結果に対して振り分けられます。確定演出・虹色は本当に確定した時だけ出ます。強演出（大カットイン＋赤フラッシュ＋筐体LED赤発光）でも外れることがあり、弱演出（小カットイン）から逆転することもあります。期待度の実測値は解析タブに載せています。</p>
@@ -2757,7 +2758,8 @@ $("muteBtn").addEventListener("click",function(){
 $("vol").addEventListener("input",applyVolume);
 document.addEventListener("keydown",function(e){
   if(VIEW_DATA) return; /* data window is display-only */
-  /* キー割り当て: Space=レバー/停止/ジャッジ、A=オート、F=高速。
+  /* キー割り当て: Space=レバー/停止/ジャッジ、J=左停止、K=中停止、
+     L=右停止、A=オート、F=高速。
      長押しリピート・修飾キー併用・入力欄フォーカス中は反応しない。 */
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
   var tag=(e.target&&e.target.tagName)||"";
@@ -2765,6 +2767,20 @@ document.addEventListener("keydown",function(e){
   if(e.target&&e.target.isContentEditable) return;
   if(e.code==="KeyA"){ toggleAuto(); return; }
   if(e.code==="KeyF"){ toggleFast(); return; }
+  var stopKey={KeyJ:0,KeyK:1,KeyL:2}[e.code];
+  if(stopKey!==undefined){
+    /* 停止ボタンと同じ条件でのみ有効 (回転中・フリーズ/ジャッジ中以外)。
+       stopReel をそのまま呼ぶので押し順ナビ・ペナルティ判定もボタンと同一。 */
+    if(!spinning||freezeActive||judgePending) return;
+    if(reelState[stopKey]&&reelState[stopKey].stopped) return;
+    var btn=document.querySelector('.stopbtn[data-stop="'+stopKey+'"]');
+    if(btn){
+      btn.classList.add("key-pressed");
+      setTimeout(function(){ btn.classList.remove("key-pressed"); },140);
+    }
+    stopReel(stopKey);
+    return;
+  }
   if(e.code==="Space"){
     e.preventDefault();
     if(judgePending){ judgeTap(); }

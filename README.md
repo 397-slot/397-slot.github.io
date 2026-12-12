@@ -22,22 +22,23 @@ AT・特化ゾーン・プレミア演出のMVは、YouTubeの公式埋め込み
 ## GitHub Pagesへアップロードする
 
 1. GitHubでリポジトリを作成する（例：`sakuna-sumasuro`）
-2. このフォルダの中身（`index.html`、`manifest.webmanifest`、`sw.js`、`icon-192.png`、`icon-512.png`、`README.md`）をリポジトリのルートにアップロードする
+2. このフォルダの中身（`index.html`、`manifest.webmanifest`、`sw.js`、`icon-192.png`、`icon-512.png`、`ogp.png`、`README.md`）をリポジトリのルートにアップロードする
 3. リポジトリの Settings → Pages → Branch を `main` / `(root)` にして保存する
 4. 数分後、`https://<ユーザー名>.github.io/<リポジトリ名>/` で開けるようになる
 
 ## 更新するとき
 
 - ゲームを更新したら `index.html` と `sw.js` を再アップロードする（アイコンやmanifestが変わったときはそれらも）
-- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げる（現在：`sakuna-sumasuro-pwa-v33`）。上げないと古いキャッシュが表示され続けることがあります
+- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げる（現在：`sakuna-sumasuro-pwa-v34`）。上げないと古いキャッシュが表示され続けることがあります
 - インストール済みアプリは、次回起動時（オンライン時）に新しいバージョンへ更新されます
 
 ## ファイル構成
 
 - `index.html` … ゲーム本体（画像等は埋め込み済みで自己完結。PWA用の差し込みは `<!-- PWA:BEGIN -->`〜`<!-- PWA:END -->` と `<!-- PWA-SW:BEGIN -->`〜`<!-- PWA-SW:END -->` のマーク付きブロックのみで、除去すると元のエクスポートとバイト一致します）
 - `manifest.webmanifest` … PWAマニフェスト
-- `sw.js` … オフライン用Service Worker（CACHE_NAME: `sakuna-sumasuro-pwa-v33`。YouTube等のクロスオリジンはキャッシュしません）
+- `sw.js` … オフライン用Service Worker（CACHE_NAME: `sakuna-sumasuro-pwa-v34`。YouTube等のクロスオリジンはキャッシュしません）
 - `icon-192.png` / `icon-512.png` … アプリアイコン（推しマーク🎀🐾）
+- `ogp.png` … OGP／Twitterカード用画像（1200×630）
 
 ## クレジット
 

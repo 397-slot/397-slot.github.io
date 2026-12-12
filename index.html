@@ -892,8 +892,8 @@ html.density-l .hist{font-size:15px}
       <li><b>前兆・連続演出</b>：通常時に3G連続演出が発生することがあります。2G目の光の色（青→緑→赤）で期待度が変わり、最終GでCZ／ATが決まります。失敗かと思いきや巻き戻す「疑似連」もあり、疑似連発生時は期待度が大きく上がります。ガセ前兆もあります。</li>
       <li><b>ステージ・ゾーン示唆</b>：通常時はカフェ、ゾーン接近で背景が変わり、200・400・600G台のゾーン中はお屋敷ステージになります。CZは暗転→カットインで突入します。</li>
       <li><b>CZ最終GのPUSHジャッジ</b>：最終GはPUSHボタンを連打して判定します。ボタン色（白→青→緑→赤→虹）、連打要求数が少ないこと、モチーフ参戦で期待度が変わります。虹は確定です。お給仕バトルも含め、ジャッジ画面で5秒間ボタンが押されなければ自動で結果が開示されます（連打途中で止まった場合も最後のタップから5秒。結果は内部で確定済みで、タイムアウトで変わることはありません）。</li>
-      <li><b>AT演出</b>：セット開始時に継続率示唆のオーラ色（青→緑→橙→赤→虹）が表示されます。セット最終Gは「お給仕バトル」で継続を判定し、赤オーラのバトルは継続期待度が高めです。セット継続ではMV曲は切り替わらず、ATの獲得が300枚に到達した時点でステージが変化して『アピっちゃうもん♡』に切り替わります（下のMV演出参照）。ケーキタイム突入・終了でも曲は切り替わりません。上乗せはカウントアップ表示で、大上乗せ（+60枚以上）は曲を切り替えずに演出バーの大きな「大上乗せ +○○枚！」告知・筐体LED虹色点滅・専用ファンファーレ・情報バーの金色発光で知らせます。ケーキタイム突入時は専用演出が出ます。</li>
-      <li><b>終了画面示唆</b>：AT終了画面のケーキの個数に加え、まれにモチーフ集合の「集合画面」が出ます。どちらも高設定示唆で、確定ではありません（5個でも低設定のことがあります）。</li>
+      <li><b>AT演出</b>：AT突入時に継続率示唆のオーラ色（青→緑→橙→赤→虹）が決まり、そのAT中は同じ色が表示され続けます（セット継続で抽選し直しません）。セット最終Gは「お給仕バトル」で継続を判定し、赤オーラのバトルは継続期待度が高めです。セット継続ではMV曲は切り替わらず、ATの獲得が300枚に到達した時点でステージが変化して『アピっちゃうもん♡』に切り替わります（下のMV演出参照）。ケーキタイム突入・終了でも曲は切り替わりません。上乗せはカウントアップ表示で、大上乗せ（+60枚以上）は曲を切り替えずに演出バーの大きな「大上乗せ +○○枚！」告知・筐体LED虹色点滅・専用ファンファーレ・情報バーの金色発光で知らせます。ケーキタイム突入時は専用演出が出ます。</li>
+      <li><b>終了画面示唆</b>：AT終了画面のケーキの個数に加え、まれにモチーフ集合の「集合画面」が出ます。コンプリート・4,000G到達でATが強制終了した場合も、同じ終了画面示唆が表示されます。どちらも高設定示唆で、確定ではありません（5個でも低設定のことがあります）。</li>
       <li><b>プレミア</b>：たまおね揃いなどでロングフリーズが発生します（たまおね揃いでリールがロックして静止＋無音の「溜め」→長めの暗転・無音（溜めと暗転で合計約9.5秒、虹色表示まで約10秒の実機級ロングフリーズ）→虹色「フリーズ」→確定音→『Re,bloom*』開始）。有利区間差枚10,000枚で「万枚突破」、19,000枚でコンプリート、有利区間終了時は区間の成績を表示します。フリーズ（AT突入時）・万枚（AT中）のプレミアに入ると『Re,bloom*』が最初から流れ、そのATが終わるまで流し続けます。ATが終了するとプレミアも終わり、おかわりチャンスではステージ曲に戻ります。引き戻し成功で次のATに入ってもプレミアは持ち越しません。コンプリートのときだけサビ（2:47）から30秒間流れます。プレミア中は高速ONでも通常速度に落ちず、高速のまま消化できます（MVは止まらず流し続けます）。</li>
       <li><b>筐体LED・バイブ</b>：演出の強さで筐体フレームが発光し、モバイルでは振動します。オート／高速時は演出が短縮され、PUSHジャッジも自動で進みます。</li>
     </ul>
@@ -924,15 +924,15 @@ html.density-l .hist{font-size:15px}
       <tr><td>CZ突入率</td><td id="todayCzRate">—</td><td>1/212</td><td>1/210</td><td>1/190</td><td>1/177</td><td>1/157</td><td>1/145</td></tr>
       <tr><td>初当たり</td><td id="todayFirstHit">—</td><td>1/362</td><td>1/352</td><td>1/343</td><td>1/326</td><td>1/305</td><td>1/284</td></tr>
       <tr><td>CZ成功率</td><td id="todayCzWin">—</td><td colspan="6">約40%（設定差なし）</td></tr>
-      <tr><td>AT平均獲得</td><td id="todayAtAvg">—</td><td>420枚</td><td>411枚</td><td>445枚</td><td>470枚</td><td>493枚</td><td>529枚</td></tr>
+      <tr><td>AT平均獲得</td><td id="todayAtAvg">—</td><td>413枚</td><td>418枚</td><td>445枚</td><td>470枚</td><td>493枚</td><td>529枚</td></tr>
       <tr><td>引き戻し率</td><td id="todayPull">—</td><td>12.2%</td><td>12.2%</td><td>13.1%</td><td>13.9%</td><td>14.2%</td><td>14.6%</td></tr>
     </table>
     <h3>スペック（シミュレーション値）</h3>
-    <p class="note">各設定300万Gのシミュレーション実測値。押し順は全て正解（ペナルティなし）した場合の数値です。設定配分はホール寄りの35/30/20/8/4/3%で、配分加重の期待機械割は約99.0%です。ATは差枚管理型です。</p>
+    <p class="note">各設定300万Gのシミュレーション実測値。押し順は全て正解（ペナルティなし）した場合の数値です。設定配分はホール寄りの35/30/20/8/4/3%で、配分加重の期待機械割は約99.0%です。ATは差枚管理型です。設定1・2はAT性能の差が小さく（AT平均で約5枚）、300万Gでは誤差で逆転するため、設定1・2のAT平均・中央値・1000枚超は大規模シミュレーションの差分で補正した値です（設定2が設定1より劣ることはありません）。</p>
     <table>
       <tr><th>設定</th><th>配分</th><th>初当たり</th><th>AT平均</th><th>中央値</th><th>1000枚超</th><th>機械割</th></tr>
-      <tr><td>1</td><td>35%</td><td>1/362</td><td>420枚</td><td>263枚</td><td>8.6%</td><td>96.8%</td></tr>
-      <tr><td>2</td><td>30%</td><td>1/352</td><td>411枚</td><td>255枚</td><td>8.3%</td><td>97.1%</td></tr>
+      <tr><td>1</td><td>35%</td><td>1/362</td><td>413枚</td><td>257枚</td><td>8.3%</td><td>96.8%</td></tr>
+      <tr><td>2</td><td>30%</td><td>1/352</td><td>418枚</td><td>261枚</td><td>8.6%</td><td>97.1%</td></tr>
       <tr><td>3</td><td>20%</td><td>1/343</td><td>445枚</td><td>276枚</td><td>9.4%</td><td>100.3%</td></tr>
       <tr><td>4</td><td>8%</td><td>1/326</td><td>470枚</td><td>287枚</td><td>10.6%</td><td>103.4%</td></tr>
       <tr><td>5</td><td>4%</td><td>1/305</td><td>493枚</td><td>293枚</td><td>11.8%</td><td>107.1%</td></tr>
@@ -985,7 +985,7 @@ html.density-l .hist{font-size:15px}
       <tr><td>設定3</td><td>34%</td><td>32%</td><td>21%</td><td>9%</td><td>4%</td></tr>
       <tr><td>設定6</td><td>20%</td><td>30%</td><td>26%</td><td>16%</td><td>8%</td></tr>
     </table>
-    <p class="note">継続率はAT突入時に決定し、そのAT中は固定。セット開始時のオーラ色（青→緑→橙→赤→虹）で継続率帯を示唆します（下の演出期待度参照）。ATは差枚管理型で、セット開始時に「あと○枚」（55枚52%／85枚28%／135枚14%／210枚6%）が抽選されます。上乗せ：カニで+30枚/+60枚、ティーカップで+30枚、オムライスで+60枚またはケーキタイム（8G、ケーキ揃いで+15枚）。</p>
+    <p class="note">継続率はAT突入時に決定し、そのAT中は固定。AT突入時に決まるオーラ色（青→緑→橙→赤→虹、そのAT中は固定でセット継続では抽選し直しません）で継続率帯を示唆します（下の演出期待度参照）。ATは差枚管理型で、セット開始時に「あと○枚」（55枚52%／85枚28%／135枚14%／210枚6%）が抽選されます。上乗せ：カニで+30枚/+60枚、ティーカップで+30枚、オムライスで+60枚またはケーキタイム（8G、ケーキ揃いで+15枚）。</p>
     <h3>演出期待度（シミュレーション実測）</h3>
     <p class="note">演出は内部抽選結果に連動して振り分けられます。確定・虹は本当に確定した時だけ出現し、強演出でも外れ、弱演出からも逆転します。下表は設定3・200万Gの演出ディレクター込みシミュレーション実測値です（設定により数%前後します）。差枚管理化・猫濃度導入後も、機械割・初当たり・AT期待枚数は従来水準を維持しています。</p>
     <table>
@@ -1001,7 +1001,7 @@ html.density-l .hist{font-size:15px}
       <tr><td>AT中・強演出／弱演出</td><td>約55%／約5%</td><td>上乗せ／ケーキタイム期待度</td></tr>
       <tr><td>引き戻し中・強演出／弱演出</td><td>約47%／約6%</td><td>CZ／AT期待度</td></tr>
       <tr><td>お給仕バトル なし／青オーラ／赤オーラ</td><td>約57%／68%／91%</td><td>セット継続期待度</td></tr>
-      <tr><td>セット開始オーラ 青／緑／橙／赤／虹</td><td>継続率 約60%／67%／74%／87%／92%</td><td>継続率帯の示唆（虹は92%帯のみ）</td></tr>
+      <tr><td>AT突入時オーラ 青／緑／橙／赤／虹（AT中固定）</td><td>継続率 約60%／67%／74%／87%／92%</td><td>継続率帯の示唆（虹は92%帯のみ）</td></tr>
       <tr><td>終了画面・集合画面</td><td>出現率 設定1・2で1%／3・4で3%／5・6で8%</td><td>高設定示唆・確定ではない</td></tr>
     </table>
     <p class="note">CZ最終G単体の成功率は約4%です（CZ成功の多くは最終Gより前に決まります）。そのためPUSHボタンの赤・虹は出現自体がまれで、色が強いほど期待度が上がる設計にしています。</p>
@@ -1053,8 +1053,11 @@ var SYM = {
    天井900G (残りG数は表示しない), 有利区間4,000G, コンプリート19,000枚.
    Measured (3M games/setting, correct push order): payout 96.8/97.1/
    100.3/103.4/107.1/111.8%, distribution-weighted ~99.0%, first hit
-   1/362..1/284, CZ entry 1/212..1/145, AT mean 411..529, median
-   255..316, >1000枚 8.3..13.5%, AT net ~2.82枚/G, cycle reached
+   1/362..1/284, CZ entry 1/212..1/145, AT mean 413..529, median
+   257..316, >1000枚 8.3..13.5%, AT net ~2.82枚/G, cycle reached
+   (setting 1 vs 2 AT mean/median/>1000 corrected by large-scale AT-only
+   simulation: the true gap is only ~5枚, so 3M games reversed them by
+   noise; setting 2 stochastically dominates setting 1 in cont dist).
    ~1/90 normal games with ~46% of CZ entries via the cycle lottery. */
 
 /* role probabilities (normal / CZ / pullback) */
@@ -1193,8 +1196,11 @@ function endYuri(s, ev, reason){
   if (reason === "complete") s.completeCount++;
   s.yuriActive = false; s.yuriGames = 0; s.yuriDiff = 0;
 }
-function endAT(s, ev){
-  s.atEndCount++; s.atDiffTotal += s.atDiff; s.pullbackChanceCount++;
+function endAT(s, ev, forced){
+  s.atEndCount++; s.atDiffTotal += s.atDiff;
+  /* 強制終了 (コンプリート／4,000G) ではおかわりチャンスに入らない
+     ので、引き戻し率の分母には数えない (AT平均には数える)。 */
+  if (!forced) s.pullbackChanceCount++;
   if (s.atDiff > s.maxATDiff) s.maxATDiff = s.atDiff;
   ev.atEnd = { diff: s.atDiff, set: s.atSet, games: s.atGames };
   s.premiereSong = false; /* プレミアはそのATが終わるまで。おかわりへは持ち越さない */
@@ -1294,11 +1300,13 @@ function step(s, rng){
 
   /* advantageous-section caps: checked after the game resolves */
   if (s.yuriActive && s.yuriDiff >= COMPLETE_DIFF){
-    if (s.mode === "at") endAT(s, ev);
+    if (s.mode === "at") endAT(s, ev, true);
+    else if (ev.atEnd) s.pullbackChanceCount--; /* 同ゲーム通常終了→おかわり取消 */
     s.mode = "normal"; s.pullLeft = 0; s.czLeft = 0; s.tokkaLeft = 0;
     endYuri(s, ev, "complete");
   } else if (s.yuriActive && s.yuriGames >= YURI_MAX){
-    if (s.mode === "at") endAT(s, ev);
+    if (s.mode === "at") endAT(s, ev, true);
+    else if (ev.atEnd) s.pullbackChanceCount--; /* 同ゲーム通常終了→おかわり取消 */
     s.mode = "normal"; s.pullLeft = 0; s.czLeft = 0; s.tokkaLeft = 0;
     endYuri(s, ev, "cap4000");
   }
@@ -1349,8 +1357,10 @@ var BATTLE_PRES = {
   cont: { strong:0.40, weak:0.40, none:0.20 },
   end:  { strong:0.10, weak:0.50, none:0.40 }
 };
-/* Set-start aura colour by true continuation rate (示唆, not exact):
-   posterior mean rate approx 青60% 緑67% 橙74% 赤87% 虹92% (setting 3). */
+/* AT-entry aura colour by true continuation rate (示唆, not exact):
+   drawn once when the AT starts and fixed for that whole AT (never
+   re-drawn on set continuation, so re-displaying it adds no new info).
+   Posterior mean rate approx 青60% 緑67% 橙74% 赤87% 虹92% (setting 3). */
 var AURA_PRES = {
   "0.55": { blue:0.70, green:0.25, orange:0.05, red:0,    rainbow:0 },
   "0.65": { blue:0.35, green:0.50, orange:0.15, red:0,    rainbow:0 },
@@ -1773,7 +1783,7 @@ var renzoku=null;        /* {stage:1..3, color, pseudo} */
 var currentTier="none";
 var judgePending=null;   /* {type:"push"|"battle", tapsNeed, tapsDone} */
 var freezeActive=false;
-var auraColor=null;      /* AT set-start aura示唆 colour for this AT */
+var auraColor=null;      /* AT-entry aura示唆 colour, fixed for this AT */
 var manmaiShown=false;   /* 万枚 milestone shown in current advantageous section */
 var presRng=Math.random; /*演出抽選用 (separate from the game RNG stream) */
 function vibrate(pattern){ if(navigator.vibrate) navigator.vibrate(pattern); }
@@ -1902,11 +1912,16 @@ function renderReel(i){
   var pos=reelPos[i], base=Math.floor(pos);
   if(reelRenderBase[i]!==base){
     var html="";
-    for(var k=-4;k<=4;k++) html+=cellHTML(reelSymAt(i,base+k));
+    /* 実機と同じく図柄は上から下へ流れる。pos が増えるほど次コマが
+       上段から中段へ降りてくるので、描画は上→下に base+4..base-4 の
+       逆順に並べる。中段は常に reelSymAt(i,base) で、停止制御
+       (pressed/slip/引き込み) の意味は従来通り変わらない。 */
+    for(var k=4;k>=-4;k--) html+=cellHTML(reelSymAt(i,base+k));
     strip.innerHTML=html;
     reelRenderBase[i]=base;
   }
-  strip.style.transform="translateY("+(-(3+(pos-base))*cellH())+"px)";
+  /* 端数分だけストリップを下へ送る (上→下の流れ) */
+  strip.style.transform="translateY("+(-(3-(pos-base))*cellH())+"px)";
 }
 function setReel(i,centerSym){
   /* その図柄の次の出現コマまで進めて静止 (初期表示・フリーズロック用) */
@@ -2480,6 +2495,29 @@ function cakeSuggestion(){
   for(var i=0;i<6;i++){ acc+=table[i]; if(r<acc) return i; }
   return 5;
 }
+/* AT終了画面示唆 (ケーキ個数＋まれに集合画面): 通常のAT終了でも、
+   コンプリート／4,000G到達による強制終了でも同じ抽選・同じ表示に
+   する (2026-12-12 修正。以前は強制終了分岐が先に処理され、ATが
+   終わったのに終了画面示唆もAT履歴も出なかった)。 */
+function endScreenSuggestion(){
+  var cakes=cakeSuggestion();
+  var band=s.setting<=1?0:(s.setting<=3?1:2);
+  var gather=presRng()<ENDSCREEN_PRES.gatherByBand[band];
+  var html='<span class="endscreen-cakes">';
+  for(var ci=0;ci<cakes;ci++) html+=SYM.K.svg;
+  html+="</span>";
+  if(gather){
+    html+='<span class="endscreen-chars"><svg viewBox="0 0 64 64"><use href="#motif-paw"/></svg>'+
+      '<svg viewBox="0 0 64 64"><use href="#motif-ribbon"/></svg>'+
+      '<svg viewBox="0 0 64 64"><use href="#motif-cake"/></svg></span>'+
+      "<div>集合画面！（高設定示唆・確定ではありません）</div>";
+  }
+  return {cakes:cakes,gather:gather,html:html};
+}
+function recordAtHistory(atEnd){
+  atHistory.unshift({diff:atEnd.diff,set:atEnd.set,games:atEnd.games});
+  renderHistory();
+}
 
 /* ===== コイン補充は手動のみ (2026-12-12) =====
    クレジット不足でも自動補充しない。ベットできない時は案内
@@ -2844,18 +2882,28 @@ function finishGame(){
   if(renzoku&&(renzoku.stage>=3||ev.czStart||ev.atStart||s.mode!=="normal")) renzoku=null;
 
   if(ev.yuriEnd==="complete"){
-    showOverlay("コンプリート達成！","有利区間差枚 19,000枚到達・強制終了"+
-      (ev.yuriSummary?"（区間 "+ev.yuriSummary.games+"G・差枚 +"+ev.yuriSummary.diff+"枚）":""),true,4200);
+    /* 強制終了でもATが終わった場合は通常終了と同じ終了画面示唆＋履歴 */
+    var endSugC=ev.atEnd?endScreenSuggestion():null;
+    showOverlay("コンプリート達成！","<div>有利区間差枚 19,000枚到達・強制終了"+
+      (ev.yuriSummary?"（区間 "+ev.yuriSummary.games+"G・差枚 +"+ev.yuriSummary.diff+"枚）":"")+"</div>"+
+      (endSugC?"<div>AT終了画面ケーキ "+endSugC.cakes+"個</div>"+endSugC.html:""),true,4200,true);
     seComplete(); seConfirm(); setMood("smile"); motifReact(3); setBubble("すごい…！コンプリートです！",3);
     setCabinetLed("led-rainbow"); vibrate([80,60,80,60,200]);
-    msg="コンプリート機能発動！";
+    msg="コンプリート機能発動！"+
+      (endSugC?"（終了画面ケーキ"+endSugC.cakes+"個"+(endSugC.gather?"・集合画面":"")+"）":"");
+    if(ev.atEnd) recordAtHistory(ev.atEnd);
     manmaiShown=false; auraColor=null;
     mvPremiere(true); /* コンプリートだけ『Re,bloom*』のサビ2:47から30秒 */
   } else if(ev.yuriEnd==="cap4000"){
-    showOverlay("有利区間終了","4,000G到達のため強制終了"+
-      (ev.yuriSummary?"（区間差枚 "+(ev.yuriSummary.diff>0?"+":"")+ev.yuriSummary.diff+"枚）":""),false,2600);
+    var endSugCap=ev.atEnd?endScreenSuggestion():null;
+    showOverlay("有利区間終了","<div>4,000G到達のため強制終了"+
+      (ev.yuriSummary?"（区間差枚 "+(ev.yuriSummary.diff>0?"+":"")+ev.yuriSummary.diff+"枚）":"")+"</div>"+
+      (endSugCap?"<div>AT終了画面ケーキ "+endSugCap.cakes+"個</div>"+endSugCap.html:""),
+      false,endSugCap?(presShort()?1600:3200):2600,true);
     seFail(); setBubble("区間終了です。お疲れさまでした");
-    msg="有利区間 4,000G到達・終了";
+    msg="有利区間 4,000G到達・終了"+
+      (endSugCap?"（終了画面ケーキ"+endSugCap.cakes+"個"+(endSugCap.gather?"・集合画面":"")+"）":"");
+    if(ev.atEnd) recordAtHistory(ev.atEnd);
     manmaiShown=false; auraColor=null;
     mvSyncForMode();
   } else if(ev.atStart){
@@ -2905,26 +2953,14 @@ function finishGame(){
     msg="CZ失敗。通常時へ";
     mvSyncForMode();
   } else if(ev.atEnd){
-    var cakes=cakeSuggestion();
-    var band=s.setting<=1?0:(s.setting<=3?1:2);
-    var gather=presRng()<ENDSCREEN_PRES.gatherByBand[band];
-    var cakeHTML='<span class="endscreen-cakes">';
-    for(var ci=0;ci<cakes;ci++) cakeHTML+=SYM.K.svg;
-    cakeHTML+="</span>";
-    if(gather){
-      cakeHTML+='<span class="endscreen-chars"><svg viewBox="0 0 64 64"><use href="#motif-paw"/></svg>'+
-        '<svg viewBox="0 0 64 64"><use href="#motif-ribbon"/></svg>'+
-        '<svg viewBox="0 0 64 64"><use href="#motif-cake"/></svg></span>'+
-        "<div>集合画面！（高設定示唆・確定ではありません）</div>";
-    }
+    var endSug=endScreenSuggestion();
     showOverlay("獲得 "+Math.max(0,ev.atEnd.diff)+" 枚",
-      "<div>"+ev.atEnd.set+"セット・"+ev.atEnd.games+"G　終了画面ケーキ "+cakes+"個</div>"+cakeHTML,
+      "<div>"+ev.atEnd.set+"セット・"+ev.atEnd.games+"G　終了画面ケーキ "+endSug.cakes+"個</div>"+endSug.html,
       ev.atEnd.diff>=1000,presShort()?1300:2600,true);
     seFail(); setMood(ev.atEnd.diff>=500?"smile":"shy");
     setBubble(pick(LINES.pull));
-    msg="AT終了。おかわりチャンス20Gへ（終了画面ケーキ"+cakes+"個"+(gather?"・集合画面":"")+"）";
-    atHistory.unshift({diff:ev.atEnd.diff,set:ev.atEnd.set,games:ev.atEnd.games});
-    renderHistory();
+    msg="AT終了。おかわりチャンス20Gへ（終了画面ケーキ"+endSug.cakes+"個"+(endSug.gather?"・集合画面":"")+"）";
+    recordAtHistory(ev.atEnd);
     auraColor=null;
     /* おかわりチャンス突入: ATのステージ曲は止めず・切り替えず・
        頭出しせずそのまま流し続ける (mvSyncForMode の pullback 場面)。

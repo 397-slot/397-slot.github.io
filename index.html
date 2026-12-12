@@ -477,6 +477,19 @@ html.view-data .iosautodialog{display:none}
 .chipbtn.need-refill{background:var(--pink);border-color:#ffb3cd;color:#fff;
   box-shadow:0 0 14px rgba(255,111,165,.95);animation:refillpulse .8s ease-in-out infinite}
 @keyframes refillpulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+/* 別タブ警告 (2026-12-13): 筐体タブが2つ開いている時だけ下部バーの
+   先頭に出す。液晶・レバー・停止ボタンには重ねず、進行も止めない。
+   データ表示機の別ウィンドウ (view-data) では常に出さない。 */
+.multitabnotice{
+  margin-bottom:8px;padding:9px 11px;position:relative;text-align:center;
+  background:linear-gradient(180deg,#7a1730,#5c1220);
+  border:2px solid var(--red);border-radius:12px;
+  color:#fff;font-size:13.5px;font-weight:800;line-height:1.5;
+  box-shadow:0 0 16px rgba(255,45,85,.55);
+}
+.multitabnotice strong{color:#ffd166}
+.multitabnotice[hidden]{display:none}
+html.view-data .multitabnotice{display:none}
 
 /* ===== side / tabs ===== */
 .side{width:100%;max-width:600px}
@@ -875,6 +888,7 @@ html.density-l .hist{font-size:15px}
 
 <!-- 筐体の外側: ゲーム用ボタン・案内・表示サイズの下部バー -->
 <div class="gamebar" aria-label="ゲーム設定">
+  <div class="multitabnotice" id="multiTabNotice" role="alert" hidden><strong>別タブでも開いています。</strong>オートが止まる・進行が切り替わることがあるため、使わないタブを閉じてください</div>
   <div class="msgline" id="msg">MAX BET → レバーでスタート（レバーだけでも回ります）</div>
   <div class="refillnotice" id="refillNotice" role="alert" hidden>
     <span>CREDIT不足です。CREDITを補充してください</span>
@@ -962,7 +976,7 @@ html.density-l .hist{font-size:15px}
     <p>設定1〜6はこの端末（ブラウザ）ごとに日替わりです。その日初めて開いた時に配分35/30/20/8/4/3%で抽選され、同じ日はリロードやデータリセット、再訪でも変わりません。翌日に開くと抽選し直されます。ホールで台ごとに設定が違うのと同じで、他の人の設定とは関係ありません。現実のホールと同様に低設定が中心で、高設定を引く日はまれです（設定6は約33日に1日）。設定値は表示されません。配分加重の期待機械割は約99%で、甘くはありません。2026年12月13日までに初めて開いた端末は、その日だけ従来の全員共通設定を引き継いで翌日から端末ごとの抽選になり、それ以降に初めて開く端末は初日から端末ごとの抽選です（同日に旧版で遊んだデータがある場合は、その日の途中で設定が変わらないよう、その日は従来の共通設定を引き継ぎます）。<span id="settingMigrationNote" hidden></span></p>
     <h3>MV演出（デフォルトON）</h3>
     <p><b>YouTube側の仕様により、曲の再生前に広告が流れる場合があります。</b>広告の有無・長さはYouTube側で決まり、このサイト側では止められません。広告が終わればそのまま曲が始まります（再生開始の確認は30秒待つので、広告明けに始まれば再生不可にはなりません）。</p>
-    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「さくふぁみラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中の曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』、プレミア中なら『Re,bloom*』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。引き戻し成功でATに戻る場合、ステージ曲はそのまま継続しますが（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、プレミア曲は次のATへ持ち越さず、フリーズ・万枚などのプレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』を最初から再生します。引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。AT・おかわりチャンス・プレミア中は曲が最後まで流れて音が切れたら頭へ戻り、同じ曲を繰り返し再生します。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わっても止めずに引き戻し「おかわりチャンス」とおかわり経由CZまで流し続けます（曲が終わればループします。通常時に戻ると停止します）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。引き戻し成功で次のATに入る場合はプレミアを持ち越さず、プレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』から始まります。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。フリーズだけは実機同様、リールロックの溜めと長めの暗転・無音を挟むため、流れていた曲はいったん止まり、確定後に『Re,bloom*』が最初から始まります。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（iPhone・iPadでは音あり自動再生制限のため最初から無音で開始し、再生が始まった直後に解除を試みます。その間、音声ONが確認できるまで情報バーに「画面タップで音声ON」と表示します（画面やレバー・停止ボタンをタップすると音声ONを再試行します）。iPhone・iPadで初めてオートをONにした時だけ、ダイアログでもこの注意を1回表示します（2回目以降は表示せず、表示中もオートは止まりません。MV演出OFFの時は表示せず、次にMV演出ONでオートをONにした時に表示します）。それ以外の表示環境で音声ONでの開始が止まる場合も無音で開始し直して、再生開始直後に解除します）。MVが表示中でまだ再生が始まっていない間は、レバー・停止ボタンなどのゲーム操作のタイミングでも再生とミュート解除を再試行します。再生中はプレイヤーの実際のミュート状態・音量を監視します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「画面タップで音声ON」と出し続けます。その場合、映像が止まって再開を繰り返さないよう時間経過での自動再試行はせず、画面タップやレバー・停止ボタンなどのゲーム操作・音量操作の瞬間にミュート解除を再試行します。プレイヤーをタップしても音が出ます）。再生開始の確認は各経路で30秒待ちます（再生できない環境ではステージ映像に戻るまで少し長くかかります）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（同じ曲・場面の間はそのままステージ映像＋BGMで続け、300枚到達での曲切替・次のAT突入（引き戻し成功でのAT突入も含みます）・プレミア開始など次の曲・場面に切り替わると待機状態に戻って改めて再生を試行します。MV演出をOFF→ONし直しても再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアから引き戻し成功で次のATのステージ曲『にゃんにゃんきゅるるん猫濃度』に切り替わると再び通常速度になり、通常時などに戻ると自動で高速に戻ります（おかわりチャンス・おかわり経由CZでプレミア曲が続いている間は高速のままです）。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。音量スライダーを0にした場合は無音で見る意思表示として扱い、MVの無音故障とは判定しません（音量を上げると音声ONに戻ります）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
+    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「さくふぁみラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中の曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』、プレミア中なら『Re,bloom*』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。引き戻し成功でATに戻る場合、ステージ曲はそのまま継続しますが（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、プレミア曲は次のATへ持ち越さず、フリーズ・万枚などのプレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』を最初から再生します。引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。AT・おかわりチャンス・プレミア中は曲が最後まで流れて音が切れたら頭へ戻り、同じ曲を繰り返し再生します。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わっても止めずに引き戻し「おかわりチャンス」とおかわり経由CZまで流し続けます（曲が終わればループします。通常時に戻ると停止します）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。引き戻し成功で次のATに入る場合はプレミアを持ち越さず、プレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』から始まります。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。フリーズだけは実機同様、リールロックの溜めと長めの暗転・無音を挟むため、流れていた曲はいったん止まり、確定後に『Re,bloom*』が最初から始まります。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（iPhone・iPadでは音あり自動再生制限のため最初から無音で開始し、再生が始まった直後に解除を試みます。その間、音声ONが確認できるまで情報バーに「画面タップで音声ON」と表示します（画面やレバー・停止ボタンをタップすると音声ONを再試行します）。iPhone・iPadで初めてオートをONにした時だけ、ダイアログでもこの注意を1回表示します（2回目以降は表示せず、表示中もオートは止まりません。MV演出OFF・MV再生不可中・音OFF・音量0の時は表示せず、次に条件が揃ってオートをONにした時に表示します）。それ以外の表示環境で音声ONでの開始が止まる場合も無音で開始し直して、再生開始直後に解除します）。MVが表示中でまだ再生が始まっていない間は、レバー・停止ボタンなどのゲーム操作のタイミングでも再生とミュート解除を再試行します。再生中はプレイヤーの実際のミュート状態・音量を監視します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「画面タップで音声ON」と出し続けます。その場合、映像が止まって再開を繰り返さないよう時間経過での自動再試行はせず、画面タップやレバー・停止ボタンなどのゲーム操作・音量操作の瞬間にミュート解除を再試行します。プレイヤーをタップしても音が出ます）。再生開始の確認は各経路で30秒待ちます（再生できない環境ではステージ映像に戻るまで少し長くかかります）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（同じ曲・場面の間はそのままステージ映像＋BGMで続け、300枚到達での曲切替・次のAT突入（引き戻し成功でのAT突入も含みます）・プレミア開始など次の曲・場面に切り替わると待機状態に戻って改めて再生を試行します。MV演出をOFF→ONし直しても再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアから引き戻し成功で次のATのステージ曲『にゃんにゃんきゅるるん猫濃度』に切り替わると再び通常速度になり、通常時などに戻ると自動で高速に戻ります（おかわりチャンス・おかわり経由CZでプレミア曲が続いている間は高速のままです）。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。音量スライダーを0にした場合は無音で見る意思表示として扱い、MVの無音故障とは判定しません（音量を上げると音声ONに戻ります）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
     <h3>演出について（内部抽選に連動）</h3>
     <p>液晶は立ち絵ではなくモチーフ装飾（リボン・足跡・ケーキ・ティーカップ・星）で構成し、中央は空けています。通常時は背景の光の粒が緩やかに流れ、リボンが揺れるなど、モチーフが静かに動きます。レア役・前兆・確定時はモチーフ全体が大きく跳ねて発光し、セリフ吹き出しも期待度に合わせて色と大きさが変わります（弱=水色、強=ピンク赤、確定=金色）。演出はすべて内部抽選の結果に対して振り分けられます。確定演出・虹色は本当に確定した時だけ出ます。強演出（大カットイン＋赤フラッシュ＋筐体LED赤発光）でも外れることがあり、弱演出（小カットイン）から逆転することもあります。期待度の実測値は解析タブに載せています。</p>
     <ul>
@@ -2430,6 +2444,53 @@ function applyNewDay(){
 }
 var overlayTimer=null, cutinTimer=null, czEntryTimer=null, stageSeTimer=null;
 var bigAddCountTimer=null, bigAddFxTimer=null, bigAddLedUntil=0;
+/* AT終了画面とオート次ゲーム予約 (2026-12-13 修正): 終了画面の
+   表示期限 (手動保持中は hold) を覚え、表示中にオートをONにしても
+   残り表示時間 (手動保持からの切替は2.0秒) を待ってから次ゲームを
+   始める。次ゲームタイマーは世代管理し、オート切替・手動開始・
+   リセットで旧タイマーを無効化する (切替前の予約が後から割り込んで
+   終了画面を切ったり二重に始めたりしない)。 */
+var atEndOverlayUntil=0, atEndOverlayHold=false;
+var autoNextTimer=null, autoNextGen=0;
+function cancelAutoNextGame(){
+  autoNextGen++;
+  if(autoNextTimer){ clearTimeout(autoNextTimer); autoNextTimer=null; }
+}
+function scheduleAutoNextGame(delay){
+  cancelAutoNextGame();
+  var gen=autoNextGen;
+  autoNextTimer=setTimeout(function(){
+    if(gen!==autoNextGen) return; /* 切替で無効化された旧タイマー */
+    autoNextTimer=null;
+    if(auto&&!spinning&&!judgePending&&!freezeActive) startGame();
+  },delay);
+}
+function markAtEndOverlay(ms){
+  atEndOverlayHold=!ms;
+  atEndOverlayUntil=ms?Date.now()+ms:0;
+}
+function clearAtEndOverlayMark(){
+  atEndOverlayHold=false; atEndOverlayUntil=0;
+}
+/* AT終了画面が表示中なら、オート開始までの待ち時間 (ms) を返す。
+   手動保持中は切替時点から2.0秒表示へ移し、その期限まで待つ。
+   表示中でなければ -1。 */
+function atEndOverlayAutoWait(){
+  var ov=$("bigoverlay");
+  if(!ov||!ov.classList.contains("show")) return -1;
+  if(atEndOverlayHold){
+    atEndOverlayHold=false;
+    atEndOverlayUntil=Date.now()+2000;
+    clearTimeout(overlayTimer);
+    overlayTimer=setTimeout(overlayDone,2000);
+    return 2000;
+  }
+  if(atEndOverlayUntil>0){
+    var remain=atEndOverlayUntil-Date.now();
+    return remain>0?remain:-1;
+  }
+  return -1;
+}
 /* presentation director state */
 var rngState=(Math.random()*4294967296)>>>0;
 function gameRng(){
@@ -2721,19 +2782,31 @@ function setMood(name){
   if(text){ void badge.offsetWidth; badge.className="moodbadge show"; }
 }
 /* セリフ吹き出しは期待度で色・大きさが変わる (0=通常 1=弱 2=強
-   3=確定)。レベル省略時は通常に戻る。 */
+   3=確定)。レベル省略時は通常に戻る。
+   通常セリフの更新は最初の頃と同じくストップ時 (結果開示時) だけ
+   (2026-12-13): レバー時にも差し替えると1ゲームで2回変わって
+   忙しないため、レバー時は通常セリフを変えない。ストップ時に
+   決めた通常セリフを覚えておき、結果告知の期待度表示 (exp) が
+   残っている時だけ、レバー時にその通常セリフへ戻して期待度表示を
+   次ゲームの回転中へ持ち越さない (clearBubbleForSpin)。 */
+var lastNormalBubbleLine="", lastNormalBubbleMode="";
+function recordNormalBubble(text,mode){
+  if(text){ lastNormalBubbleLine=text; lastNormalBubbleMode=mode||""; }
+}
 function setBubble(text,level){
   var el=$("bubble");
   el.textContent=text;
   el.className="bubble";
   if(level){ void el.offsetWidth; el.className="bubble exp"+level; }
+  /* 通常表示のセリフ (結果開示・リセット・日付跨ぎ・初期表示) は
+     次ゲーム開始時に戻す通常セリフとして覚える。期待度セリフは
+     覚えない。 */
+  else recordNormalBubble(text,typeof s!=="undefined"&&s?s.mode:"");
 }
 /* 通常時のセリフは現在のモードに合ったものを必ず出す。空にすると
    吹き出し自体が見えなくなる (2026-12-13 修正の副作用で、通常
-   ゲームの大半で文面が空になっていた)。前ゲームの期待度セリフを
-   残さない目的は、色を通常へ戻して通常セリフに差し替えることで
-   果たす。直前と同じ文面は避けて、差し替わったことが分かるように
-   する。 */
+   ゲームの大半で文面が空になっていた)。直前と同じ文面は避けて、
+   差し替わったことが分かるようにする。 */
 function defaultBubbleLine(mode,tokkaLeft,sinceAT){
   var pool=mode==="at"?(tokkaLeft>0?LINES.tokka:LINES.at)
     :mode==="cz"?LINES.cz
@@ -2744,16 +2817,41 @@ function defaultBubbleLine(mode,tokkaLeft,sinceAT){
     line=pool[(pool.indexOf(line)+1)%pool.length];
   return line;
 }
+/* ストップ時 (結果開示時) の通常セリフ更新。mode は開示後の
+   s.mode、tokkaLeft/sinceAT も開示後の値なので結果は漏れない。
+   回転中 (step 後・開示前) に呼んではいけない。各結果分岐が
+   期待度表示で上書きしても、ここで決めた通常セリフは覚えたまま
+   残り、次ゲーム開始時に戻せる。 */
 function setBubbleLevel(level,mode){
   var el=$("bubble");
   el.className="bubble"+(level?" exp"+level:"");
-  /* レベルを通常へ戻す時は文面も通常セリフへ差し替える (空には
-     しない)。mode は呼び出し側が渡す: ゲーム開始時は抽選前の
-     modeBefore、結果開示時は開示後の s.mode。tokkaLeft/sinceAT も
-     開始時は抽選前・開示時は開示後の値なので、結果が漏れない。
-     回転中 (step 後・開示前) に s の値で呼んではいけない。 */
-  if(!level)
+  if(!level){
     el.textContent=defaultBubbleLine(mode||s.mode,s.tokkaLeft,s.sinceAT);
+    recordNormalBubble(el.textContent,mode||s.mode);
+  }
+}
+/* レバー時 (startGame、抽選前): 通常セリフは差し替えない。
+   前ゲームの結果告知が期待度表示 (弱/強/確定等の exp・フリーズ)
+   のまま残っている時だけ、ストップ時に決めた通常セリフへ戻して
+   色・大きさを通常化し、次ゲームの回転中に前ゲームの期待度表示が
+   残って誤解にならないようにする。文面が空の時も同じく埋め直す
+   (空のままにしない)。覚えた通常セリフが無い／別タブ採用等で
+   モードが合わない時だけ、抽選前のモードに合った通常セリフを
+   補う (s.tokkaLeft/s.sinceAT は抽選前の値なので結果は漏れない)。 */
+function clearBubbleForSpin(modeBefore){
+  var el=$("bubble");
+  var exp=/\bexp[123]\b|\bfreeze-line\b/.test(el.className);
+  if(el.textContent&&!exp&&
+     !(lastNormalBubbleLine&&el.textContent===lastNormalBubbleLine&&
+       lastNormalBubbleMode&&lastNormalBubbleMode!==modeBefore))
+    return; /* 通常セリフ表示中: レバーでは変えない */
+  el.className="bubble";
+  if(lastNormalBubbleLine&&lastNormalBubbleMode===modeBefore){
+    el.textContent=lastNormalBubbleLine;
+  } else {
+    el.textContent=defaultBubbleLine(modeBefore,s.tokkaLeft,s.sinceAT);
+    recordNormalBubble(el.textContent,modeBefore);
+  }
 }
 /* レア役・前兆・確定でモチーフが大きく反応する (表示のみ)。
    中央は空けたまま四隅・左右の装飾全体が跳ねて発光する。 */
@@ -2939,11 +3037,13 @@ function startFreezeShow(ev){
 }
 function overlayDone(){
   $("bigoverlay").className="bigoverlay";
+  clearAtEndOverlayMark();
   clearInterval(bigAddCountTimer); /* 大上乗せカウントアップ終了 */
   mvResumeAfterOverlay();
 }
 function showOverlay(big,small,gold,ms,html,extraClass){
   var ov=$("bigoverlay");
+  clearAtEndOverlayMark(); /* AT終了画面の印は finishGame が表示後に付ける */
   clearInterval(bigAddCountTimer); /* 別の告知に差し替わったら数え上げを止める */
   $("bigText").textContent=big;
   if(html) $("bigSmall").innerHTML=small||""; else $("bigSmall").textContent=small||"";
@@ -3122,6 +3222,7 @@ function bigAddFx(n,sub){
    カウントアップ・カットイン・フリーズ層が、リセット後に後から
    出たり残ったりしないようにする。 */
 function clearStalePresentation(){
+  cancelAutoNextGame(); clearAtEndOverlayMark();
   clearTimeout(overlayTimer); overlayTimer=null;
   clearTimeout(cutinTimer); cutinTimer=null;
   clearTimeout(czEntryTimer); czEntryTimer=null;
@@ -3415,6 +3516,7 @@ function updateRefillNotice(){
     applyCabinetScale();
 }
 function stopAutoForRefill(){
+  cancelAutoNextGame();
   if(!auto) return;
   auto=false;
   var b=$("autoBtn");
@@ -3508,6 +3610,7 @@ function startGame(){
      リセットになり得た)。CZ突入演出の予約も次ゲームへ持ち越さない
      (回転中に割り込んで暗転・カットインが出ていた)。 */
   disarmResetButtons();
+  cancelAutoNextGame(); /* 手動開始で旧・次ゲーム予約を無効化する */
   if($("bigoverlay").classList.contains("show")) overlayDone(); /* 保持中のAT終了画面等はレバーONで消す */
   if(czEntryTimer){ clearTimeout(czEntryTimer); czEntryTimer=null; setFreezeShow(false); }
   /* --- presentation director: peek ahead for 前兆/連続演出 --- */
@@ -3536,7 +3639,7 @@ function startGame(){
     }
   }
   spinning=true; stopOrder=[]; naviOrder=null;
-  setBubbleLevel(0,modeBefore); /* 抽選前のモードの通常セリフ (結果は漏らさない) */
+  clearBubbleForSpin(modeBefore); /* レバー時は通常セリフを変えず、前ゲームの期待度表示だけ解除する */
   /* 開示までの表示用スナップショット (step 前の状態) */
   dispSnap={mode:s.mode,czFromPullback:!!s.czFromPullback,tokkaLeft:s.tokkaLeft,
     atDiff:s.atDiff,atSongStage:s.atSongStage||0,premiereSong:!!s.premiereSong,
@@ -3689,15 +3792,21 @@ function applyMispushCorrection(ev){
       s.maxATDiff=Math.max(ev.atEnd.prevMax||0,ev.atEnd.diff);
       s.mode="pullback"; s.pullLeft=20; s.pullbackChanceCount++;
     } else {
+      /* AT継続分岐: コンプリート判定で0にされたケーキタイム残りも
+         判定前の値へ戻す (2026-12-13 修正: 以前はこの分岐だけ
+         tokkaLeft が復元されず、継続したATでケーキタイムが消えた) */
       s.mode="at"; s.atLeftDiff=corrected;
+      if(typeof ev.tokkaLeftAfter==="number") s.tokkaLeft=ev.tokkaLeftAfter;
     }
   } else {
     if(s.yuriActive) s.yuriDiff+=delta;
     if(ev.yuriSummary) ev.yuriSummary.diff+=delta;
     if(ev.setContinue&&!ev.atEnd){
       if(corrected>0){
-        /* 届いていない: セット継続取消、同じセットを続ける */
+        /* 届いていない: セット継続取消、同じセットを続ける。
+           ケーキタイム残りも判定前の値に揃える */
         s.atSet--; s.atLeftDiff=corrected;
+        if(typeof ev.tokkaLeftAfter==="number") s.tokkaLeft=ev.tokkaLeftAfter;
         ev.setContinue=null; ev.setDiff=null;
       }
       /* corrected<=0 なら継続成立。超過分は従来通り切り捨てで、
@@ -3724,6 +3833,7 @@ function applyMispushCorrection(ev){
       }
     } else if(s.mode==="at"){
       s.atLeftDiff=corrected;
+      if(typeof ev.tokkaLeftAfter==="number") s.tokkaLeft=ev.tokkaLeftAfter;
     }
   }
   /* ペナルティ区間はATが続く場合だけ。AT終了ゲーム (おかわりへ) や
@@ -4083,7 +4193,10 @@ function finishGame(){
       ev.atEnd.diff>=1000||songChanged,auto?2000:0,true);
     /* AT終了画面: 手動時はタイマーで消さず次ゲーム開始まで保持し、
        オート時は2.0秒表示する (2026-12-13 C案＋オート2.0秒)。
-       強制終了 (コンプリート／4,000G) の表示時間は従来通り。 */
+       強制終了 (コンプリート／4,000G) の表示時間は従来通り。
+       表示中にオートをONにした場合も残り時間 (手動保持からは
+       切替時点から2.0秒) を待つため、表示期限に印を付ける。 */
+    markAtEndOverlay(auto?2000:0);
     seFail(); if(ev.addDiff>=60) seBigAdd();
     setMood(ev.atEnd.diff>=500?"smile":"shy");
     setBubble(songChanged?"300枚到達！ステージ変化だよ♪":pick(LINES.pull),
@@ -4232,7 +4345,7 @@ function finishGame(){
        次ゲーム開始を遅らせる。通常ゲームのオート速度は不変で、
        強制終了時も従来の間隔のまま。 */
     var autoDelay=(ev.atEnd&&!ev.yuriEnd)?2000:(effFast()?260:650);
-    setTimeout(function(){ if(auto&&!spinning&&!judgePending&&!freezeActive) startGame(); },autoDelay);
+    scheduleAutoNextGame(autoDelay); /* 世代管理付き (切替で旧予約を無効化) */
   }
 }
 function renderHistory(){
@@ -4518,9 +4631,10 @@ $("pushBtn").addEventListener("click",judgeTap);
 /* iOSオート注意ダイアログ (2026-12-13): iOS判定端末で初めてオートを
    ONにした時だけ1回表示し、2回目以降 (リロード・再訪含む) は出さない。
    既読フラグはセーブ本体・設定記録とは別キーに保存する。表示した
-   時点で既読にする (OKを押さずに離れても再表示しない)。MV演出OFFの
-   時は表示せず既読にもしない (次にMV演出ONでオートをONにした時に
-   表示する)。非iOSでは出さない。オートの開始・ゲーム進行は止めず、
+   時点で既読にする (OKを押さずに離れても再表示しない)。MV演出OFF・
+   MV再生不可中・音OFF・音量0の時は表示せず既読にもしない (次に
+   条件が揃ってオートをONにした時に表示する)。非iOSでは出さない。
+   オートの開始・ゲーム進行は止めず、
    OKタップは通常の画面操作として扱うだけ (音声許可の特別扱いは
    しない。MV中のタップ促しバッジは従来通り併用)。localStorageが
    使えない環境ではこの読込中だけ1回に留める。 */
@@ -4541,6 +4655,10 @@ function maybeShowIosAutoDialog(){
   if(VIEW_DATA||iosAutoNoticeDone) return;
   if(typeof mvIsIOS!=="function"||!mvIsIOS()) return;
   if(typeof mv!=="undefined"&&mv&&!mv.on) return;
+  /* MV再生不可中・音OFF・音量0では音の注意自体が不要なので、
+     表示も既読化もしない (2026-12-13 修正) */
+  if(typeof mv!=="undefined"&&mv&&mv.blocked) return;
+  if(typeof mvSilentByUser==="function"&&mvSilentByUser()) return;
   try{
     if(localStorage.getItem(IOS_AUTO_NOTICE_KEY)){ iosAutoNoticeDone=true; return; }
   }catch(e){}
@@ -4566,9 +4684,19 @@ function toggleAuto(){
   b.classList.toggle("on",auto);
   b.setAttribute("aria-pressed",auto?"true":"false");
   setMsg(auto?"オートプレイ中（もう一度押すと停止）":"オート停止");
+  /* 切替のたびに旧・次ゲーム予約を無効化する (世代管理)。ON時は
+     必要なら新しい予約を張り直すので、切替前のタイマーが後から
+     割り込んで終了画面を切ることはない。 */
+  cancelAutoNextGame();
   if(auto&&judgePending) autoJudge();
   else if(auto&&spinning&&!freezeActive) scheduleAutoStops(effFast()?120:260);
-  else if(auto&&!spinning&&!freezeActive) startGame();
+  else if(auto&&!spinning&&!freezeActive){
+    /* AT終了画面の表示中は残り表示時間 (手動保持からの切替は
+       切替時点から2.0秒) を待って次ゲームを始める */
+    var wait=atEndOverlayAutoWait();
+    if(wait>0) scheduleAutoNextGame(wait);
+    else startGame();
+  }
   /* iOS初回オートONの注意ダイアログは、オート開始後に重ねて出す
      (表示中もオート・ゲーム進行は止めない)。 */
   if(auto) maybeShowIosAutoDialog();
@@ -4747,7 +4875,10 @@ document.addEventListener("visibilitychange",function(){
     }
     if(autoResumePending){
       autoResumePending=false;
-      if(auto&&!spinning&&!judgePending&&!freezeActive) startGame();
+      if(auto&&!spinning&&!judgePending&&!freezeActive){
+        var waitR=atEndOverlayAutoWait();
+        if(waitR>0) scheduleAutoNextGame(waitR); else startGame();
+      }
     }
   }
 });
@@ -4801,19 +4932,29 @@ document.addEventListener("focusin",function(e){
 });
 window.addEventListener("keydown",function(e){
   if(VIEW_DATA) return; /* data window is display-only */
-  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
   /* iOSオート注意ダイアログ表示中は、ゲーム用キーを裏で効かせない
-     (オート自体は止めない)。OKは Enter / Space / Esc でも閉じられる。 */
-  if(iosAutoDialogOpen()){
+     (オート自体は止めない)。OKは Enter / Space / Esc でも閉じられる。
+     Tab (Shift+Tab・長押しリピート含む) はダイアログ内へ閉じ込め、
+     フォーカスが裏のボタンへ逃げないようにする (フォーカストラップ。
+     操作できるのはOKボタンだけなので常にそこへ戻す)。 */
+  if(iosAutoDialogOpen()&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
     var dkey=((e.key||"")+"").toLowerCase(), dcode=e.code||"";
-    if(dcode==="Escape"||dkey==="escape"||dcode==="Enter"||dkey==="enter"||
+    if(dcode==="Tab"||dkey==="tab"){
+      e.preventDefault();
+      var okBtn=$("iosAutoDialogOk");
+      if(okBtn){ try{ okBtn.focus({preventScroll:true}); }
+        catch(err){ try{ okBtn.focus(); }catch(err2){} } }
+    } else if(e.repeat){
+      e.preventDefault(); /* 長押しで閉じた直後に裏へキーを通さない */
+    } else if(dcode==="Escape"||dkey==="escape"||dcode==="Enter"||dkey==="enter"||
        dcode==="Space"||dkey===" "||dkey==="spacebar"){
       e.preventDefault(); closeIosAutoDialog();
-    } else if(dcode!=="Tab"&&dkey!=="tab"){
+    } else {
       e.preventDefault();
     }
     return;
   }
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
   var t=e.target, tag=(t&&t.tagName)||"";
   if(tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable)) return;
   if(tag==="INPUT"){
@@ -5820,6 +5961,13 @@ function mvMonitorAudio(){
    ゲーム操作自体は妨げない (preventDefault等はしない)。 */
 var MV_GESTURE_PLAY_INTERVAL_MS=2500;
 var MV_GESTURE_PLAY_MAX=6;
+var MV_GESTURE_UNMUTE_MAX=4;
+/* 操作時再試行の上限とタップ促しの整合 (2026-12-13 修正): 以前は
+   上限 (無音解除4回／再生6回) に達すると、促し表示は出続けるのに
+   タップしても何も起きなかった。上限到達後は最後の試行から
+   30秒経てば操作時再試行を再許可する (回数を戻すだけで、時間経過
+   による自動再試行はしない。送信はあくまで操作の瞬間だけ)。 */
+var MV_GESTURE_RETRY_RESET_MS=30000;
 function mvGestureRetry(e){
   if(e&&e.type==="keydown"&&e.repeat) return;
   if(VIEW_DATA||!mv.on||!mv.visible||!mv.sceneKey||mv.blocked) return;
@@ -5827,7 +5975,10 @@ function mvGestureRetry(e){
     /* 再生中だが無音: 既存の操作時ミュート解除再試行を維持 */
     if(mvSilentByUser()||!mv.audioBlocked) return;
     var nowP=Date.now();
-    if(nowP-mv.gestureRetryAt<4000||mv.gestureRetries>=4) return;
+    if(mv.gestureRetries>=MV_GESTURE_UNMUTE_MAX&&
+       nowP-mv.gestureRetryAt>=MV_GESTURE_RETRY_RESET_MS)
+      mv.gestureRetries=0; /* 上限到達から30秒: 操作時再試行を再許可 */
+    if(nowP-mv.gestureRetryAt<4000||mv.gestureRetries>=MV_GESTURE_UNMUTE_MAX) return;
     mv.gestureRetryAt=nowP; mv.gestureRetries++;
     mv.audioBlocked=false; mv.healAttempts=0;
     if(mv.sceneKey) mvCaptionTitle(mv.sceneKey);
@@ -5843,6 +5994,9 @@ function mvGestureRetry(e){
     if(resultHidden()||mvViewportRatio()<0.5) return;
   } else if(mvViewportRatio()<0.5) return; /* 画面外では再生しない */
   var now=Date.now();
+  if(mv.gesturePlayRetries>=MV_GESTURE_PLAY_MAX&&
+     now-mv.gesturePlayRetryAt>=MV_GESTURE_RETRY_RESET_MS)
+    mv.gesturePlayRetries=0; /* 上限到達から30秒: 操作時再試行を再許可 */
   if(now-mv.gesturePlayRetryAt<MV_GESTURE_PLAY_INTERVAL_MS||
      mv.gesturePlayRetries>=MV_GESTURE_PLAY_MAX) return;
   mv.gesturePlayRetryAt=now; mv.gesturePlayRetries++;
@@ -6012,14 +6166,17 @@ function mvLayerShow(show){
   mv.visible=!!show;
   $("lcd").classList.toggle("mv-active",!!show);
   /* MVが後から表示されてもジャッジ・告知が液晶の下に隠れないよう、
-     表示中のものは液晶直下の演出バーへ移す。MVが消えたらジャッジは
-     液晶へ戻す (演出バーのままでも読めるが元の見せ方に戻す)。 */
+     表示中のものは液晶直下の演出バーへ移す。MVが消えたらジャッジも
+     告知オーバーレイ (AT終了画面等) も液晶へ戻す (2026-12-13 修正:
+     以前はオーバーレイだけ演出バーに残っていた)。 */
   if(show){
     var j=$("judge"), ov=$("bigoverlay");
     if(j&&j.classList.contains("show")) placePres(j,true);
     if(ov&&ov.classList.contains("show")) placePres(ov,true);
-  } else if(judgePending){
-    placePres($("judge"),false);
+  } else {
+    if(judgePending) placePres($("judge"),false);
+    var ov2=$("bigoverlay");
+    if(ov2&&ov2.classList.contains("show")) placePres(ov2,false);
   }
   if(show&&!mv.plain&&mv.ready&&mv.player&&mv.player.setSize){
     try{ mv.player.setSize($("lcd").clientWidth,$("lcd").clientHeight); }catch(e){}
@@ -6832,6 +6989,10 @@ $("mvBtn").addEventListener("click",function(){
     mv.premiereGraceUntil=0; /* AT〜おかわり経由CZのプレミア曲ラッチは保持し、ONで継続再生する */
     setMvSlowLatch(false); /* MV OFF: fast play resumes at once */
     mvStopPlayback();
+    /* 演出バーの告知オーバーレイ (AT終了画面等) を液晶へ戻す。
+       MVレイヤーが非表示で mvLayerShow(false) を通らない場合も含む */
+    var ovOff=$("bigoverlay");
+    if(ovOff&&ovOff.classList.contains("show")) placePres(ovOff,false);
     mvCaption("");
     refreshDisplay(); /* AT中はステージ曲名の表示だけ情報バーに残す */
     if(!freezeActive&&!judgePending) setBgmDuck(1);
@@ -7169,6 +7330,132 @@ function requestDiagFromCabinet(action){
     $("mvDiagVerdict").textContent="判定：筐体画面から応答がありません。筐体画面を開いた状態で、もう一度テスト再生を押してください（テスト映像は筐体の液晶に流れます）。";
   },1800);
 }
+/* ===== 別タブ検知・警告 (2026-12-13) =====
+   筐体タブが2つ開いていると、片方の保存をもう片方が採用して
+   オートが止まる・進行が切り替わる。開いていることに気づけるよう、
+   筐体タブ同士で heartbeat を送り合い、相手がいる間だけ下部バーに
+   警告バナーを出す (進行・オート・採用の挙動自体は変えない)。
+   データ表示機の別ウィンドウ (VIEW_DATA) は送受信とも対象外。
+   基本は既存の BroadcastChannel (syncBC)。使えない環境では
+   localStorage の heartbeat キー＋storage イベントで代替する
+   (保存済みの古い heartbeat は読まないので、再読込直後に
+   自分の前身を別タブと誤検知しない)。PWAとSafariのように
+   ストレージ／チャンネルが分断される組み合わせでは検知できない。 */
+var PRESENCE_KEY="sakuna-sumasuro-cabinet-presence";
+var PRESENCE_HEARTBEAT_MS=2000;  /* heartbeat 送信間隔 */
+var PRESENCE_EXPIRY_MS=6500;     /* これだけ途絶えたら相手は閉じたとみなす */
+var PRESENCE_GRACE_MS=1000;      /* 起動直後の猶予 (この間の受信は無視) */
+var presencePeers={};            /* 相手タブID -> 最終受信時刻 */
+var presenceStartedAt=0, presenceLastReplyAt=0, presenceLastSendAt=0;
+var presenceUseStorage=false, presenceTimer=null;
+function presenceBannerSync(){
+  var el=document.getElementById("multiTabNotice");
+  if(!el) return;
+  var show=!VIEW_DATA&&Object.keys(presencePeers).length>0;
+  if(el.hidden===!show) return;
+  el.hidden=!show;
+  /* 下部バーの高さが変わるのでフィット倍率を合わせ直す */
+  try{
+    if(typeof uiPrefs!=="undefined"&&uiPrefs.fit&&
+       typeof applyCabinetScale==="function"){
+      var refit=function(){
+        applyCabinetScale();
+        var bar=document.querySelector(".gamebar");
+        if(bar&&typeof lastGamebarH!=="undefined") lastGamebarH=bar.offsetHeight;
+      };
+      if(typeof requestAnimationFrame==="function") requestAnimationFrame(refit);
+      else refit();
+    }
+  }catch(e){}
+}
+function presencePrune(now){
+  var changed=false;
+  for(var id in presencePeers){
+    if(now-presencePeers[id]>PRESENCE_EXPIRY_MS){
+      delete presencePeers[id]; changed=true;
+    }
+  }
+  if(changed) presenceBannerSync();
+}
+function presenceNotePeer(tabId){
+  if(VIEW_DATA||!tabId||tabId===TAB_ID) return;
+  var now=Date.now();
+  if(now-presenceStartedAt<PRESENCE_GRACE_MS) return; /* 起動直後の猶予 */
+  presencePeers[tabId]=now;
+  presenceBannerSync();
+}
+function presenceForgetPeer(tabId){
+  if(!tabId||tabId===TAB_ID) return;
+  if(presencePeers[tabId]){ delete presencePeers[tabId]; presenceBannerSync(); }
+}
+function presenceSend(ping,forceStorage){
+  if(VIEW_DATA) return;
+  var now=Date.now();
+  if(now-presenceLastSendAt<700) return; /* focus等の連打で送り過ぎない */
+  presenceLastSendAt=now;
+  var msg={type:"cabinet-presence",tabId:TAB_ID,ping:!!ping,at:now};
+  if(syncBC&&!presenceUseStorage&&!forceStorage){
+    try{ syncBC.postMessage(msg); return; }
+    catch(e){ presenceUseStorage=true; /* 以後は storage 代替へ */ }
+  }
+  try{ localStorage.setItem(PRESENCE_KEY,JSON.stringify(msg)); }catch(e){}
+}
+function presenceSendBye(){
+  if(VIEW_DATA) return;
+  presenceLastSendAt=0;
+  var msg={type:"cabinet-presence-bye",tabId:TAB_ID,at:Date.now()};
+  if(syncBC&&!presenceUseStorage){
+    try{ syncBC.postMessage(msg); return; }
+    catch(e){ presenceUseStorage=true; }
+  }
+  try{ localStorage.setItem(PRESENCE_KEY,JSON.stringify(msg)); }catch(e){}
+}
+function presenceHandleMessage(m,viaStorage){
+  if(VIEW_DATA||!m||!presenceStartedAt) return; /* 検知開始前は応答しない */
+  if(m.type==="cabinet-presence"){
+    presenceNotePeer(m.tabId);
+    /* ping には応答する: 相手が裏タブでタイマーを間引かれていても、
+       メッセージ受信で応答できるので検知が途切れにくい。応答は
+       ping:false で往復させず、応答間隔も制限する。storage 経由で
+       届いた ping への応答は storage へ書いて相手へ返す。 */
+    if(m.ping&&m.tabId&&m.tabId!==TAB_ID){
+      var now=Date.now();
+      if(now-presenceLastReplyAt>=800){
+        presenceLastReplyAt=now;
+        presenceSend(false,!!viaStorage);
+      }
+    }
+  } else if(m.type==="cabinet-presence-bye"){
+    presenceForgetPeer(m.tabId);
+  }
+}
+function presenceHandleStorageValue(raw){
+  if(VIEW_DATA||!raw) return;
+  var m=null;
+  try{ m=JSON.parse(raw); }catch(e){ return; }
+  presenceHandleMessage(m,true);
+}
+function startCabinetPresence(){
+  if(VIEW_DATA||presenceTimer) return;
+  presenceStartedAt=Date.now();
+  if(!syncBC) presenceUseStorage=true;
+  presenceSend(true);
+  /* 猶予明けにもう一度 ping して、相手の応答で速やかに検知する */
+  setTimeout(function(){ presenceSend(true); },PRESENCE_GRACE_MS+150);
+  presenceTimer=setInterval(function(){
+    presencePrune(Date.now());
+    presenceSend(true);
+  },PRESENCE_HEARTBEAT_MS);
+  /* 閉じた・再読込した時は bye で相手の警告をすぐ消す
+     (bye が届かない終了でも heartbeat 途絶で期限切れになる) */
+  window.addEventListener("pagehide",presenceSendBye);
+  window.addEventListener("beforeunload",presenceSendBye);
+  window.addEventListener("pageshow",function(){ presenceSend(true); });
+  window.addEventListener("focus",function(){ presenceSend(true); });
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden) presenceSend(true);
+  });
+}
 function handleSyncMessage(m){
   if(!m||!m.type) return;
   if(m.type==="reset-disarm"){ disarmResetButtons(true); return; }
@@ -7208,7 +7495,10 @@ function handleSyncMessage(m){
     return;
   }
   /* cabinet side */
-  if(m.type==="snapshot"){
+  if(m.type==="cabinet-presence"||m.type==="cabinet-presence-bye"){
+    presenceHandleMessage(m,false);
+  }
+  else if(m.type==="snapshot"){
     /* 別タブ筐体の保存通知: 公開スナップショット自体は設定・継続率を
        含まないので採用せず、保存本体を読み直して判定する */
     if(m.payload&&m.payload.writerId&&m.payload.writerId!==TAB_ID)
@@ -7263,6 +7553,7 @@ function checkExternalSave(){
 }
 if(syncBC) syncBC.onmessage=function(e){ handleSyncMessage(e.data); };
 window.addEventListener("storage",function(e){
+  if(e.key===PRESENCE_KEY){ presenceHandleStorageValue(e.newValue); return; }
   if(e.key==="sakuna-sumasuro-reset-disarm"){ disarmResetButtons(true); return; }
   if(e.key===SETTING_KEY){
     /* 2タブ同時初回で別々に抽選した場合の統一 (データ表示機も同じ記録に寄る) */
@@ -7278,6 +7569,8 @@ window.addEventListener("storage",function(e){
   if(VIEW_DATA){ applySnapshot(p); return; }
   checkExternalSave();
 });
+/* 別タブ検知の開始 (筐体タブのみ。受信ハンドラ登録後に始める) */
+startCabinetPresence();
 /* data window: presence + standalone day rollover */
 if(VIEW_DATA){
   setInterval(function(){

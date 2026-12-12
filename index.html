@@ -602,14 +602,28 @@ button{font-family:inherit;cursor:pointer}
 }
 .infobar .infomain{flex:1;min-width:0}
 .reelwindow.glow{border-color:var(--gold);box-shadow:inset 0 2px 12px rgba(0,0,0,.7),0 0 22px rgba(255,209,102,.85)}
-/* 猫濃度 bar (normal play; points reset on CZ/AT entry) */
+/* 猫濃度 bar (normal play; points reset on CZ/AT entry).
+   数値は表示しない (2026-12-12): ゲージの長さに加え、溜まるほど
+   色が濃くなり、MAX間近では赤く発光して脈動することで示す。 */
 .pointrow{display:flex;align-items:center;gap:8px;margin-top:7px;position:relative;height:30px;
-  background:#120a2a;border:1.5px solid #553a86;border-radius:11px;padding:5px 10px}
-.pointrow .plabel{font-size:11px;font-weight:800;color:#d9c8ff;white-space:nowrap}
-.pointbar{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
-.pointfill{height:100%;width:0%;border-radius:999px;transition:width .3s;
-  background:linear-gradient(90deg,#6fe3ff,#7dffb0,#ffd166,#ff5d73)}
-.pointrow .pnum{font-size:11.5px;font-weight:800;color:#ffe9b3;font-variant-numeric:tabular-nums;white-space:nowrap}
+  background:#120a2a;border:1.5px solid #553a86;border-radius:11px;padding:5px 10px;
+  transition:border-color .3s,box-shadow .3s}
+.pointrow .plabel{font-size:11px;font-weight:800;color:#d9c8ff;white-space:nowrap;transition:color .3s,text-shadow .3s}
+.pointbar{flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.55);overflow:hidden}
+.pointfill{height:100%;width:0%;border-radius:999px;
+  transition:width .3s,background .3s,box-shadow .3s,filter .3s;
+  background:linear-gradient(90deg,#bfefff,#6fe3ff);filter:saturate(.75) brightness(1.05)}
+.pointrow.dens-mid .pointfill{background:linear-gradient(90deg,#6fe3ff,#7dffb0);filter:saturate(1)}
+.pointrow.dens-high .pointfill{background:linear-gradient(90deg,#7dffb0,#ffd166,#ff9e4a);
+  filter:saturate(1.25);box-shadow:0 0 10px rgba(255,190,80,.75)}
+.pointrow.dens-high .plabel{color:#ffe9b3}
+.pointrow.dens-near{border-color:#ff5d73;box-shadow:0 0 16px rgba(255,45,85,.65)}
+.pointrow.dens-near .pointfill{background:linear-gradient(90deg,#ffd166,#ff8a5c,#ff2d55);
+  filter:saturate(1.45) brightness(1.12);box-shadow:0 0 16px rgba(255,45,85,.95);
+  animation:pointNearPulse .55s ease-in-out infinite alternate}
+.pointrow.dens-near .plabel{color:#ffd3e4;text-shadow:0 0 10px rgba(255,45,85,.95)}
+@keyframes pointNearPulse{from{filter:saturate(1.3) brightness(1.02)}to{filter:saturate(1.6) brightness(1.28)}}
 .pointrow.dim{opacity:.45}
 .navi.penalty{background:rgba(255,93,115,.16);border-color:rgba(255,93,115,.75);color:#ffd3da}
 .chipbtn.confirm{background:var(--red);border-color:#ffb3c0;color:#fff}
@@ -656,10 +670,9 @@ html.density-l .tabpage table{font-size:14px}
 html.density-l .statcell .v{font-size:20px}
 html.density-l .hist{font-size:15px}
 @media (prefers-reduced-motion: reduce){
-  .cutin .cutinbox,.motifscene,.motifscene .deco svg,.motifscene .spark,.motifscene .pawtrail svg,.stage::before,.spotlight,.bubble,.bigoverlay .big,.addpop,.flash.go,.cabinet.led-strong,.cabinet.led-rainbow,.cabinet.led-hype,.lcdinfo .stagehype,.infobar.hype3,.infobar.bigadd,.pushbtn.red,.pushbtn.rainbow,.chipbtn.need-refill{animation:none}
+  .cutin .cutinbox,.motifscene,.motifscene .deco svg,.motifscene .spark,.motifscene .pawtrail svg,.stage::before,.spotlight,.bubble,.bigoverlay .big,.addpop,.flash.go,.cabinet.led-strong,.cabinet.led-rainbow,.cabinet.led-hype,.lcdinfo .stagehype,.infobar.hype3,.infobar.bigadd,.pushbtn.red,.pushbtn.rainbow,.chipbtn.need-refill,.pointrow.dens-near .pointfill{animation:none}
 }
-</style>
-<!-- PWA:BEGIN (sakuna-sumasuro-pwa) -->
+</style><!-- PWA:BEGIN (sakuna-sumasuro-pwa) -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f7a8c4">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -750,7 +763,6 @@ html.density-l .hist{font-size:15px}
   <div class="pointrow" id="pointrow" aria-label="猫濃度">
     <span class="plabel">猫濃度</span>
     <div class="pointbar"><div class="pointfill" id="pointFill"></div></div>
-    <span class="pnum" id="pointNum">0/200pt</span>
   </div>
 
   <div class="datastrip">
@@ -851,7 +863,7 @@ html.density-l .hist{font-size:15px}
     <h3>ゲームの流れ</h3>
     <p>通常時 → CZ「お給仕チャンス」（12G・成功率約40%）→ AT「さくふぁみラッシュ」（差枚管理型・純増約2.8枚/G）→ 引き戻し「おかわりチャンス」（20G）、という現代AT機の流れです。3枚掛け固定・中段1ライン判定、メダルレスで電子メダルの枚数・差枚を表示します。ATはゲーム数ではなく「あと○枚」の差枚で管理され、上乗せも枚数上乗せです。</p>
     <ul>
-      <li><b>通常時</b>：成立役で<b>猫濃度</b>が貯まり（ハズレ+1、リプレイ+2、ケーキ+4、ティーカップ+15、カニ+20、オムライス+40）、200ptで<b>猫濃度MAX</b>となり<b>猫濃度CZ抽選</b>（設定1で18%〜設定6で27%）。加えてケーキ／ティーカップ／カニ／オムライス成立時にもCZ抽選があり、オムライスはAT直撃抽選もあります。200・400・600G台の前半はCZ優遇ゾーンで、役抽選2.5倍・猫濃度抽選1.8倍。猫濃度はCZ／AT突入でリセットされます。液晶下の表示で蓄積が見えます。</li>
+      <li><b>通常時</b>：成立役で<b>猫濃度</b>が貯まり（レア役ほど大きく貯まります）、<b>猫濃度MAX</b>になると<b>猫濃度CZ抽選</b>（設定1で18%〜設定6で27%）。加えてケーキ／ティーカップ／カニ／オムライス成立時にもCZ抽選があり、オムライスはAT直撃抽選もあります。200・400・600G台の前半はCZ優遇ゾーンで、役抽選2.5倍・猫濃度抽選1.8倍。猫濃度はCZ／AT突入でリセットされます。数値は表示されず、液晶下のゲージの長さと色の濃さで溜まり具合が分かり、MAX間近では赤く発光します。</li>
       <li><b>天井</b>：通常時900G到達でAT確定（CZ失敗でもカウンタは継続）。実機同様、天井までの残りゲーム数は表示しません。表示されるのはデータカウンタ相当の「前回ATからのゲーム数」（通常時○G）と、ゾーン接近・猫濃度の示唆だけです。</li>
       <li><b>CZ「お給仕チャンス」</b>：12G間、毎ゲーム成功抽選。レア役ほど成功率アップ。足跡・リボンのモチーフカットインはチャンス示唆。</li>
       <li><b>AT「さくふぁみラッシュ」</b>：歌枠ステージ。差枚管理型で、セット開始時に「あと○枚」（55／85／135／210枚の抽選）が決まり、獲得差枚がそれに届くとセット継続抽選（継続率は突入時に決定、オーラの色で示唆）。カニ／ティーカップ／オムライスで枚数上乗せ抽選（+30枚／+60枚）。ケーキ揃いは押し順ナビに従って止めると8枚、順番を間違えると2枚にこぼれて、さらに<b>ペナルティ区間</b>（10G間、押し順ナビが出なくなります）に突入します。ペナルティ中は順番を当てれば8枚、外せば2枚。オート時は常にナビ通りに押します。</li>
@@ -925,7 +937,7 @@ html.density-l .hist{font-size:15px}
       <tr><td>5</td><td>4%</td><td>1/305</td><td>493枚</td><td>293枚</td><td>11.8%</td><td>107.1%</td></tr>
       <tr><td>6</td><td>3%</td><td>1/284</td><td>529枚</td><td>316枚</td><td>13.5%</td><td>111.8%</td></tr>
     </table>
-    <p class="note">初当たり＝通常時からのAT突入（引き戻し除く）。通常時コイン持ち約37G/50枚、AT純増約2.82枚/G（差枚管理）、CZ成功率約40%。猫濃度は約1/90GでMAX（200pt）になり、CZ突入の約46%は猫濃度抽選経由です。</p>
+    <p class="note">初当たり＝通常時からのAT突入（引き戻し除く）。通常時コイン持ち約37G/50枚、AT純増約2.82枚/G（差枚管理）、CZ成功率約40%。猫濃度は約1/90GでMAXになり、CZ突入の約46%は猫濃度抽選経由です（溜まり具合は数値表示されず、ゲージの色・濃さで示されます）。</p>
     <h3>設定判別の手がかり</h3>
     <table>
       <tr><th>設定</th><th>CZ突入率</th><th>天井割合</th><th>引き戻し率</th></tr>
@@ -954,7 +966,7 @@ html.density-l .hist{font-size:15px}
       <tr><td>たまおね揃い</td><td>1/4096</td><td>8枚</td><td>AT＋ケーキタイム確定</td></tr>
     </table>
     <h3>CZ抽選率（通常時・設定3換算）</h3>
-    <p class="note">猫濃度MAX（200pt）時の猫濃度CZ抽選は設定1で18%、設定3で20%、設定6で27%（ゾーン中は1.8倍）。下表は成立役ごとの役抽選です。</p>
+    <p class="note">猫濃度MAX時の猫濃度CZ抽選は設定1で18%、設定3で20%、設定6で27%（ゾーン中は1.8倍）。下表は成立役ごとの役抽選です。</p>
     <table>
       <tr><th>成立役</th><th>CZ抽選率</th><th>CZ中 成功抽選率</th></tr>
       <tr><td>ケーキ</td><td>約0.21%</td><td>5%</td></tr>
@@ -2236,7 +2248,7 @@ function refreshDisplay(){
     /* 天井までの残りG数は表示しない (実機寄り)。ゾーン示唆と猫濃度のみ */
     info=(inZone(s.sinceAT)?"ゾーン中！CZ抽選優遇":zoneApproach()?"ゾーン接近…":"通常ステージ")+
       (renzoku?"　連続演出"+renzoku.stage+"/3":"")+
-      (s.points>=160?"　猫濃度MAX間近！":"　猫濃度 "+s.points+"/"+CYCLE_PT+"pt");
+      (s.points>=160?"　猫濃度MAX間近！":s.points>=100?"　猫濃度が濃くなってきた…":"");
   } else if(s.mode==="cz"){ info="成功すればAT確定！レア役が熱い"+(s.czLeft<=1?"　最終G・PUSHジャッジ！":""); }
   else if(s.mode==="at"){
     /* The song caption (#mvNow, same info bar) carries the stage-change
@@ -2264,10 +2276,15 @@ function refreshDisplay(){
     }
   }
   $("lcdinfo").textContent=info;
-  /* 猫濃度 bar */
-  $("pointFill").style.width=Math.min(100,s.points/CYCLE_PT*100)+"%";
-  $("pointNum").textContent=s.points+"/"+CYCLE_PT+"pt";
-  $("pointrow").className="pointrow"+(s.mode==="normal"?"":" dim");
+  /* 猫濃度 bar: 数値は出さず、長さと色の濃さ・発光で示す */
+  var densRatio=Math.min(1,s.points/CYCLE_PT);
+  $("pointFill").style.width=(densRatio*100)+"%";
+  $("pointrow").className="pointrow"+
+    (densRatio>=0.8?" dens-near":densRatio>=0.55?" dens-high":densRatio>=0.28?" dens-mid":"")+
+    (s.mode==="normal"?"":" dim");
+  $("pointrow").setAttribute("aria-label",
+    densRatio>=0.8?"猫濃度 MAX間近":densRatio>=0.55?"猫濃度 かなり濃い":
+    densRatio>=0.28?"猫濃度 濃くなってきた":"猫濃度");
   $("maxbet").classList.toggle("placed",betPlaced);
   $("lever").disabled=spinning;
   $("lever").classList.toggle("ready",!spinning);
@@ -5053,6 +5070,5 @@ else if(s.mode==="pullback") setBubble(pick(LINES.pull));
 </script>
 <!-- PWA-SW:BEGIN (sakuna-sumasuro-pwa) -->
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(e){console.warn("SW registration failed",e)})})}</script>
-<!-- PWA-SW:END -->
-</body>
+<!-- PWA-SW:END --></body>
 </html>

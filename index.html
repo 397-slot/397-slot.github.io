@@ -887,7 +887,7 @@ html.density-l .hist{font-size:15px}
     </ul>
     <h3>有利区間とコンプリート</h3>
     <ul>
-      <li>有利区間は最大4,000G。AT終了（引き戻し終了）で区間が終わり、「有利区間終了」を表示して通常状態に戻ります。4,000G到達時は強制終了します。</li>
+      <li>有利区間は最大4,000G。AT終了（引き戻し終了。おかわりチャンス中にCZへ入って失敗した場合も引き戻し失敗として含みます）で区間が終わり、「有利区間終了」を表示して通常状態に戻ります。4,000G到達時は強制終了します。</li>
       <li>有利区間内の差枚が19,000枚に到達するとコンプリート機能が発動し、強制終了します。</li>
     </ul>
     <h3>操作</h3>
@@ -1211,6 +1211,9 @@ function endYuri(s, ev, reason){
   ev.yuriSummary = { games: s.yuriGames, diff: s.yuriDiff, reason: reason };
   if (reason === "complete") s.completeCount++;
   s.yuriActive = false; s.yuriGames = 0; s.yuriDiff = 0;
+  /* 区間が終わったらおかわり経由フラグも消す (次の区間の通常時に
+     おかわり経由の状態が残らないように)。 */
+  s.czFromPullback = false;
 }
 function endAT(s, ev, forced){
   s.atEndCount++; s.atDiffTotal += s.atDiff;
@@ -1269,6 +1272,12 @@ function step(s, rng){
       s.czWin++; ev.czWin = true; startAT(s, rng, ev, s.czFromPullback ? "pullback" : "cz");
     } else if (s.czLeft <= 0){
       s.mode = "normal"; ev.czFail = true;
+      /* おかわり経由CZの失敗は引き戻し失敗そのもの。通常CZの失敗と違い
+         有利区間をここで終わらせる (以前は区間が終わらず、次のATまで
+         持ち越されてコンプリート到達率まで変わる穴があった)。
+         区間終了の確定は払い出し加算後・上限判定の後で行うので、
+         ここでは pullbackFail を立てるだけにする。 */
+      if (s.czFromPullback){ ev.pullbackFail = true; ev.czFromPullback = true; }
     }
   } else if (s.mode === "at"){
     /* 最終Gの払い出しも獲得に含める: セット終了判定 (endAT) より前に
@@ -1314,8 +1323,11 @@ function step(s, rng){
       if (rng() < pp){
         s.mode = "cz"; s.czLeft = CZ_GAMES; s.czCount++; s.czFromPullback = true; ev.czStart = true; ev.czFromPullback = true;
       } else if (s.pullLeft <= 0){
+        /* 区間終了の確定は払い出し加算後 (下の上限判定の後)。
+           以前はここで即 endYuri していたため、最終Gの払い出しが
+           区間成績に入らず、最終Gで19,000枚／4,000Gに届いても
+           コンプリート／強制終了にならなかった。 */
         s.mode = "normal"; ev.pullbackFail = true;
-        endYuri(s, ev, "at-end");
       }
     }
   }
@@ -1336,6 +1348,11 @@ function step(s, rng){
     else if (ev.atEnd) s.pullbackChanceCount--; /* 同ゲーム通常終了→おかわり取消 */
     s.mode = "normal"; s.pullLeft = 0; s.czLeft = 0; s.tokkaLeft = 0;
     endYuri(s, ev, "cap4000");
+  } else if (ev.pullbackFail && s.yuriActive){
+    /* 引き戻し失敗 (おかわり20G消化／おかわり経由CZ失敗) で区間終了。
+       上限 (コンプリート／4,000G) が同じゲームで成立した場合は
+       上の強制終了が優先される。 */
+    endYuri(s, ev, "at-end");
   }
   return ev;
 }
@@ -1779,6 +1796,10 @@ function loadData(){
      (コンプリートの30秒区間は mvResumeReseed が区間内なら復元する)。
      通常時・通常CZに残った旧セーブのラッチは消す。 */
   if(s.mode!=="at"&&s.mode!=="pullback"&&!(s.mode==="cz"&&s.czFromPullback)) s.premiereSong=false;
+  /* 注: 修正前に「おかわり経由CZ失敗」で持ち越された区間は、旧仕様では
+     正規の新区間でも czFromPullback フラグが残るためセーブから区別
+     できず、読み込み時移行はしない。その区間は次回の引き戻し終了
+     (おかわり消化／おかわり経由CZ失敗) で終わり、以降は持ち越されない。 */
   baseCredit=(typeof d.baseCredit==="number"?d.baseCredit:1000); shownDiff=d.shownDiff||0;
   diffHistory=(d.diffHistory&&d.diffHistory.length)?d.diffHistory:[0];
   atHistory=d.atHistory||[];
@@ -3008,10 +3029,22 @@ function finishGame(){
     msg=(ev.cycleWin?"猫濃度MAXから":"")+"CZ「お給仕チャンス」突入！";
     mvSyncForMode(); /* 通常CZ: no MV / おかわり経由CZ: 曲を継続 */
   } else if(ev.czFail){
-    showOverlay("残念…","お給仕チャンス失敗",false,presShort()?800:1300);
-    seFail(); seJudgeLose(); setMood("shy"); setBubble("ごめんね…次こそ！");
-    msg="CZ失敗。通常時へ";
-    mvSyncForMode();
+    if(ev.pullbackFail){
+      /* おかわり経由CZ失敗＝引き戻し失敗。有利区間もここで終了する
+         (コンプリート／4,000Gが同ゲームで成立した場合は上の
+         強制終了分岐が先に処理している)。 */
+      showOverlay("有利区間終了","お給仕チャンス失敗・通常状態へ戻ります"+
+        (ev.yuriSummary?"（区間 "+ev.yuriSummary.games+"G・差枚 "+(ev.yuriSummary.diff>0?"+":"")+ev.yuriSummary.diff+"枚）":""),
+        false,presShort()?900:1500);
+      seFail(); seJudgeLose(); setMood("shy"); setBubble("ごめんね…次こそ！");
+      msg="CZ失敗。引き戻し失敗・有利区間終了";
+      manmaiShown=false;
+    } else {
+      showOverlay("残念…","お給仕チャンス失敗",false,presShort()?800:1300);
+      seFail(); seJudgeLose(); setMood("shy"); setBubble("ごめんね…次こそ！");
+      msg="CZ失敗。通常時へ";
+    }
+    mvSyncForMode(); /* 通常時へ戻るのでMV停止・ステージ映像へ */
   } else if(ev.atEnd){
     var endSug=endScreenSuggestion();
     showOverlay("獲得 "+Math.max(0,ev.atEnd.diff)+" 枚",

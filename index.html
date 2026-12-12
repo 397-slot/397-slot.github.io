@@ -3552,6 +3552,57 @@ function mvCaptionBlocked(key){
   $("mvNow").innerHTML="｜MV再生不可"+(head?"・"+head:"")+"『"+v.title+"』（<a href=\""+mvVideoUrl(k)+
     "\" target=\"_blank\" rel=\"noopener\">YouTubeで見る</a>）";
 }
+/* 多重再生防止 (2026-12-12「MVが何重にも再生される」修正): the API
+   player and the plain embed are both resident in the LCD, so exactly
+   one of them may ever be live -- the owner path (mv.plain ? plain :
+   API), and only while the MV layer is shown. Switching to the plain
+   embed used to merely hide the API iframe (display:none) without
+   stopping it, so an API load that confirmed late (after the 5s
+   watchdog handed the scene to the plain embed) kept playing hidden
+   under the visible embed, and its state reports also corrupted
+   mv.playing / restored the BGM over the plain MV. Now every switch
+   stops the other path outright (API: mute + pause + stopVideo, which
+   also cancels a load still in flight; plain: src cleared), the API
+   state handler refuses to act while the plain embed owns the scene
+   (or the layer is hidden) and stops a stray start on the spot, and
+   mvEnforceSinglePlayer re-checks the invariant on the 800ms monitor
+   tick -- including forcing the original BGM back down whenever the
+   MV is confirmed playing, so MV + MV + BGM can never stack. */
+function mvStopApiPlayer(){
+  if(!mv.player) return;
+  try{ mv.player.mute(); }catch(e){}
+  try{ mv.player.pauseVideo(); }catch(e){}
+  try{ if(mv.player.stopVideo) mv.player.stopVideo(); }catch(e){}
+}
+function mvClearPlainFrame(){
+  var frame=$("mvPlainFrame");
+  if(frame){ if(frame.getAttribute("src")) frame.removeAttribute("src"); frame.style.display="none"; }
+  var apiFrame=$("mvPlayer");
+  if(apiFrame&&apiFrame.tagName==="IFRAME"&&!mv.plain) apiFrame.style.display="";
+}
+function mvEnforceSinglePlayer(){
+  if(VIEW_DATA) return;
+  var now=Date.now(), logIt=now-(mv.enforceLogAt||0)>=5000;
+  var apiLive=false;
+  if(mv.player&&mv.player.getPlayerState){
+    try{ var st=mv.player.getPlayerState(); apiLive=(st===1||st===3); }catch(e){}
+  }
+  if(apiLive&&(mv.plain||!mv.visible||!mv.on)){
+    if(logIt){ mv.enforceLogAt=now;
+      mvDiagLog("多重再生防止: "+(mv.plain?"埋め込み経路が所有中のためAPI経路":"非表示のためAPI経路")+"を停止"); }
+    mvStopApiPlayer();
+  }
+  if(!mv.plain||!mv.visible||!mv.on){
+    var frame=$("mvPlainFrame");
+    if(frame&&frame.getAttribute("src")){
+      if(logIt){ mv.enforceLogAt=now;
+        mvDiagLog("多重再生防止: "+(!mv.plain?"API経路が所有中のため埋め込み経路":"非表示のため埋め込み経路")+"を停止"); }
+      if(mv.plain){ mv.plain=false; mv.plainKey=null; }
+      mvClearPlainFrame();
+    }
+  }
+  if(mvPlaying()&&bgmDuck!==0) setBgmDuck(0); /* MV再生中はオリジナルBGMを重ねない */
+}
 /* 「映像が暗いまま」fix (2026-12-12): playback is unmuted by
    default and unmuted again once PLAYING is confirmed, with a
    monitor re-sending the unmute while the player reports
@@ -3784,6 +3835,10 @@ function mvConfirmPlaying(){
     mvDiagLog("再生開始を確認（"+(mv.plain?"埋め込み経路":"API経路")+"、"+
       ((muted||mv.audioBlocked)?"無音再生":"再生開始直後にミュート解除")+"）");
   }
+  if(!wasPlaying){
+    /* 再生が確定した経路だけを生かす: もう一方はその場で止める */
+    if(mv.plain) mvStopApiPlayer(); else mvClearPlainFrame();
+  }
   mv.playing=true;
   if(!wasPlaying){
     mv.playingAt=Date.now();
@@ -3828,7 +3883,7 @@ function mvBlockedFallback(key){
   setMvSlowLatch(false); /* no picture to watch: keep fast play */
   mvWatchClear();
   clearTimeout(mv.plainHelloTimer); mv.plainHelloTimer=null;
-  if(mv.ready&&mv.player){ try{ mv.player.pauseVideo(); }catch(e){} }
+  mvStopApiPlayer(); /* 遅れて始まったAPI再生がステージ+BGMに重ならないよう完全停止 */
   mvStopPlain(false);
   if(mv.visible) mvLayerShow(false);
   mvCaptionBlocked(key);
@@ -3936,6 +3991,9 @@ window.addEventListener("message",function(e){
 function mvStartPlain(key,restart,startSec,forceMute){
   var v=MV_VIDEOS[key];
   if(mv.blocked){ mvCaptionBlocked(key); return; }
+  /* 埋め込み経路が所有権を持つ: API側は隠すだけでなく完全停止する
+     (読み込み中なら stopVideo でキャンセルされ、遅れて始まらない) */
+  mvStopApiPlayer();
   if(restart){ mv.plainPos=startSec||0; mv.plainPosKey=key; }
   if(mv.plain&&mv.plainKey===key&&!restart){
     mvLayerShow(true);
@@ -4001,10 +4059,7 @@ function mvStopPlain(keepPos){
   if(mv.plain) mv.playing=false;
   mv.plain=false; mv.plainKey=null;
   clearTimeout(mv.plainHelloTimer); mv.plainHelloTimer=null;
-  var frame=$("mvPlainFrame");
-  if(frame){ frame.removeAttribute("src"); frame.style.display="none"; }
-  var apiFrame=$("mvPlayer");
-  if(apiFrame&&apiFrame.tagName==="IFRAME") apiFrame.style.display="";
+  mvClearPlainFrame(); /* srcを消して完全停止し、API側の表示を戻す */
 }
 /* Pause first, then hide: the player never plays while hidden. Only for
    actually stopping playback (MV toggled OFF); presentations never call
@@ -4013,7 +4068,7 @@ function mvStopPlayback(){
   clearTimeout(mv.pendingTimer); mv.pendingKey=null; mv.sceneKey=null; mv.activeSceneKey=null;
   mv.restartKey=null; mv.restartStartSec=0; mv.sceneStartSec=0; mv.sceneStartKey=null;
   mvWatchClear(); mv.playing=false; mv.playingAt=0; mv.unmuteTriedAt=0;
-  if(mv.ready&&mv.player){ try{ mv.player.pauseVideo(); }catch(e){} }
+  mvStopApiPlayer(); /* 一時停止だけでなく読み込みも止め、非表示で始まらないように */
   mvStopPlain(true);
   if(mv.visible) mvLayerShow(false);
   renderSpeedBtn(); /* sceneKey cleared: drop any premiere label */
@@ -4137,6 +4192,7 @@ function mvPlay(key,restart,startSec){
   }
   mv.pendingKey=null;
   if(mv.plain&&mv.plainKey===key&&!doRestart){
+    mvStopApiPlayer(); /* 埋め込み継続中: API側は止めたままにする */
     mvLayerShow(true);
     if(mv.playing){ setBgmDuck(0); if(!testActive) mvResumeClearSeed(); }
     else { mvApplyVolume(); mvPlainCommand("playVideo"); mvPlainHello(); mvWatchStart(key,"plain"); }
@@ -4369,12 +4425,16 @@ function mvCreatePlayer(){
         /* Unmuted by default from the moment the player exists
            (the game's 音OFF still mutes); mvPlay re-sends it before
            load/play and mvStartUnmute again at PLAYING. */
-        try{
-          if(muted) mv.player.mute();
-          else { mv.player.unMute(); mv.player.setVolume(mvTargetVolume()); }
-        }catch(e){}
+        if(mv.plain&&mv.visible){
+          mvStopApiPlayer(); /* 埋め込み再生中に準備できたAPIは鳴らさない */
+        } else {
+          try{
+            if(muted) mv.player.mute();
+            else { mv.player.unMute(); mv.player.setVolume(mvTargetVolume()); }
+          }catch(e){}
+        }
         mv.unmuteTriedAt=0;
-        if(!muted) mvDiagLog("API経路: デフォルトでミュート解除（音量"+mvTargetVolume()+"）");
+        if(!muted&&!(mv.plain&&mv.visible)) mvDiagLog("API経路: デフォルトでミュート解除（音量"+mvTargetVolume()+"）");
         mvSyncVolume();
         /* If a plain embed is already playing this scene, do not restart
            it by switching to the API player mid-song; the API player
@@ -4385,6 +4445,16 @@ function mvCreatePlayer(){
         if(e.data!==mvDiag.lastApiState){
           mvDiag.lastApiState=e.data;
           mvDiagLog("API経路: 状態="+mvDiagStateName(e.data));
+        }
+        if(mv.plain||!mv.visible){
+          /* 埋め込み経路が所有中 (または非表示): API側の遅れた再生開始は
+             その場で止め、mv.playing やBGMには一切触れない
+             (以前はここで再生中フラグが消え、BGMまで重なっていた) */
+          if(e.data===1||e.data===3){
+            mvDiagLog("多重再生防止: "+(mv.plain?"埋め込み再生中にAPI経路が":"非表示中にAPI経路が")+"再生を始めたため停止");
+            mvStopApiPlayer();
+          }
+          return;
         }
         if(e.data===1){ mvConfirmPlaying(); } /* unmute again immediately at playback start */
         else if(e.data===2||e.data===0){
@@ -4404,6 +4474,7 @@ function mvCreatePlayer(){
         var code=(e&&typeof e.data==="number")?e.data:null;
         if(code!==null) mvDiag.flags.playerError=code;
         mvDiagLog("API経路: プレイヤーエラー コード="+code+"（2=引数不正 5=HTML5再生不可 100=動画なし 101/150=埋め込み禁止 153=プレイヤー設定エラー）");
+        if(mv.plain){ mv.apiFailed=true; return; } /* 埋め込み再生中はそちらの状態を壊さない */
         mv.ready=false; mv.playing=false; mvApiUnavailable();
       }
     }
@@ -4568,7 +4639,7 @@ $("mvDiagCopyBtn").addEventListener("click",function(){
 mvCaption("｜MV待機中");
 if(!VIEW_DATA){
   mvLoadApi(); /* data window: no player, diagnosis runs in the cabinet */
-  setInterval(function(){ mvMonitorAudio(); mvLoopCheck(); },800); /* 無音検知→ミュート解除の自動再送＋無音カットループ監視 */
+  setInterval(function(){ mvEnforceSinglePlayer(); mvMonitorAudio(); mvLoopCheck(); },800); /* 多重再生防止＋無音検知→ミュート解除の自動再送＋無音カットループ監視 */
 }
 
 /* ================= simulator (independent of today's setting) ================= */

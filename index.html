@@ -1256,7 +1256,9 @@ function audio(){
     comp.threshold.value=-15; comp.knee.value=20; comp.ratio.value=5;
     comp.attack.value=0.003; comp.release.value=0.2; comp.connect(AC.destination);
     master=AC.createGain(); master.connect(comp);
-    seBus=AC.createGain(); seBus.gain.value=1; seBus.connect(master);
+    /* 2026-12-12: MVダッキング全廃に伴い、効果音はフル音量のMVに
+       負けないようSEバスを増幅 (コンプレッサで歪み防止)。 */
+    seBus=AC.createGain(); seBus.gain.value=1.8; seBus.connect(master);
     bgmBus=AC.createGain(); bgmBus.gain.value=0.5; bgmBus.connect(master);
     applyVolume(); startBGM();
   }
@@ -1312,15 +1314,42 @@ function seStageChange(){ jingle([784,988,1175,1568,2093,2637],0.09,"triangle",0
   if(AC){ var t=AC.currentTime; noiseHit(t+0.45,0.25,0.1,5200);
     [1568,2093].forEach(function(f){ tone(f,t+0.5,0.55,"sine",0.1); }); } }
 function seComplete(){ jingle([523,659,784,1047,1319,1568,2093,1568,2093,2637],0.14,"square",0.09); }
-/* 確定音: bell + low drum + rising chord. Deliberately a different timbre
-   from the pachinko machine's キュイン (no swept sine "kyuin" here). */
+/* 確定音: 当たり感をしっかり演出する (2026-12-12、Auaua「確定音も
+   当たり感をしっかり演出」)。低音インパクト+コインが流れ込む金属音
+   +上昇ファンファーレ+ベル+締めの大和音。MV/BGMは下げず (ダッキング
+   全廃済み)、増幅したSEバスでフル音量の音楽に重ねて鳴らす。
+   Deliberately a different timbre from the pachinko machine's キュイン
+   (no swept sine "kyuin" here). */
 function seConfirm(){ if(!audio())return; var t=AC.currentTime;
-  noiseHit(t,0.22,0.22,160); tone(98,t,0.4,"sine",0.22,null,55);
-  [1319,1568,2093,2637].forEach(function(f,i){
-    tone(f,t+0.05+i*0.09,0.55,"triangle",0.16);
-    tone(f*2.76,t+0.05+i*0.09,0.22,"sine",0.045);
+  /* インパクト: 低音ドン+金属クラッシュ */
+  noiseHit(t,0.25,0.26,150); tone(98,t,0.5,"sine",0.28,null,49);
+  noiseHit(t,0.3,0.1,6500);
+  /* コインシャワー: ザラザラ流れ込む金属音で払い出し感 */
+  for(var i=0;i<36;i++){
+    var ct=t+0.05+i*0.026+Math.random()*0.02;
+    var f=2400+Math.random()*2800;
+    tone(f,ct,0.09+Math.random()*0.07,"triangle",0.05);
+    tone(f*1.51,ct,0.06,"sine",0.026);
+  }
+  /* 上昇ファンファーレ */
+  [523,659,784,1047,1319,1568].forEach(function(n,i){
+    tone(n,t+0.04+i*0.085,0.24,"square",0.09);
+    tone(n*2,t+0.04+i*0.085,0.18,"triangle",0.05);
   });
-  [523,659,784,1047].forEach(function(f){ tone(f,t+0.42,0.8,"triangle",0.11); });
+  /* ベルアルペジオ */
+  [1319,1568,2093,2637].forEach(function(f,i){
+    tone(f,t+0.08+i*0.09,0.6,"triangle",0.17);
+    tone(f*2.76,t+0.08+i*0.09,0.24,"sine",0.05);
+  });
+  /* きらめき+締めの大和音 */
+  noiseHit(t+0.55,0.35,0.12,6000);
+  tone(261,t+0.62,1.0,"triangle",0.13); tone(392,t+0.62,1.0,"triangle",0.11);
+  [523,659,784,1047,1319,1568,2093].forEach(function(f){
+    tone(f,t+0.62,0.95,"triangle",0.12);
+  });
+  [2093,2637].forEach(function(f,i){
+    tone(f,t+1.02+i*0.09,0.5,"sine",0.07);
+  });
 }
 function seStrong(){ if(!AC)return; var t=AC.currentTime;
   tone(740,t,0.28,"sawtooth",0.055,null,1480); tone(1109,t+0.1,0.3,"sawtooth",0.05,null,2217);
@@ -1338,6 +1367,17 @@ function seJudgeWin(){ jingle([784,988,1319,1568,2093],0.09,"triangle",0.16); }
 function seJudgeLose(){ jingle([392,370,349,311],0.15,"triangle",0.12); }
 function seMilestone(){ jingle([659,784,1047,1319,1568,2093,2637],0.11,"square",0.08);
   if(AC) noiseHit(AC.currentTime,0.3,0.12,5000); }
+/* コイン補充音: 通常のコイン音のみ。当たり感の演出は確定音 (seConfirm)
+   側で、補充はファンファーレ等なしの控えめな音にする
+   (2026-12-12、「交換音」は「確定音」の誤字だったため訂正)。 */
+function seRefill(){ if(!audio())return; var t=AC.currentTime;
+  for(var i=0;i<14;i++){
+    var ct=t+i*0.024+Math.random()*0.015;
+    var f=2400+Math.random()*2400;
+    tone(f,ct,0.08,"triangle",0.04);
+    tone(f*1.51,ct,0.05,"sine",0.02);
+  }
+}
 /* BGM ducking: judge silence / freeze / MV playback */
 var bgmDuck=1;
 function setBgmDuck(f){
@@ -2099,6 +2139,7 @@ function requireRefill(){
 }
 function refillCoins(){
   baseCredit+=1000; /* shownDiff 不変＝投資として差枚に反映される */
+  seRefill(); vibrate(30); /* 補充は通常のコイン音のみ (当たり演出は確定音側) */
   setMsg("コインを1000枚補充しました（無料・差枚はそのままです）");
   refreshDisplay(); saveData();
 }
@@ -2232,7 +2273,7 @@ function startGame(){
     placePres($("freezeLayer"),mvPresStripWanted());
     mvDuckStart("freeze",0.12);
     updateStopButtons();
-    setBgmDuck(0); /* silence */
+    /* 2026-12-12: 演出ダッキング全廃。フリーズ中も音楽はそのまま */
     $("freezeBig").textContent=""; $("freezeSmall").textContent="";
     setTimeout(function(){ setFreezeShow(true); },presShort()?150:450);
     setTimeout(function(){
@@ -2280,7 +2321,6 @@ function preFinish(){
     if(cutin) showCutin(presRng()<0.5?"duo":"pair","モチーフ参戦！",true);
     if(color==="rainbow"){ seConfirm(); setCabinetLed("led-rainbow"); }
     else if(color==="red"){ seStrong(); setCabinetLed("led-strong"); }
-    if(!mvPlaying()) setBgmDuck(0.12); /* silence before the reveal (MV再生中はBGM停止のまま) */
     if(auto) autoJudge();
     return;
   }
@@ -2295,7 +2335,6 @@ function preFinish(){
       (tier==="strong"?"赤オーラ！勝てば継続！":tier==="weak"?"青オーラ…勝てば継続！":"勝てば継続！"),true);
     seBattle();
     if(tier==="strong") setCabinetLed("led-strong");
-    if(!mvPlaying()) setBgmDuck(0.12); /* MV playing: BGM stays silent under it */
     if(auto) autoJudge();
     return;
   }
@@ -2466,7 +2505,6 @@ function finishGame(){
     placePres($("freezeLayer"),false);
     $("freezeBig").textContent=""; $("freezeSmall").textContent="";
     setFreezeShow(true);
-    if(!mvPlaying()) setBgmDuck(0.15); /* MV継続中はBGM停止のまま */
     setTimeout(function(){
       setFreezeShow(false);
       if(!mvPlaying()) setBgmDuck(1);
@@ -3181,15 +3219,10 @@ function mvWatchStart(key,phase){
     }
   },phase==="api"?5000:8000);
 }
-/* MV volume ducking (A案): named reasons (overlay/judge/freeze) each
-   carry a factor; the effective volume is the user's volume times the
-   smallest active factor. Starting/ending a reason only changes volume
-   -- playback position and play state are never touched. */
-function mvDuckFactor(){
-  var f=1;
-  for(var k in mv.duckReasons) f=Math.min(f,mv.duckReasons[k]);
-  return f;
-}
+/* MV volume ducking は 2026-12-12 に全廃 (Auaua「全部やめて」):
+   演出中もMVは常にフル音量。効果音はSEバス増幅でしっかり鳴らす。
+   mvDuckStart/End は呼び出し側を変えないための no-op として残す。 */
+function mvDuckFactor(){ return 1; }
 function mvTargetVolume(){ return Math.round((+$("vol").value)*mvDuckFactor()); }
 /* Send unMute at the (possibly ducked) target volume to whichever
    path is active. During preparation this is throttled by
@@ -3244,16 +3277,8 @@ function mvApplyVolume(){
   mv.prepUnmuteSentAt=Date.now();
   mvSendUnmute();
 }
-function mvDuckStart(reason,factor){
-  if(!mv.duckReasons) return;
-  mv.duckReasons[reason]=factor||0.25;
-  mvApplyVolume();
-}
-function mvDuckEnd(reason){
-  if(!(reason in mv.duckReasons)) return;
-  delete mv.duckReasons[reason];
-  mvApplyVolume();
-}
+function mvDuckStart(reason,factor){ /* no-op: ダッキング全廃 (2026-12-12) */ }
+function mvDuckEnd(reason){ /* no-op: ダッキング全廃 (2026-12-12) */ }
 /* Unmute immediately when PLAYING is first confirmed, whether or
    not a preparation unmute was already sent: prep alone proved
    unreliable (「ミュートの解除が出来てない」 -- the prep unMute can

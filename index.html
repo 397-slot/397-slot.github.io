@@ -460,6 +460,11 @@ button{font-family:inherit;cursor:pointer}
   padding:10px 20px;min-height:42px;box-shadow:0 3px 0 #a81e5e}
 .runbtn:disabled{opacity:.5}
 .disclaimer{font-size:11.5px;color:var(--muted);margin-top:14px;line-height:1.7}
+.siteupdate{margin-top:18px;text-align:center}
+.siteupdate-btn{background:var(--panel2);border-color:var(--line);color:var(--page-fg);
+  font-size:14px;padding:10px 28px;min-height:44px}
+.siteupdate .note{margin:7px 0 0}
+html.view-data .siteupdate{display:none}
 .mvdiag{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);margin:8px 0}
 .mvdiag-btns{display:flex;flex-wrap:wrap;gap:7px}
 .mvdiag-verdict{margin-top:9px;font-weight:800;font-size:13px;line-height:1.6}
@@ -912,9 +917,9 @@ html.density-l .hist{font-size:15px}
       <li><b>筐体LED・バイブ</b>：演出の強さで筐体フレームが発光し、モバイルでは振動します。オート／高速時は演出が短縮され、PUSHジャッジも自動で進みます。</li>
     </ul>
     <h3>MV演出（デフォルトON）</h3>
-    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「さくふぁみラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中の曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』、プレミア中なら『Re,bloom*』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。引き戻し成功でATに戻る場合、ステージ曲はそのまま継続しますが（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、プレミア曲は次のATへ持ち越さず、フリーズ・万枚などのプレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』を最初から再生します。引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。AT・おかわりチャンス・プレミア中は曲が最後まで流れて音が切れたら頭へ戻り、同じ曲を繰り返し再生します。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わっても止めずに引き戻し「おかわりチャンス」とおかわり経由CZまで流し続けます（曲が終わればループします。通常時に戻ると停止します）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。引き戻し成功で次のATに入る場合はプレミアを持ち越さず、プレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』から始まります。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。フリーズだけは実機同様、リールロックの溜めと長めの暗転・無音を挟むため、流れていた曲はいったん止まり、確定後に『Re,bloom*』が最初から始まります。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（表示環境が音声ONでの開始を止める場合だけ無音で開始し直して、再生開始直後に解除します）。再生中はプレイヤーの実際のミュート状態・音量を監視し、無音のままならミュート解除を自動で再送して直します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「映像タップで音声ON」と出ます。その場合もレバー・停止ボタンなどのゲーム操作や時間経過で解除を再試行し、プレイヤーをタップしても音が出ます）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（MV演出をOFF→ONし直すと再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアから引き戻し成功で次のATのステージ曲『にゃんにゃんきゅるるん猫濃度』に切り替わると再び通常速度になり、通常時などに戻ると自動で高速に戻ります（おかわりチャンス・おかわり経由CZでプレミア曲が続いている間は高速のままです）。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
+    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「さくふぁみラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中の曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』、プレミア中なら『Re,bloom*』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。引き戻し成功でATに戻る場合、ステージ曲はそのまま継続しますが（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、プレミア曲は次のATへ持ち越さず、フリーズ・万枚などのプレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』を最初から再生します。引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。AT・おかわりチャンス・プレミア中は曲が最後まで流れて音が切れたら頭へ戻り、同じ曲を繰り返し再生します。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わっても止めずに引き戻し「おかわりチャンス」とおかわり経由CZまで流し続けます（曲が終わればループします。通常時に戻ると停止します）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。引き戻し成功で次のATに入る場合はプレミアを持ち越さず、プレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』から始まります。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。フリーズだけは実機同様、リールロックの溜めと長めの暗転・無音を挟むため、流れていた曲はいったん止まり、確定後に『Re,bloom*』が最初から始まります。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（表示環境が音声ONでの開始を止める場合だけ無音で開始し直して、再生開始直後に解除します）。再生中はプレイヤーの実際のミュート状態・音量を監視し、無音のままならミュート解除を自動で再送して直します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「映像タップで音声ON」と出ます。その場合もレバー・停止ボタンなどのゲーム操作や時間経過で解除を再試行し、プレイヤーをタップしても音が出ます）。再生開始の確認は各経路で30秒待ちます（広告が入っても、広告明けに再生が始まればそのまま流れます。再生できない環境ではステージ映像に戻るまで少し長くかかります）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（MV演出をOFF→ONし直すと再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアから引き戻し成功で次のATのステージ曲『にゃんにゃんきゅるるん猫濃度』に切り替わると再び通常速度になり、通常時などに戻ると自動で高速に戻ります（おかわりチャンス・おかわり経由CZでプレミア曲が続いている間は高速のままです）。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
     <h3>MV診断</h3>
-    <p>MVが再生できない場合の原因切り分け用です。テスト再生ボタンを押すと、ATに入っていなくても液晶にAT開始時ステージ曲『にゃんにゃんきゅるるん猫濃度』を表示して再生を試みます（90秒で自動終了、「テスト停止」で即終了。液晶が見える位置まで自動でスクロールします）。「API経路」はYouTube IFrame API経由、「埋め込み経路」は通常の埋め込みiframe経由で、実際のMV演出と同じ手順（デフォルトでミュート解除、再生開始直後にもミュート解除、再生中は無音を検知して自動で再送）で再生します。押してから15秒ほど待って、下の判定とログを確認し、「診断結果をコピー」で結果を報告してください。別ウィンドウに切り出したデータ表示機から押した場合は、筐体画面の液晶でテスト再生が実行され、判定とログがこちらに同期表示されます（同期できない環境では筐体画面のパネルから押してください）。</p>
+    <p>MVが再生できない場合の原因切り分け用です。テスト再生ボタンを押すと、ATに入っていなくても液晶にAT開始時ステージ曲『にゃんにゃんきゅるるん猫濃度』を表示して再生を試みます（90秒で自動終了、「テスト停止」で即終了。液晶が見える位置まで自動でスクロールします）。「API経路」はYouTube IFrame API経由、「埋め込み経路」は通常の埋め込みiframe経由で、実際のMV演出と同じ手順（デフォルトでミュート解除、再生開始直後にもミュート解除、再生中は無音を検知して自動で再送）で再生します。押してから30秒ほど待って、下の判定とログを確認し、「診断結果をコピー」で結果を報告してください。別ウィンドウに切り出したデータ表示機から押した場合は、筐体画面の液晶でテスト再生が実行され、判定とログがこちらに同期表示されます（同期できない環境では筐体画面のパネルから押してください）。</p>
     <div class="mvdiag">
       <div class="mvdiag-btns">
         <button class="chipbtn" id="mvDiagApiBtn" type="button">API経路テスト再生</button>
@@ -1046,7 +1051,12 @@ html.density-l .hist{font-size:15px}
     <div id="simOut"><p class="note">結果はここに表示されます。</p></div>
   </div>
 </section>
-</div></div>
+</div>
+<div class="siteupdate">
+  <button class="chipbtn siteupdate-btn" id="siteUpdateBtn" type="button">サイト更新</button>
+  <p class="note">最新版を読み直します（セーブデータは消えません）</p>
+</div>
+</div>
 <script>
 "use strict";
 /* symbols: hand-drawn SVG + fan-art images (same motifs as the A-type machine) */
@@ -3568,10 +3578,14 @@ mvDiagInit();
    stamp is cleared after load/seek, and the first suspected pause
    within 5s of a scene load is retried once unmuted before any
    mute + latch -- otherwise 『アピっちゃうもん♡』started muted
-   by the game's own latch (2026-12-12 fix). A watchdog (API 5s -> plain embed 8s) guarantees
-   the LCD never stays black: if neither path confirms playing, this
-   view cannot play embeds, so it falls back to stage + BGM with a
-   YouTube link.
+   by the game's own latch (2026-12-12 fix). A watchdog (30s per path:
+   API -> plain embed, incl. its muted/host retries; 2026-12-13, was
+   API 5s / plain 8s) guarantees the LCD never stays black forever:
+   if neither path confirms playing, this view cannot play embeds, so
+   it falls back to stage + BGM with a YouTube link. The wait is 30s
+   on each path so a YouTube ad shown before the MV can finish and
+   the song can start after it, instead of the watchdog switching or
+   reloading the player mid-ad and the ad starting over.
    再生位置の保存・復元 (2026-12-12「サイトから離れても再生中だった
    ところから再生出来るか？」): while an MV scene plays, its position
    is saved to localStorage every 2s and again on hide/pagehide
@@ -3833,8 +3847,8 @@ function mvCaptionBlocked(key){
    one of them may ever be live -- the owner path (mv.plain ? plain :
    API), and only while the MV layer is shown. Switching to the plain
    embed used to merely hide the API iframe (display:none) without
-   stopping it, so an API load that confirmed late (after the 5s
-   watchdog handed the scene to the plain embed) kept playing hidden
+   stopping it, so an API load that confirmed late (after the watchdog
+   handed the scene to the plain embed) kept playing hidden
    under the visible embed, and its state reports also corrupted
    mv.playing / restored the BGM over the plain MV. Now every switch
    stops the other path outright (API: mute + pause + stopVideo, which
@@ -3888,7 +3902,13 @@ function mvEnforceSinglePlayer(){
    that never confirms either, this view cannot play embeds at all,
    so the LCD returns to the stage + BGM with a YouTube link instead
    of staying black for the whole AT (mv.blocked, reset by toggling
-   MV OFF->ON to retry). */
+   MV OFF->ON to retry). Each path gets 30s before the watchdog
+   moves on (2026-12-13): an ad may be playing in the player, and
+   switching/reloading before it ends would restart the ad and the
+   song would never begin; waiting lets playback start right after
+   the ad. A truly unplayable view therefore stays dark longer
+   before the stage fallback -- that is the accepted trade-off. */
+var MV_WATCH_TIMEOUT_MS=30000;
 function mvWatchClear(){
   clearTimeout(mv.watchTimer); mv.watchTimer=null; mv.watchKey=null; mv.watchPhase=null;
 }
@@ -3903,7 +3923,7 @@ function mvWatchStart(key,phase){
     /* No judge/freeze exemption: the MV keeps flowing through them, so
        the api->plain->blocked fallback must also proceed during them. */
     if(phase==="api"){
-      mvDiagLog("API経路: 5秒待っても再生が始まらない → 埋め込み経路に切替");
+      mvDiagLog("API経路: 30秒待っても再生が始まらない → 埋め込み経路に切替");
       mv.apiFailed=true; mvStartPlain(key,true,mvEffectiveStartSec(key));
     } else if(!muted&&!mv.mutedStartRetry){
       /* The default-unmuted start never began (host refused unmuted
@@ -3920,7 +3940,7 @@ function mvWatchStart(key,phase){
       mv.plainHostTried=true;
       var from=mv.plainHost;
       mv.plainHost=(from==="www.youtube-nocookie.com")?"www.youtube.com":"www.youtube-nocookie.com";
-      mvDiagLog("埋め込み経路: "+from+" で8秒応答なし → ホストを "+mv.plainHost+" に切り替えて無音開始で再試行（再生開始直後にミュート解除）");
+      mvDiagLog("埋め込み経路: "+from+" で30秒応答なし → ホストを "+mv.plainHost+" に切り替えて無音開始で再試行（再生開始直後にミュート解除）");
       mv.plain=false; mv.plainKey=null; mv.playing=false;
       mvStartPlain(key,true,mvEffectiveStartSec(key),true);
     } else {
@@ -3928,7 +3948,7 @@ function mvWatchStart(key,phase){
       mvDiagLog("埋め込み経路: 両ホストとも応答なし → 再生不可としてステージ映像に戻す");
       mvBlockedFallback(key);
     }
-  },phase==="api"?5000:8000);
+  },MV_WATCH_TIMEOUT_MS);
 }
 /* MV音量は演出中も下げない (2026-12-12 ダッキング全廃)。
    効果音はSEバス増幅でしっかり鳴らす。 */
@@ -5324,6 +5344,47 @@ window.addEventListener("resize",function(){
 });
 applyDensity();
 applyCabinetScale();
+
+/* サイト更新 (2026-12-13): ページ最下部のボタン。キャッシュを避けて
+   最新版を読み直す。セーブ (localStorage) は一切消さない: 消すのは
+   Service Worker の登録と Cache Storage (PWA等の表示キャッシュ)
+   だけで、読み直し前に現在のセーブとMV再生位置も保存しておく
+   (回転中など保存できないタイミングでは直前の保存状態のまま)。
+   URLに更新用パラメータを付けてHTTPキャッシュも避ける。どれかが
+   使えない/失敗する環境では通常のリロードにフォールバックする。 */
+$("siteUpdateBtn").addEventListener("click",function(){
+  var btn=this; btn.disabled=true; btn.textContent="更新中…";
+  try{ saveData(); }catch(e){}
+  try{ if(!VIEW_DATA) mvResumeSaveNow(); }catch(e){}
+  function reloadFresh(){
+    try{
+      var u=new URL(window.location.href);
+      u.searchParams.set("update",String(Date.now()));
+      window.location.replace(u.toString());
+    }catch(e){ window.location.reload(); }
+  }
+  var jobs=[];
+  try{
+    if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistrations){
+      jobs.push(navigator.serviceWorker.getRegistrations().then(function(regs){
+        return Promise.all(regs.map(function(r){ return r.unregister(); }));
+      }));
+    }
+  }catch(e){}
+  try{
+    if(window.caches&&caches.keys){
+      jobs.push(caches.keys().then(function(keys){
+        return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+      }));
+    }
+  }catch(e){}
+  if(jobs.length&&window.Promise){
+    var done=false;
+    var go=function(){ if(!done){ done=true; reloadFresh(); } };
+    Promise.all(jobs).then(go,go);
+    setTimeout(go,3000); /* SW/キャッシュ処理が返らなくても更新する */
+  } else reloadFresh();
+});
 
 /* init */
 loadData();

@@ -298,6 +298,7 @@ button{font-family:inherit;cursor:pointer}
 .reel .cell svg,.reel .cell img.sym-img{height:42px;width:42px;object-fit:contain}
 .reel .cell .lab{font-size:9px;font-weight:800;color:#8a5ab8;line-height:1}
 .reel.spinning .strip{filter:blur(1.6px)}
+.reel.strong-pull{box-shadow:inset 0 14px 18px -10px rgba(60,30,110,.55),inset 0 -14px 18px -10px rgba(60,30,110,.55),0 0 20px rgba(255,209,102,.95);outline:2px solid var(--gold);outline-offset:-2px}
 .payline{position:absolute;left:4px;right:4px;top:50%;height:56px;transform:translateY(-50%);
   border-top:2px solid rgba(255,111,165,.75);border-bottom:2px solid rgba(255,111,165,.75);
   border-radius:8px;pointer-events:none;transition:box-shadow .2s}
@@ -866,7 +867,7 @@ html.density-l .hist{font-size:15px}
       <li><b>通常時</b>：成立役で<b>猫濃度</b>が貯まり（レア役ほど大きく貯まります）、<b>猫濃度MAX</b>になると<b>猫濃度CZ抽選</b>（設定1で18%〜設定6で27%）。加えてケーキ／ティーカップ／カニ／オムライス成立時にもCZ抽選があり、オムライスはAT直撃抽選もあります。200・400・600G台の前半はCZ優遇ゾーンで、役抽選2.5倍・猫濃度抽選1.8倍。猫濃度はCZ／AT突入でリセットされます。数値は表示されず、液晶下のゲージの長さと色の濃さで溜まり具合が分かり、MAX間近では赤く発光します。</li>
       <li><b>天井</b>：通常時900G到達でAT確定（CZ失敗でもカウンタは継続）。実機同様、天井までの残りゲーム数は表示しません。表示されるのはデータカウンタ相当の「前回ATからのゲーム数」（通常時○G）と、ゾーン接近・猫濃度の示唆だけです。</li>
       <li><b>CZ「お給仕チャンス」</b>：12G間、毎ゲーム成功抽選。レア役ほど成功率アップ。足跡・リボンのモチーフカットインはチャンス示唆。</li>
-      <li><b>AT「さくふぁみラッシュ」</b>：歌枠ステージ。差枚管理型で、セット開始時に「あと○枚」（55／85／135／210枚の抽選）が決まり、獲得差枚がそれに届くとセット継続抽選（継続率は突入時に決定、オーラの色で示唆）。カニ／ティーカップ／オムライスで枚数上乗せ抽選（+30枚／+60枚）。ケーキ揃いは押し順ナビに従って止めると8枚、順番を間違えると2枚にこぼれて、さらに<b>ペナルティ区間</b>（10G間、押し順ナビが出なくなります）に突入します。ペナルティ中は順番を当てれば8枚、外せば2枚。オート時は常にナビ通りに押します。</li>
+      <li><b>AT「さくふぁみラッシュ」</b>：歌枠ステージ。差枚管理型で、セット開始時に「あと○枚」（55／85／135／210枚の抽選）が決まり、獲得差枚がそれに届くとセット継続抽選（継続率は突入時に決定、オーラの色で示唆）。カニ／ティーカップ／オムライスで枚数上乗せ抽選（+30枚／+60枚）。ケーキ揃いは押し順ナビに従って止めると8枚、順番を間違えるとケーキが揃わず2枚にこぼれて、さらに<b>ペナルティ区間</b>（10G間、押し順ナビが出なくなります）に突入します。ペナルティ中は順番を当てれば8枚、外せば2枚。オート時は常にナビ通りに押します。</li>
       <li><b>特化ゾーン「ケーキタイム」</b>：AT中のオムライス成立時などに突入する8G間、ケーキ揃いで+15枚上乗せ。MV曲は切り替わらず、流れていた曲がそのまま継続します（告知演出のみ）。</li>
       <li><b>引き戻し「おかわりチャンス」</b>：AT終了後20G。CZ抽選優遇＋直撃抽選でAT引き戻しを狙います。MV曲はAT中のステージ曲を止めずにそのまま流し続け、引き戻し成功でATに戻っても継続します（失敗して通常時に戻ると停止します。プレミア曲はAT終了で終わり、おかわりではステージ曲に戻ります）。</li>
       <li><b>たまおね揃い</b>：プレミア役。通常時・CZ・おかわり中に出ればAT確定＋ケーキタイム確定でロングフリーズが発生します。AT中のたまおね揃いはケーキタイム＋100枚のみで、フリーズ・プレミアは発生しません。</li>
@@ -879,7 +880,7 @@ html.density-l .hist{font-size:15px}
     <h3>操作</h3>
     <ul>
       <li>MAX BET（3枚）→ レバーを下に引く／タップで回転。レバーだけでも自動でベットして回ります。スペースキーでも回転できます。</li>
-      <li>停止ボタンはどの順番でも押せます（AT中のケーキ揃いだけ押し順ナビあり。ナビ無視でペナルティ区間）。</li>
+      <li>停止ボタンはどの順番でも押せます（AT中のケーキ揃いだけ押し順ナビあり。ナビ無視でペナルティ区間）。リールは実機同様の21コマ配列（リールごとに配列・位相が異なります）で、停止ボタンを押すと最大4コマ滑って内部役を引き込みます。ケーキとむーちゃんは配列上どこで押しても4コマ以内に届く配置で、レア役は4コマで届かない時だけ金色に光る強い引き込み（例外スベリ）で必ず揃えます。目押しで取りこぼすことはありません。ハズレ時は偶然の揃いや左カニが出ないよう停止制御されます。</li>
       <li>データはこの端末に保存され、リロードしても続きから遊べます。日付が変わると本日のデータは区切られます。「データリセット」は確認のため2回押しで実行します。</li>
       <li>オート・高速プレイ対応。コイン補充は手動のみです。クレジットが3枚未満になると自動補充はされず、「コイン補充 +1000枚」ボタンを押したときだけ無料で補充されます（オート中も不足した時点でオートが止まり、補充の案内が出ます）。補充した枚数は投資として差枚に残るので、補充で差枚が増えることはありません。</li>
       <li>データ表示機はデフォルトで表示されます（閉じるとその状態が保存され、次回も閉じた状態で開きます）。データカウンタ・スランプグラフ・AT履歴・解析・遊び方・MV診断・シミュレータは「データ表示機」ボタンで同じ画面内に開閉できます（パネル上部の「別ウィンドウ」で別ウィンドウに切り出すこともできます）。筐体の表示サイズは下部のスライダー（50%〜150%）または「フィット」（ウィンドウに自動フィット）で変更でき、次回も維持されます。データ表示機の文字サイズも小／標準／大で変更できます。</li>
@@ -965,6 +966,7 @@ html.density-l .hist{font-size:15px}
       <tr><td>オムライス揃い</td><td>1/110</td><td>8枚</td><td>CZ抽選（最強）＋AT直撃4%</td></tr>
       <tr><td>たまおね揃い</td><td>1/4096</td><td>8枚</td><td>AT＋ケーキタイム確定</td></tr>
     </table>
+    <p class="note">リールは21コマ配列×3本（配列・位相はリールごとに別）で、停止時は最大4コマの引き込み制御が働きます。ケーキ・むーちゃんは各リール5個・間隔5コマ以内の配置でどこで押しても4コマ以内に揃い、ティーカップ・オムライス・たまおね・左カニは4コマで届かない場合のみ例外スベリ（金色に光る強い引き込み）で必ず揃えます。ハズレ時は偶然の揃い・左カニを回避する停止制御、AT中ケーキは押し順ナビ通りで8枚・順番間違いでは揃わず2枚＋ペナルティ10Gです。内部抽選は配列と独立しているため、上記の確率・払い出しは配列化前と完全に同じです。</p>
     <h3>CZ抽選率（通常時・設定3換算）</h3>
     <p class="note">猫濃度MAX時の猫濃度CZ抽選は設定1で18%、設定3で20%、設定6で27%（ゾーン中は1.8倍）。下表は成立役ごとの役抽選です。</p>
     <table>
@@ -1809,58 +1811,188 @@ var ROLE_SYMS={
   cake:["K","K","K"], tea:["T","T","T"], omu:["O","O","O"], crab:["C","H","H"],
   replay:["N","N","N"], tama:["L","L","L"], blank:null
 };
-var SPIN_SYMS=["K","T","N","R","H","O","P","C","L","K","N","T"];
+/* ===== C2保証制御型リール配列 (2026-12-12) =====
+   21コマ配列×3リール。リールごとに配列も位相も異なるため、回転中
+   3本が同期して同じ図柄が並ぶことはない。停止ボタンを押した瞬間の
+   コマから最大4コマ滑らせて内部役を引き込む (実機の最大スベリ)。
+   ケーキ (K) とむーちゃん (N) は各リール5個・間隔5コマ以内に配置
+   してあるので、どこで押しても4コマ以内に必ず届く (配列で保証)。
+   レア役 (ティーカップ T / オムライス O / たまおね L / 左カニ C) は
+   4コマで届かない時だけ例外スベリで引き込み、内部役は必ず揃える
+   (取りこぼしなし)。例外スベリは金色に光る強い引き込みとして見せる。
+   ハズレ時は4コマ以内の停止制御で偶然の揃い・左カニ・たまおねを
+   回避する。AT中ケーキは押し順ナビ通りの時だけ揃い、順番を間違えた
+   時点からケーキを蹴って揃わせない (2枚こぼれ＋ペナルティは従来通り)。
+   内部抽選 (CORE) には一切触れないので確率・出玉・シミュレーションは
+   完全不変。chooseStop は純粋関数で、全停止位置・全押し順の網羅検証
+   (偶然揃い回避と引き込み保証) が可能。 */
+/*REEL-CONTROL-BEGIN*/
+var REEL_STRIPS=[
+  "TKNCPHKNTKORNKCNTKLNO", /* 左: K5 N5 T3 O2 C2 L1 R1 P1 H1 */
+  "NKRTNOKRNKTLNHKONTHKP", /* 中: K5 N5 T3 O2 L1 R2 P1 H2 */
+  "ONKPHTNKHNKOTNKRLNTKP"  /* 右: K5 N5 T3 O2 L1 R1 P2 H2 */
+];
+var REEL_FRAMES=21, MAX_PULL=4;
+var ROLE_TARGET={cake:"K",replay:"N",tea:"T",omu:"O",tama:"L"};
+function reelSymAt(i,frame){
+  return REEL_STRIPS[i].charAt(((frame%REEL_FRAMES)+REEL_FRAMES)%REEL_FRAMES);
+}
+function pullDistance(i,pressed,sym){
+  for(var d=0;d<REEL_FRAMES;d++) if(reelSymAt(i,pressed+d)===sym) return d;
+  return REEL_FRAMES;
+}
+/* 停止制御: 押したコマ (pressed) から何コマ滑って何で止まるか決める。
+   stoppedSyms は停止済みリールの図柄 (未停止は null)。
+   cakeWrong は ATケーキで押し順を間違えた (間違えが確定した) 状態。
+   rng はハズレ時のスベリ量の抽選用 (省略時は Math.random)。 */
+function chooseStop(i,pressed,role,stoppedSyms,cakeWrong,rng){
+  var target=null;
+  if(role==="crab"&&i===0) target="C";
+  else if(ROLE_TARGET[role]&&!(role==="cake"&&cakeWrong)) target=ROLE_TARGET[role];
+  if(target){
+    var d=pullDistance(i,pressed,target);
+    return {slip:d,sym:target,exceptional:d>MAX_PULL};
+  }
+  /* 回避制御 (ハズレ / カニの中・右 / 押し順ミスのケーキ):
+     4コマ以内で、偶然の揃い・左カニ・たまおね・(ミス時) ケーキを避ける */
+  var others=[];
+  for(var j=0;j<3;j++) if(j!==i&&stoppedSyms[j]) others.push(stoppedSyms[j]);
+  var pair=(others.length===2&&others[0]===others[1])?others[0]:null;
+  var cands=[];
+  for(var s=0;s<=MAX_PULL;s++){
+    var sym=reelSymAt(i,pressed+s);
+    if(sym==="L") continue;                 /* たまおねは内部役の時だけ */
+    if(i===0&&sym==="C") continue;          /* 左カニは内部役の時だけ */
+    if(role==="cake"&&cakeWrong&&sym==="K") continue; /* こぼれ */
+    if(pair&&sym===pair) continue;          /* 偶然の揃い回避 */
+    cands.push({slip:s,sym:sym,exceptional:false});
+  }
+  if(!cands.length){ /* 配列上は到達しない保険: 揃いと左カニだけは死守 */
+    for(var s2=0;s2<=MAX_PULL;s2++){
+      var sym2=reelSymAt(i,pressed+s2);
+      if(i===0&&sym2==="C") continue;
+      if(pair&&sym2===pair) continue;
+      cands.push({slip:s2,sym:sym2,exceptional:false});
+    }
+  }
+  /* スベリ量は中央寄りに抽選 (0コマ即止まりばかりにしない) */
+  var weights=[1,2,3,2,1], total=0, k;
+  for(k=0;k<cands.length;k++) total+=weights[cands[k].slip];
+  var r=(rng||Math.random)()*total;
+  for(k=0;k<cands.length;k++){
+    r-=weights[cands[k].slip];
+    if(r<0) return cands[k];
+  }
+  return cands[cands.length-1];
+}
+/*REEL-CONTROL-END*/
 function cellHTML(sym){
   return '<div class="cell">'+SYM[sym].svg+(SYM[sym].label?'<div class="lab">'+SYM[sym].label+'</div>':"")+'</div>';
 }
 function reelEls(){ return document.querySelectorAll(".reel"); }
-function setReel(i,centerSym){
-  var idx=SPIN_SYMS.indexOf(centerSym); if(idx<0) idx=0;
-  var above=SPIN_SYMS[(idx+SPIN_SYMS.length-1)%SPIN_SYMS.length];
-  var below=SPIN_SYMS[(idx+1)%SPIN_SYMS.length];
-  var strip=reelEls()[i].querySelector(".strip");
-  strip.innerHTML=cellHTML(above)+cellHTML(centerSym)+cellHTML(below);
-  strip.style.transform="translateY(0)";
+function cellH(){
+  var c=reelEls()[0].querySelector(".cell");
+  return (c&&c.offsetHeight)||56;
 }
-function cellH(){ return reelEls()[0].querySelector(".cell").offsetHeight||56; }
-function spinReel(i){
-  var reel=reelEls()[i], strip=reel.querySelector(".strip");
-  reel.classList.add("spinning");
-  var pos=0, h=cellH();
-  var render=function(){
+/* リール位置はコマ単位の連続値。整数 = そのコマが中段 (判定ライン)。
+   前ゲームの停止位置からそのまま回り始める (位相はリールごとに別)。 */
+var reelPos=[0,0,0], reelRenderBase=[null,null,null], reelLanded=[true,true,true];
+function renderReel(i){
+  var strip=reelEls()[i].querySelector(".strip");
+  var pos=reelPos[i], base=Math.floor(pos);
+  if(reelRenderBase[i]!==base){
     var html="";
-    for(var k=0;k<5;k++) html+=cellHTML(SPIN_SYMS[(pos+k)%SPIN_SYMS.length]);
+    for(var k=-4;k<=4;k++) html+=cellHTML(reelSymAt(i,base+k));
     strip.innerHTML=html;
-  };
-  render();
-  var iv=setInterval(function(){
-    pos=(pos+1)%SPIN_SYMS.length; render();
-    strip.style.transform="translateY("+(-h*0.5)+"px)";
-    requestAnimationFrame(function(){ strip.style.transform="translateY(0)"; });
-  },effFast()?55:80);
-  reelState[i]={iv:iv,stopped:false};
+    reelRenderBase[i]=base;
+  }
+  strip.style.transform="translateY("+(-(3+(pos-base))*cellH())+"px)";
+}
+function setReel(i,centerSym){
+  /* その図柄の次の出現コマまで進めて静止 (初期表示・フリーズロック用) */
+  var d=pullDistance(i,Math.ceil(reelPos[i]-1e-9),centerSym);
+  reelPos[i]=Math.ceil(reelPos[i]-1e-9)+d;
+  reelRenderBase[i]=null;
+  renderReel(i);
+}
+var reelLoopRunning=false, reelLoopLast=0;
+function reelLoop(ts){
+  var dt=reelLoopLast?Math.min(0.1,(ts-reelLoopLast)/1000):0;
+  reelLoopLast=ts;
+  var active=false, i, st;
+  for(i=0;i<3;i++){
+    st=reelState[i];
+    if(!st) continue;
+    if(!st.stopped){
+      reelPos[i]+=(effFast()?20:13)*dt;
+      renderReel(i);
+      active=true;
+    } else if(!reelLanded[i]){
+      var t=(performance.now()-st.start)/st.dur;
+      if(t>=1){
+        reelPos[i]=st.to; reelLanded[i]=true;
+        reelEls()[i].classList.remove("strong-pull");
+      } else {
+        var e=1-Math.pow(1-t,3); /* 減速して引き込む */
+        reelPos[i]=st.from+(st.to-st.from)*e;
+        active=true;
+      }
+      renderReel(i);
+    }
+  }
+  /* フリーズ中はロック静止で全リール停止済みになるが、結果処理は
+     フリーズ演出のタイムライン側が呼ぶのでここでは呼ばない */
+  if(stopOrder.length===3&&reelLanded[0]&&reelLanded[1]&&reelLanded[2]&&
+     currentEv&&!freezeActive&&!currentEv._preFinishScheduled){
+    currentEv._preFinishScheduled=true;
+    setTimeout(preFinish,effFast()?80:160);
+  }
+  if(active) requestAnimationFrame(reelLoop);
+  else { reelLoopRunning=false; reelLoopLast=0; }
+}
+function ensureReelLoop(){
+  if(reelLoopRunning) return;
+  reelLoopRunning=true; reelLoopLast=0;
+  requestAnimationFrame(reelLoop);
+}
+function spinReel(i){
+  var reel=reelEls()[i];
+  reel.classList.add("spinning");
+  reel.classList.remove("strong-pull");
+  reelState[i]={stopped:false};
+  reelLanded[i]=false;
+  renderReel(i);
+  ensureReelLoop();
 }
 function stopReel(i){
   if(!reelState[i]||reelState[i].stopped) return;
-  reelState[i].stopped=true;
-  clearInterval(reelState[i].iv);
-  reelEls()[i].classList.remove("spinning");
-  var syms=ROLE_SYMS[currentEv.role];
-  if(!syms){
-    var pool=["H","K","T","N","H","P"];
-    syms=[pool[Math.floor(Math.random()*pool.length)],
-          pool[Math.floor(Math.random()*pool.length)],
-          pool[Math.floor(Math.random()*pool.length)]];
-    if(syms[0]===syms[1]&&syms[1]===syms[2]) syms[2]="H";
-    currentEv._blankSyms=syms;
+  var pressed=Math.ceil(reelPos[i]-1e-9); /* 押した瞬間に中段へ来るコマ */
+  var stoppedSyms=[null,null,null];
+  for(var j=0;j<3;j++)
+    if(reelState[j]&&reelState[j].stopped&&reelState[j].sym) stoppedSyms[j]=reelState[j].sym;
+  var cakeWrong=false;
+  if(currentEv.role==="cake"&&naviOrder){
+    var seq=stopOrder.concat([i]);
+    cakeWrong=seq.some(function(v,k){ return v!==naviOrder[k]; });
   }
-  if(currentEv._blankSyms) syms=currentEv._blankSyms;
-  setReel(i,syms[i]);
+  var choice=chooseStop(i,pressed,currentEv.role,stoppedSyms,cakeWrong);
+  var to=pressed+choice.slip, dist=to-reelPos[i];
+  reelState[i]={stopped:true,sym:choice.sym,slip:choice.slip,
+    exceptional:choice.exceptional,from:reelPos[i],to:to,
+    start:performance.now(),
+    dur:effFast()?60+dist*28:110+dist*52};
   stopOrder.push(i);
+  var reel=reelEls()[i];
+  reel.classList.remove("spinning");
+  if(choice.exceptional){
+    /* 例外スベリ = 強い引き込み。金色に光らせて激アツに見せる */
+    reel.classList.add("strong-pull");
+    vibrate([20,30,20]);
+  }
+  ensureReelLoop();
   seStop();
   vibrate(12);
   updateStopButtons();
-  if(stopOrder.length===3) setTimeout(preFinish,effFast()?120:260);
 }
 function updateStopButtons(){
   document.querySelectorAll(".stopbtn").forEach(function(b){
@@ -1965,10 +2097,11 @@ function freezeShowTiming(){
    判定・払い出しには触れない表示専用の静止。 */
 function lockReelsTo(syms){
   for(var i=0;i<3;i++){
-    if(reelState[i]&&reelState[i].iv) clearInterval(reelState[i].iv);
-    reelState[i]={iv:null,stopped:true};
+    reelState[i]={stopped:true,sym:syms[i]};
+    reelLanded[i]=true;
     reelEls()[i].classList.remove("spinning");
-    setReel(i,syms[i]);
+    reelEls()[i].classList.remove("strong-pull");
+    setReel(i,syms[i]); /* 配列上のその図柄のコマでロック静止 */
   }
   stopOrder=[0,1,2];
   $("payline").className="payline win";

@@ -274,6 +274,7 @@ button{font-family:inherit;cursor:pointer}
 }
 .stopbtn:active:not(:disabled),.stopbtn.key-pressed{transform:translateY(4px);box-shadow:0 1px 0 #2a1a4e}
 .stopbtn .keylab{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;color:#d9c8ff;margin-top:2px}
+.cabinet:focus{outline:none}
 .stopbtn:disabled{opacity:.38}
 .stopbtn.navi-next{border-color:var(--gold);box-shadow:0 5px 0 #2a1a4e,0 0 18px rgba(255,209,102,.95)}
 .subcontrols{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;position:relative;align-items:center}
@@ -579,7 +580,7 @@ html.density-l .hist{font-size:15px}
 
 <div class="wrap"><div class="layout">
 <div class="cabwrap" id="cabWrap">
-<section class="cabinet" aria-label="スマスロ筐体">
+<section class="cabinet" aria-label="スマスロ筐体" tabindex="-1">
   <div class="marquee">
     <span class="lamp" id="lamp1"></span><span class="lamp" id="lamp2"></span><span class="lamp" id="lamp3"></span>
     <span class="title">結城さくな スマスロ</span>
@@ -745,8 +746,8 @@ html.density-l .hist{font-size:15px}
       <li><b>CZ「お給仕チャンス」</b>：12G間、毎ゲーム成功抽選。レア役ほど成功率アップ。足跡・リボンのモチーフカットインはチャンス示唆。</li>
       <li><b>AT「ふぁみりあラッシュ」</b>：歌枠ステージ。差枚管理型で、セット開始時に「あと○枚」（55／85／135／210枚の抽選）が決まり、獲得差枚がそれに届くとセット継続抽選（継続率は突入時に決定、オーラの色で示唆）。カニ／ティーカップ／オムライスで枚数上乗せ抽選（+30枚／+60枚）。ケーキ揃いは押し順ナビに従って止めると8枚、順番を間違えると2枚にこぼれて、さらに<b>ペナルティ区間</b>（10G間、押し順ナビが出なくなります）に突入します。ペナルティ中は順番を当てれば8枚、外せば2枚。オート時は常にナビ通りに押します。</li>
       <li><b>特化ゾーン「ケーキタイム」</b>：AT中のオムライス成立時などに突入する8G間、ケーキ揃いで+15枚上乗せ。MV曲は切り替わらず、流れていた曲がそのまま継続します（告知演出のみ）。</li>
-      <li><b>引き戻し「おかわりチャンス」</b>：AT終了後20G。CZ抽選優遇＋直撃抽選でAT引き戻しを狙います。MV曲はAT中に流れていた曲を止めずにそのまま流し続け、引き戻し成功でATに戻っても継続します（失敗して通常時に戻ると停止します）。</li>
-      <li><b>たまおね揃い</b>：プレミア役。AT確定＋ケーキタイム確定。</li>
+      <li><b>引き戻し「おかわりチャンス」</b>：AT終了後20G。CZ抽選優遇＋直撃抽選でAT引き戻しを狙います。MV曲はAT中のステージ曲を止めずにそのまま流し続け、引き戻し成功でATに戻っても継続します（失敗して通常時に戻ると停止します。プレミア曲はAT終了で終わり、おかわりではステージ曲に戻ります）。</li>
+      <li><b>たまおね揃い</b>：プレミア役。通常時・CZ・おかわり中に出ればAT確定＋ケーキタイム確定でロングフリーズが発生します。AT中のたまおね揃いはケーキタイム＋100枚のみで、フリーズ・プレミアは発生しません。</li>
     </ul>
     <h3>有利区間とコンプリート</h3>
     <ul>
@@ -760,7 +761,7 @@ html.density-l .hist{font-size:15px}
       <li>データはこの端末に保存され、リロードしても続きから遊べます。日付が変わると本日のデータは区切られます。「データリセット」は確認のため2回押しで実行します。</li>
       <li>オート・高速プレイ対応。コイン補充は手動のみです。クレジットが3枚未満になると自動補充はされず、「コイン補充 +1000枚」ボタンを押したときだけ無料で補充されます（オート中も不足した時点でオートが止まり、補充の案内が出ます）。補充した枚数は投資として差枚に残るので、補充で差枚が増えることはありません。</li>
       <li>データ表示機はデフォルトで表示されます（閉じるとその状態が保存され、次回も閉じた状態で開きます）。データカウンタ・スランプグラフ・AT履歴・解析・遊び方・MV診断・シミュレータは「データ表示機」ボタンで同じ画面内に開閉できます（パネル上部の「別ウィンドウ」で別ウィンドウに切り出すこともできます）。筐体の表示サイズは下部のスライダー（50%〜150%）または「フィット」（ウィンドウに自動フィット）で変更でき、次回も維持されます。データ表示機の文字サイズも小／標準／大で変更できます。</li>
-      <li><b>キー割り当て</b>（キーボード）：<b>スペース</b>＝レバー／停止／ジャッジ、<b>J</b>＝左リール停止、<b>K</b>＝中リール停止、<b>L</b>＝右リール停止（押し順ナビ・ペナルティ判定は停止ボタンと同じです）、<b>A</b>＝オートON／OFF、<b>F</b>＝高速ON／OFF。</li>
+      <li><b>キー割り当て</b>（キーボード）：<b>スペース</b>＝レバー／停止／ジャッジ、<b>J</b>＝左リール停止、<b>K</b>＝中リール停止、<b>L</b>＝右リール停止（押し順ナビ・ペナルティ判定は停止ボタンと同じです）、<b>A</b>＝オートON／OFF、<b>F</b>＝高速ON／OFF。音量・表示サイズのスライダーを触った後や、MV映像をタップした後でもそのまま効きます。</li>
     </ul>
     <h3>演出について（内部抽選に連動）</h3>
     <p>演出はすべて内部抽選の結果に対して振り分けられます。確定演出・虹色は本当に確定した時だけ出ます。強演出（大カットイン＋赤フラッシュ＋筐体LED赤発光）でも外れることがあり、弱演出（小カットイン）から逆転することもあります。期待度の実測値は解析タブに載せています。</p>
@@ -770,11 +771,11 @@ html.density-l .hist{font-size:15px}
       <li><b>CZ最終GのPUSHジャッジ</b>：最終GはPUSHボタンを連打して判定します。ボタン色（白→青→緑→赤→虹）、連打要求数が少ないこと、モチーフ参戦で期待度が変わります。虹は確定です。お給仕バトルも含め、ジャッジ画面で5秒間ボタンが押されなければ自動で結果が開示されます（連打途中で止まった場合も最後のタップから5秒。結果は内部で確定済みで、タイムアウトで変わることはありません）。</li>
       <li><b>AT演出</b>：セット開始時に継続率示唆のオーラ色（青→緑→橙→赤→虹）が表示されます。セット最終Gは「お給仕バトル」で継続を判定し、赤オーラのバトルは継続期待度が高めです。セット継続ではMV曲は切り替わらず、ATの獲得が300枚に到達した時点でステージが変化して『アピっちゃうもん♡』に切り替わります（下のMV演出参照）。ケーキタイム突入・終了でも曲は切り替わりません。上乗せはカウントアップ表示で、大上乗せ（+60枚以上）は曲を切り替えずに演出バーの大きな「大上乗せ +○○枚！」告知・筐体LED虹色点滅・専用ファンファーレ・情報バーの金色発光で知らせます。ケーキタイム突入時は専用演出が出ます。</li>
       <li><b>終了画面示唆</b>：AT終了画面のケーキの個数に加え、まれにモチーフ集合の「集合画面」が出ます。どちらも高設定示唆で、確定ではありません（5個でも低設定のことがあります）。</li>
-      <li><b>プレミア</b>：たまおね揃いなどでロングフリーズ（画面停止＋無音→確定画面）が発生します。有利区間差枚10,000枚で「万枚突破」、19,000枚でコンプリート、有利区間終了時は区間の成績を表示します。フリーズ・万枚のプレミアに入ると『Re,bloom*』が最初から流れ、そのATが終わるまで（おかわりチャンス・引き戻し成功でも）流し続けます。コンプリートのときだけサビ（2:47）から30秒間流れます。</li>
+      <li><b>プレミア</b>：たまおね揃いなどでロングフリーズ（画面停止＋無音→確定画面）が発生します。有利区間差枚10,000枚で「万枚突破」、19,000枚でコンプリート、有利区間終了時は区間の成績を表示します。フリーズ（AT突入時）・万枚（AT中）のプレミアに入ると『Re,bloom*』が最初から流れ、そのATが終わるまで流し続けます。ATが終了するとプレミアも終わり、おかわりチャンスではステージ曲に戻ります。引き戻し成功で次のATに入ってもプレミアは持ち越しません。コンプリートのときだけサビ（2:47）から30秒間流れます。プレミア中は高速ONでも通常速度に落ちず、高速のまま消化できます（MVは止まらず流し続けます）。</li>
       <li><b>筐体LED・バイブ</b>：演出の強さで筐体フレームが発光し、モバイルでは振動します。オート／高速時は演出が短縮され、PUSHジャッジも自動で進みます。</li>
     </ul>
     <h3>MV演出（デフォルトON）</h3>
-    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「ふぁみりあラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中に流れていた曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』、プレミア中なら『Re,bloom*』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。引き戻し成功でATに戻っても曲はそのまま継続し（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。ロングフリーズ・万枚のプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わるまで流し続けます（曲が終わればループします）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えず（到達までの残り・煽り表示も出ません）、おかわりチャンス中も継続し、引き戻し成功でATに戻っても継続して、引き戻し失敗で通常時に戻った時だけ停止します。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイ・フリーズの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（表示環境が音声ONでの開始を止める場合だけ無音で開始し直して、再生開始直後に解除します）。再生中はプレイヤーの実際のミュート状態・音量を監視し、無音のままならミュート解除を自動で再送して直します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「映像タップで音声ON」と出ます。その場合もレバー・停止ボタンなどのゲーム操作や時間経過で解除を再試行し、プレイヤーをタップしても音が出ます）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（MV演出をOFF→ONし直すと再試行します）。高速ONのままMVが再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。プレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の時も同様に通常速度になり、読み込み中から通常速度で進んで、終わると高速に戻ります。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
+    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「ふぁみりあラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中のステージ曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。プレミア曲『Re,bloom*』だけはAT終了で終わり、おかわりではステージ曲に戻ります。引き戻し成功でATに戻っても曲はそのまま継続し（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わるまで流し続けます（曲が終わればループします）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。ATが終了した時点でプレミアも終わり、おかわりチャンスではステージ曲に戻ります。引き戻し成功で次のATに入ってもプレミアは持ち越しません。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイ・フリーズの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（表示環境が音声ONでの開始を止める場合だけ無音で開始し直して、再生開始直後に解除します）。再生中はプレイヤーの実際のミュート状態・音量を監視し、無音のままならミュート解除を自動で再送して直します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「映像タップで音声ON」と出ます。その場合もレバー・停止ボタンなどのゲーム操作や時間経過で解除を再試行し、プレイヤーをタップしても音が出ます）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（MV演出をOFF→ONし直すと再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアが終わっておかわりチャンスのステージ曲に戻ると再び通常速度になり、通常時などに戻ると自動で高速に戻ります。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
     <h3>MV診断</h3>
     <p>MVが再生できない場合の原因切り分け用です。テスト再生ボタンを押すと、ATに入っていなくても液晶にAT開始時ステージ曲『にゃんにゃんきゅるるん猫濃度』を表示して再生を試みます（90秒で自動終了、「テスト停止」で即終了。液晶が見える位置まで自動でスクロールします）。「API経路」はYouTube IFrame API経由、「埋め込み経路」は通常の埋め込みiframe経由で、実際のMV演出と同じ手順（デフォルトでミュート解除、再生開始直後にもミュート解除、再生中は無音を検知して自動で再送）で再生します。押してから15秒ほど待って、下の判定とログを確認し、「診断結果をコピー」で結果を報告してください。別ウィンドウに切り出したデータ表示機から押した場合は、筐体画面の液晶でテスト再生が実行され、判定とログがこちらに同期表示されます（同期できない環境では筐体画面のパネルから押してください）。</p>
     <div class="mvdiag">
@@ -1043,12 +1044,15 @@ function startAT(s, rng, ev, entry){
      流したい」仕様修正): 前ATのステージ曲ラッチを引き継ぎ、300枚到達済み
      なら『アピっちゃうもん♡』のまま、未到達なら
      『にゃんにゃんきゅるるん猫濃度』のまま新ATの獲得で300枚到達を目指す。
-     プレミア曲『Re,bloom*』のラッチ (premiereSong) も同様に引き継ぎ、
-     引き戻し成功でも切り替えず流し続ける。それ以外のAT突入は
-     どちらもリセットし、『にゃんにゃんきゅるるん猫濃度』から始まる。
+     プレミア曲『Re,bloom*』のラッチ (premiereSong) は引き継がない:
+     プレミアはフリーズ／万枚が発生したそのATだけの演出で、AT終了で
+     終わり、おかわり・引き戻し成功の次のATには持ち越さない
+     (2026-12-12 修正。以前はおかわり経由で次ATまで流れ続け、
+     フリーズも万枚も無いATでプレミアが出ていた)。突入ゲーム自体が
+     フリーズなら、演出側がこの後にラッチを立てる。
      演出のみで確率・機械割には影響しない。 */
   s.atSongStage = entry === "pullback" ? (s.atSongStage || 0) : 0;
-  s.premiereSong = entry === "pullback" ? !!s.premiereSong : false;
+  s.premiereSong = false; /* プレミアは突入ごとにリセット (フリーズ時は演出側が立てる) */
   s.points = 0; ev.atStartDiff = s.atLeftDiff;
   s.tokkaLeft = 0;
   s.contRate = drawContRate(s.setting, rng);
@@ -1069,6 +1073,7 @@ function endAT(s, ev){
   s.atEndCount++; s.atDiffTotal += s.atDiff; s.pullbackChanceCount++;
   if (s.atDiff > s.maxATDiff) s.maxATDiff = s.atDiff;
   ev.atEnd = { diff: s.atDiff, set: s.atSet, games: s.atGames };
+  s.premiereSong = false; /* プレミアはそのATが終わるまで。おかわりへは持ち越さない */
   s.mode = "pullback"; s.pullLeft = PULLBACK_GAMES; s.tokkaLeft = 0;
 }
 
@@ -1488,38 +1493,48 @@ function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
 var s=newState(dailySetting());
 var baseCredit=1000, shownDiff=0, betPlaced=false;
 var spinning=false, auto=false, fast=false;
-/* MV中だけ通常速度 (2026-12-12): fast is the user's 高速 preference and
-   stays ON during MV; mvSlowLatch is set when MV playback is
-   confirmed (mvConfirmPlaying) -- except 『Re,bloom*』(premiere:
-   フリーズ・万枚・コンプリート), which latches
-   as soon as its scene is requested in mvPlay, so loading time before
-   playback is confirmed never runs at fast speed either -- and cleared
-   when the MV scene ends
-   (mvPauseToStage: normal / 通常CZ / 引き戻し失敗), on blocked fallback, or when
-   MV is toggled OFF -- never on the presentation ducking for overlays/
-   judge/freeze (the MV keeps playing through them), so announcement
-   pacing inside AT stays normal too.
+/* 通常MV中だけ通常速度、プレミア中は高速可 (2026-12-12): fast is the
+   user's 高速 preference and stays ON during MV; mvSlowLatch is set when
+   a normal (stage-song) MV's playback is confirmed (mvConfirmPlaying),
+   or at once in mvPlay when the scene switches back to a stage song
+   while the MV layer is already showing (プレミア終了→おかわり等), so
+   there is no fast gap while the video switches. The one exception is
+   『Re,bloom*』(premiere: フリーズ・万枚・コンプリート): requesting the
+   premiere scene in mvPlay clears the latch and confirming its playback
+   never sets it, so with fast ON the AT keeps digesting at fast speed
+   while the premiere MV keeps flowing. The latch is also cleared when
+   the MV scene ends (mvPauseToStage: normal / 通常CZ / 引き戻し失敗),
+   on blocked fallback, or when MV is toggled OFF -- never on the
+   presentation ducking for overlays/judge/freeze (the MV keeps playing
+   through them), so announcement pacing inside a normal-MV AT stays
+   normal too.
    While latched and fast is ON, effFast()/presShort() report normal
    speed for game pacing and presentation shortening alike (even with
    auto ON). MV OFF / blocked fallback never latches, so fast play
    continues there. Turning fast OFF during MV takes effect at once
-   and is not undone when MV ends; turning it ON during MV shows the
-   MV-normal state and applies fast once MV ends. */
+   and is not undone when MV ends; turning it ON during a normal MV
+   shows the MV-normal state and applies fast once MV ends, while
+   turning it ON during the premiere applies fast at once. */
 var mvSlowLatch=false;
 function mvSlowdown(){ return mvSlowLatch&&fast; }
 function effFast(){ return fast&&!mvSlowLatch; }
 function presShort(){ return (auto||fast)&&!mvSlowdown(); }
+/* mv is declared further down; the typeof guard keeps this safe if the
+   button is rendered before that assignment runs. */
+function mvPremiereScene(){
+  return typeof mv!=="undefined"&&!!mv&&mv.on&&!mv.blocked&&mv.sceneKey==="premiere";
+}
 function renderSpeedBtn(){
   var b=$("speedBtn"); if(!b) return;
   b.classList.toggle("on",fast);
   b.setAttribute("aria-pressed",fast?"true":"false");
-  b.textContent=(fast&&mvSlowLatch)?"高速（MV中は通常速度）":"高速";
+  var label=(fast&&mvSlowLatch)?"高速（MV中は通常速度）"
+    :(fast&&mvPremiereScene())?"高速（プレミア中も高速）":"高速";
+  if(b.textContent!==label) b.textContent=label;
 }
 function setMvSlowLatch(v){
-  v=!!v;
-  if(mvSlowLatch===v) return;
-  mvSlowLatch=v;
-  renderSpeedBtn();
+  mvSlowLatch=!!v;
+  renderSpeedBtn(); /* always: the premiere label can change without the latch changing */
 }
 var reelState=[null,null,null], stopOrder=[], currentEv=null, naviOrder=null;
 var diffHistory=[0], atHistory=[];
@@ -1587,6 +1602,9 @@ function loadData(){
   s=Object.assign(newState(dailySetting()),d.s);
   s.setting=dailySetting();
   if(s.mode==="at"&&s.atDiff>=300) s.atSongStage=1; /* 旧セーブ移行: 300枚到達済みATはアピっちゃうもん♡ステージ (新割り当て) */
+  /* プレミアはAT中だけ (コンプリートの30秒区間は mvResumeReseed が
+     区間内なら復元する)。AT外に残った旧セーブのラッチは消す。 */
+  if(s.mode!=="at") s.premiereSong=false;
   baseCredit=(typeof d.baseCredit==="number"?d.baseCredit:1000); shownDiff=d.shownDiff||0;
   diffHistory=(d.diffHistory&&d.diffHistory.length)?d.diffHistory:[0];
   atHistory=d.atHistory||[];
@@ -1846,14 +1864,14 @@ function zoneApproach(){
    ケーキタイムでは曲を切り替えない (流れていた曲をそのまま継続し、
    告知演出のみ。終了時も頭出ししない)。セット継続・大上乗せでも
    切り替えない。獲得が300枚を割り込んでもラッチは戻らない。
-   プレミア (フリーズ・万枚) に入ったら『Re,bloom*』
+   プレミア (AT突入時のフリーズ・AT中の万枚) に入ったら『Re,bloom*』
    (key "premiere") を0秒から流し、30秒で戻さず、そのATが終わるまで
    流し続ける (ループ可。s.premiereSong ラッチ)。コンプリートだけは
    サビ (2:47 = 167秒) から30秒流して止める。プレミア中は
    300枚到達・ケーキタイムでも曲を切り替えない (到達告知・煽りも
-   出さない)。おかわりチャンス中も継続し、引き戻し成功でも継続、
-   引き戻し失敗 (おかわり経由CZ失敗含む) で通常時に戻った時だけ
-   停止する。判定は finishGame (押し順ミスの払い出し調整後) で行い、
+   出さない)。ATが終了した時点でプレミアも終わり、おかわりチャンス
+   ではステージ曲に戻る。引き戻し成功の次のATにも持ち越さない
+   (2026-12-12 修正)。判定は finishGame (押し順ミスの払い出し調整後) で行い、
    切り替えは mvSyncForMode の場面切替が0秒から再生する。 */
 var AT_SONG_CHANGE_DIFF=300;
 function atStageSongKey(){ return (s.atSongStage||0)>=1?"api":"nyan"; }
@@ -2033,8 +2051,8 @@ function refreshDisplay(){
     }
   }
   else { info="引き戻せばAT再突入！"; }
-  /* MV OFFでもおかわり中（おかわり経由CZ含む）は継続中の曲名
-     (プレミア中は『Re,bloom*』) を情報バーに出し、通常時・通常CZでは
+  /* MV OFFでもおかわり中（おかわり経由CZ含む）は継続中のステージ曲名
+     を情報バーに出し、通常時・通常CZでは
      消す (MV ON時は mvCaptionTitle / mvPauseToStage が管理する)。 */
   if(!mv.on&&s.mode!=="at"){
     if(s.mode==="pullback"||(s.mode==="cz"&&s.czFromPullback)){
@@ -2263,8 +2281,12 @@ function startGame(){
   if(zoneApproach()&&!renzoku&&currentTier==="none"&&presRng()<0.5){
     setBubble("ゾーンが近づいてきました…");
   }
-  /* --- long freeze (プレミア): tama always, direct AT sometimes --- */
-  var freeze=(ev.role==="tama")||(ev.atStart==="direct"&&presRng()<0.3);
+  /* --- long freeze (プレミア): AT突入ゲームだけ ---
+     たまおね揃いはAT突入時 (通常時・CZ成功・おかわり中) のみフリーズ。
+     AT中のたまおね揃いはケーキタイム+100枚だけで、フリーズも
+     プレミアも発生しない (2026-12-12 修正。以前はAT中でも
+     「AT確定」フリーズ→プレミアが出ていた)。直撃ATは30%でフリーズ。 */
+  var freeze=(ev.role==="tama"&&!!ev.atStart)||(ev.atStart==="direct"&&presRng()<0.3);
   refreshDisplay(); updateStopButtons();
   if(freeze){
     freezeActive=true;
@@ -2488,14 +2510,15 @@ function finishGame(){
     msg=entryName+" AT「ふぁみりあラッシュ」突入！ "+AURA_NAME[auraColor];
     if(ev.tokkaStart) msg+=" ケーキタイム確定！";
     if(ev.atStart==="pullback"){
-      /* 引き戻し成功: おかわり中に流れていた曲 (ステージ曲／プレミア曲)
-         を頭出し・切り替えなしでそのまま継続する (startAT が
-         atSongStage / premiereSong を引き継ぐ)。ケーキタイム確定でも
-         曲は切り替えない (フリーズ経由ならプレミア曲が継続する)。 */
+      /* 引き戻し成功: おかわり中に流れていたステージ曲を頭出し・
+         切り替えなしでそのまま継続する (startAT が atSongStage を
+         引き継ぐ)。プレミアは前のATで終了済みで持ち越さない
+         (このゲーム自体がたまおねフリーズなら演出側が立てる)。
+         ケーキタイム確定でも曲は切り替えない。 */
       mvSyncForMode();
     } else {
       /* New AT: 『にゃんにゃんきゅるるん猫濃度』を0秒から (ケーキタイム同時突入
-         でも同じ。フリーズでプレミア曲が始まっている場合は
+         でも同じ。突入ゲームがフリーズでプレミア曲が始まっている場合は
          mvSyncForMode が『Re,bloom*』を切り替えず継続する)。 */
       mvSyncForMode(atStageSongKey());
     }
@@ -2543,8 +2566,11 @@ function finishGame(){
     atHistory.unshift({diff:ev.atEnd.diff,set:ev.atEnd.set,games:ev.atEnd.games});
     renderHistory();
     auraColor=null;
-    /* おかわりチャンス突入: ATのステージ曲を止めず・切り替えず・
-       頭出しせずそのまま流し続ける (mvSyncForMode の pullback 場面)。 */
+    /* おかわりチャンス突入: ATのステージ曲は止めず・切り替えず・
+       頭出しせずそのまま流し続ける (mvSyncForMode の pullback 場面)。
+       プレミア中だった場合はここでプレミアが終わり、ステージ曲
+       (300枚到達済みなら『アピっちゃうもん♡』、未到達なら
+       『にゃんにゃんきゅるるん猫濃度』) に戻る。 */
     mvSyncForMode();
   } else if(ev.setContinue){
     /* セット継続では曲を切り替えない (そのまま流し続ける)。ただし
@@ -2627,8 +2653,10 @@ function finishGame(){
         inZone(s.sinceAT)?LINES.zone:LINES.normal));
     }
   }
-  /* 万枚 milestone inside the advantageous section */
-  if(s.yuriActive&&s.yuriDiff>=10000&&!manmaiShown&&ev.yuriEnd!=="complete"){
+  /* 万枚 milestone: AT中に有利区間差枚が10,000枚へ到達した時だけ
+     プレミアに入る。おかわり中に跨いだ場合は、引き戻し成功後の
+     ATで判定する (プレミアをおかわり・通常時で流さない)。 */
+  if(s.mode==="at"&&s.yuriActive&&s.yuriDiff>=10000&&!manmaiShown&&ev.yuriEnd!=="complete"){
     manmaiShown=true;
     showOverlay("万枚突破！","有利区間差枚 10,000枚到達",true,presShort()?1600:3000);
     seMilestone(); seConfirm(); setCabinetLed("led-rainbow");
@@ -2712,9 +2740,12 @@ function toggleFast(){
   fast=!fast;
   renderSpeedBtn();
   /* OFF during MV is the user's call: it applies immediately and MV
-     ending does not turn fast back on. ON during MV is queued: normal
-     speed until MV ends, then fast. */
-  setMsg(fast?(mvSlowLatch?"高速プレイ ON（MV中は通常速度、MV終了後に高速になります）":"高速プレイ ON")
+     ending does not turn fast back on. ON during a normal MV is queued:
+     normal speed until MV ends, then fast. ON during the premiere
+     (『Re,bloom*』) applies at once; the MV keeps flowing. */
+  setMsg(fast?(mvSlowLatch?"高速プレイ ON（MV中は通常速度、MV終了後に高速になります）"
+              :mvPremiereScene()?"高速プレイ ON（プレミア中も高速のまま、MVは流し続けます）"
+              :"高速プレイ ON")
              :"通常速度");
 }
 $("autoBtn").addEventListener("click",toggleAuto);
@@ -2756,32 +2787,72 @@ $("muteBtn").addEventListener("click",function(){
   if(!muted) audio(); applyVolume();
 });
 $("vol").addEventListener("input",applyVolume);
-document.addEventListener("keydown",function(e){
+/* キー割り当て: Space=レバー/停止/ジャッジ、J=左停止、K=中停止、
+   L=右停止、A=オート、F=高速。
+   2026-12-12 修正 (「キー割り当てが出来ていない？」): 割り当て自体は
+   あったが、フォーカスの置き場所で全キーが死ぬ経路が2つあった。
+   (1) 音量/表示サイズのスライダー (input[type=range]) を触ると
+       フォーカスが残り、INPUT一律除外で J/K/L/Space/A/F が全部
+       無効になっていた。文字入力欄だけを除外し、スライダー等は
+       キー操作を妨げないようにした (矢印キーでのスライダー調整は
+       そのまま使える)。
+   (2) MV映像 (YouTube iframe) をタップするとフォーカスが iframe の
+       中へ移り、キー入力が YouTube 側 (J=10秒戻し等) に吸われて
+       ゲームに届かなくなっていた。タップ自体はプレイヤーに届けた
+       上で、少し遅れてフォーカスを筐体へ戻し、キーが効く状態に
+       復帰させる (全画面表示中は戻さない)。
+   あわせて window のキャプチャ段階で受け、e.code が取れない環境でも
+   e.key で判定する。長押しリピート・修飾キー併用時は反応しない。 */
+function keyFocusReclaim(){
+  if(VIEW_DATA||document.fullscreenElement) return;
+  var ae=document.activeElement;
+  if(ae&&ae.tagName==="IFRAME"&&ae.closest&&ae.closest(".mvlayer")){
+    try{ ae.blur(); }catch(e){}
+    var cab=document.querySelector(".cabinet");
+    if(cab){ try{ cab.focus({preventScroll:true}); }catch(e){ cab.focus(); } }
+  }
+}
+var keyFocusTimer=0;
+function keyFocusReclaimSoon(){
+  clearTimeout(keyFocusTimer);
+  keyFocusTimer=setTimeout(keyFocusReclaim,500);
+}
+window.addEventListener("blur",keyFocusReclaimSoon);
+document.addEventListener("focusin",function(e){
+  if(e.target&&e.target.tagName==="IFRAME") keyFocusReclaimSoon();
+});
+window.addEventListener("keydown",function(e){
   if(VIEW_DATA) return; /* data window is display-only */
-  /* キー割り当て: Space=レバー/停止/ジャッジ、J=左停止、K=中停止、
-     L=右停止、A=オート、F=高速。
-     長押しリピート・修飾キー併用・入力欄フォーカス中は反応しない。 */
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
-  var tag=(e.target&&e.target.tagName)||"";
-  if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA") return;
-  if(e.target&&e.target.isContentEditable) return;
-  if(e.code==="KeyA"){ toggleAuto(); return; }
-  if(e.code==="KeyF"){ toggleFast(); return; }
-  var stopKey={KeyJ:0,KeyK:1,KeyL:2}[e.code];
+  var t=e.target, tag=(t&&t.tagName)||"";
+  if(tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable)) return;
+  if(tag==="INPUT"){
+    var type=((t.type||"text")+"").toLowerCase();
+    /* スライダー・チェック等の非文字入力はキー割り当てを妨げない */
+    if(["range","checkbox","radio","button","submit","reset","file","color"].indexOf(type)<0) return;
+  }
+  var key=((e.key||"")+"").toLowerCase();
+  var code=e.code||"";
+  if(code==="KeyA"||key==="a"){ e.preventDefault(); toggleAuto(); return; }
+  if(code==="KeyF"||key==="f"){ e.preventDefault(); toggleFast(); return; }
+  var stopKey={KeyJ:0,KeyK:1,KeyL:2}[code];
+  if(stopKey===undefined) stopKey={j:0,k:1,l:2}[key];
   if(stopKey!==undefined){
-    /* 停止ボタンと同じ条件でのみ有効 (回転中・フリーズ/ジャッジ中以外)。
-       stopReel をそのまま呼ぶので押し順ナビ・ペナルティ判定もボタンと同一。 */
-    if(!spinning||freezeActive||judgePending) return;
-    if(reelState[stopKey]&&reelState[stopKey].stopped) return;
+    e.preventDefault();
+    /* 押した感触は回転前でもボタンに返す (割り当てが効いている確認) */
     var btn=document.querySelector('.stopbtn[data-stop="'+stopKey+'"]');
     if(btn){
       btn.classList.add("key-pressed");
       setTimeout(function(){ btn.classList.remove("key-pressed"); },140);
     }
+    /* 停止ボタンと同じ条件でのみ有効 (回転中・フリーズ/ジャッジ中以外)。
+       stopReel をそのまま呼ぶので押し順ナビ・ペナルティ判定もボタンと同一。 */
+    if(!spinning||freezeActive||judgePending) return;
+    if(reelState[stopKey]&&reelState[stopKey].stopped) return;
     stopReel(stopKey);
     return;
   }
-  if(e.code==="Space"){
+  if(code==="Space"||key===" "||key==="spacebar"){
     e.preventDefault();
     if(judgePending){ judgeTap(); }
     else if(freezeActive){ /* freeze演出中 */ }
@@ -2790,7 +2861,7 @@ document.addEventListener("keydown",function(e){
       for(var i=0;i<3;i++){ if(!reelState[order[i]].stopped){ stopReel(order[i]); break; } }
     } else startGame();
   }
-});
+},true);
 document.querySelectorAll(".tabbtn").forEach(function(b){
   b.addEventListener("click",function(){
     document.querySelectorAll(".tabbtn").forEach(function(x){ x.classList.toggle("on",x===b); });
@@ -2909,18 +2980,19 @@ mvDiagInit();
    latch, reset on the next AT entry except a pullback re-entry, which
    inherits it). 煽り演出は従来通り。ケーキタイム never switches the
    song (告知演出のみ、終了時も頭出しなし).
-   プレミア (freeze / 万枚):『Re,bloom*』starts from 0s and
+   プレミア (AT突入時のfreeze / AT中の万枚):『Re,bloom*』starts from 0s and
    keeps flowing until that AT ends (looping; s.premiereSong latch) —
    no 30s hand-back, and neither the 300枚 stage change nor
-   ケーキタイム switches it away. おかわりチャンス中も継続し、引き戻し
-   成功でATに戻っても継続、引き戻し失敗 (おかわり経由CZ失敗含む) で
-   通常時に戻った時だけ停止する。次回ATは『にゃんにゃんきゅるるん猫濃度』から。
+   ケーキタイム switches it away. AT終了でプレミアも終わり、おかわり
+   チャンスではステージ曲に戻る。引き戻し成功の次のATにも持ち越さない
+   (2026-12-12 修正: 以前はおかわり経由で次ATまで流れ続けていた)。
    (コンプリートはATがその場で強制終了するため、サビ 2:47 (167秒)
    から30秒だけ流して止める = mv.premiereGraceUntil。)
    おかわりチャンス (2026-12-12「おかわり中も曲を流したい」仕様修正):
-   when the AT ends, the song that was playing in the AT
-   (にゃんにゃんきゅるるん猫濃度, アピっちゃうもん♡ after the 300枚 stage change, or
-   Re,bloom* during a premiere) keeps flowing into the 20G pullback
+   when the AT ends, the stage song that was playing in the AT
+   (にゃんにゃんきゅるるん猫濃度, or アピっちゃうもん♡ after the 300枚 stage change;
+   a premiere ends with the AT and hands back to that stage song)
+   keeps flowing into the 20G pullback
    with no switch and no restart, continues through a CZ entered from
    the pullback, and continues again if the pullback succeeds back
    into AT. Only failing the pullback (back to normal play) stops it.
@@ -3158,8 +3230,8 @@ function mvVideoUrl(key){
 }
 /* Info-bar stage name for the current MV scene: ケーキタイム中は
    「ケーキタイム」(曲は切り替わらない)、おかわりチャンス中は
-   「おかわりチャンス」(おかわり経由CZ含む)、プレミア中は
-   「プレミア演出」(おかわり／ケーキタイムと重なれば併記)、
+   「おかわりチャンス」(おかわり経由CZ含む)、プレミア中 (AT中のみ) は
+   「プレミア演出」(ケーキタイムと重なれば併記)、
    MV診断はテスト再生。Plain AT has no stage label: before 300枚 the
    caption is「あと○枚でステージ変化『にゃんにゃんきゅるるん猫濃度』」, after it
    『アピっちゃうもん♡』only. プレミア中は残り・煽りを出さない。 */
@@ -3435,7 +3507,9 @@ function mvConfirmPlaying(){
     if(!mvTestActive()){ mvResumeClearSeed(); mvResumeSaveNow(); }
   }
   if(!wasPlaying) mvDisableCaptions(false); /* captions off at playback start */
-  setMvSlowLatch(true); /* MV actually playing: drop to normal speed */
+  /* Normal MV actually playing: drop to normal speed. The premiere
+     (『Re,bloom*』) is the exception: fast stays allowed while it flows. */
+  setMvSlowLatch(!mvPremiereScene());
   mvWatchClear();
   clearTimeout(mv.plainHelloTimer); mv.plainHelloTimer=null;
   setBgmDuck(0); /* MV confirmed playing: original BGM stops */
@@ -3578,6 +3652,7 @@ function mvStartPlain(key,restart,startSec,forceMute){
   if(!frame){
     frame=document.createElement("iframe");
     frame.id="mvPlainFrame";
+    frame.tabIndex=-1; /* Tabでプレイヤーへ入ってキーが死なないように */
     frame.title="MV映像（YouTube公式埋め込み）";
     frame.setAttribute("allow","accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
     frame.setAttribute("allowfullscreen","");
@@ -3646,6 +3721,7 @@ function mvStopPlayback(){
   if(mv.ready&&mv.player){ try{ mv.player.pauseVideo(); }catch(e){} }
   mvStopPlain(true);
   if(mv.visible) mvLayerShow(false);
+  renderSpeedBtn(); /* sceneKey cleared: drop any premiere label */
 }
 /* User volume/mute change (a gesture): an explicit 音ON/volume
    change clears the muted-only latch and heal caps, then applies
@@ -3731,12 +3807,18 @@ function mvPlay(key,restart,startSec){
     if(!freezeActive&&!judgePending) setBgmDuck(1);
     return;
   }
-  /* 『Re,bloom*』の時も高速を通常に: プレミア場面に入った時点で
-     通常速度へ落とす (再生確認 mvConfirmPlaying を待つと、読み込み中の
-     数秒だけ高速で進んでしまう)。MV OFF では mvPlay 自体が呼ばれず、
-     再生不可フォールバック (mvBlockedFallback)・MV OFF・場面終了
-     (mvPauseToStage) でラッチは外れて高速に戻る。 */
-  if(key==="premiere") setMvSlowLatch(true);
+  /* プレミア (『Re,bloom*』) だけ高速可: プレミア場面に入った時点で
+     ラッチを外し、高速ONなら読み込み中から高速のまま消化できる
+     (MVは止めずに流し続ける)。逆にプレミア終了などでステージ曲へ
+     戻る場面切替は、MVレイヤーが既に出ている間はその場で通常速度へ
+     落とし、映像切替中の数秒だけ高速で進まないようにする (MVがまだ
+     出ていない通常のAT突入では従来どおり再生確認 mvConfirmPlaying で
+     落とす)。MV OFF では mvPlay 自体が呼ばれず、再生不可フォール
+     バック (mvBlockedFallback)・MV OFF・場面終了 (mvPauseToStage) で
+     ラッチは外れて高速に戻る。 */
+  if(key==="premiere") setMvSlowLatch(false);
+  else if(mv.visible) setMvSlowLatch(true);
+  else renderSpeedBtn(); /* sceneKey changed: keep the premiere label honest */
   mvCaptionTitle(key);
   /* No deferral for announcement overlays / judge / freeze (A案): the
      MV starts and keeps playing through them; their UI is in the strip
@@ -3849,14 +3931,14 @@ function mvPauseToStage(){
   }
   if(mv.visible) mvLayerShow(false);
   if(!freezeActive&&!judgePending) setBgmDuck(1);
+  renderSpeedBtn(); /* sceneKey cleared above: drop any premiere label */
 }
 function mvSyncForMode(restartKey){
   if(!mv.on){
-    /* MV OFF中でも場面終了だけは記録する: 通常時・通常CZに戻ったら
-       プレミア曲ラッチと保存位置を消し、次回ATへ持ち越さない
+    /* MV OFF中でも場面終了だけは記録する: AT外 (通常時・CZ・おかわり)
+       ではプレミア曲ラッチと保存位置を消し、次回ATへ持ち越さない
        (コンプリートの30秒区間が続いている間は消さない)。 */
-    if((s.mode==="normal"||(s.mode==="cz"&&!s.czFromPullback))&&
-       Date.now()>=mv.premiereGraceUntil){
+    if(s.mode!=="at"&&Date.now()>=mv.premiereGraceUntil){
       s.premiereSong=false; mvResumeClear();
     }
     return;
@@ -3867,14 +3949,16 @@ function mvSyncForMode(restartKey){
   }
   if(Date.now()<mv.testUntil&&s.mode!=="at"){ mvPlay("nyan",restartKey==="nyan"); return; } /* MV診断テスト再生中 (AT開始曲) */
   if(s.mode==="at"||s.mode==="pullback"||(s.mode==="cz"&&s.czFromPullback)){
-    /* 曲割り当て: プレミア中は『Re,bloom*』をそのATが終わるまで継続し、
-       300枚到達・ケーキタイムでも切り替えない。それ以外は
-       にゃんにゃんきゅるるん猫濃度 (300枚到達前) → アピっちゃうもん♡ (到達後)。
-       ケーキタイム・セット継続・大上乗せでは切り替えない。
-       おかわりチャンス中（おかわり経由CZ含む）も同じ判定なので、AT終了
-       →おかわり→引き戻し成功の間、曲は切り替え・頭出しなしで継続し、
-       引き戻し失敗で通常時に戻った時だけ下の mvPauseToStage で止まる。 */
+    /* 曲割り当て: プレミア中 (AT中のみ) は『Re,bloom*』をそのATが
+       終わるまで継続し、300枚到達・ケーキタイムでも切り替えない。
+       それ以外はにゃんにゃんきゅるるん猫濃度 (300枚到達前) →
+       アピっちゃうもん♡ (到達後)。ケーキタイム・セット継続・
+       大上乗せでは切り替えない。おかわりチャンス中（おかわり経由CZ
+       含む）はステージ曲を切り替え・頭出しなしで継続し、引き戻し
+       失敗で通常時に戻った時だけ下の mvPauseToStage で止まる。
+       プレミアはAT終了で終わるので、おかわりでは必ずステージ曲。 */
     mv.premiereGraceUntil=0;
+    if(s.mode!=="at") s.premiereSong=false; /* プレミアはAT外で流さない (旧状態の防御) */
     var key=currentSongKey();
     mvPlay(key,restartKey===key);
   } else if(Date.now()<mv.premiereGraceUntil){
@@ -3895,13 +3979,15 @@ function mvResumeAfterOverlay(){
   mvSyncForMode();
 }
 function mvPremiere(complete){
-  /* プレミア突入:『Re,bloom*』を流す。フリーズ・万枚は0秒から、そのATが
-     終わるまで流し続ける (30秒で戻さない。ループ可)。コンプリートだけは
-     サビ (2:47 = 167秒) から30秒流して止める。プレミア中は300枚到達・
-     ケーキタイムでも切り替えず、おかわりチャンス・引き戻し成功でも
-     継続し、引き戻し失敗で通常時に戻った時だけ止まる (mvSyncForMode /
-     startAT のラッチ引き継ぎ)。MV OFFでもラッチと開始位置を保持し、
-     ONに戻したらその場面の曲として開始位置から再生する。 */
+  /* プレミア突入:『Re,bloom*』を流す。AT突入時のフリーズ・AT中の
+     万枚は0秒から、そのATが終わるまで流し続ける (30秒で戻さない。
+     ループ可)。コンプリートだけはサビ (2:47 = 167秒) から30秒流して
+     止める。プレミア中は300枚到達・ケーキタイムでも切り替えず、
+     AT終了で終わっておかわりではステージ曲に戻る。引き戻し成功の
+     次のATにも持ち越さない (endAT / startAT でラッチを消す)。
+     MV OFFでもラッチと開始位置を保持し、ONに戻したらその場面の
+     曲として開始位置から再生する。 */
+  if(!complete&&s.mode!=="at") return; /* フリーズ・万枚プレミアはAT中だけ */
   var startSec=complete?PREMIERE_COMPLETE_START_SEC:0;
   s.premiereSong=true;
   mv.restartKey="premiere"; mv.restartStartSec=startSec;
@@ -3913,10 +3999,10 @@ function mvPremiere(complete){
     return;
   }
   /* コンプリート等、ATがその場で終わるプレミアは継続先のATが無いので
-     30秒だけ流して止める。With fast ON the premiere MV itself
-     runs at normal speed once it starts playing, so give it the normal
-     30s, not the shortened 12s (auto-only still shortens; a blocked
-     fallback keeps 12s and fast play, since the latch never sets). */
+     30秒だけ流して止める。Fast play is allowed during the premiere,
+     but the complete segment itself keeps the normal 30s so the chorus
+     is not cut to the shortened 12s (auto-only still shortens; a
+     blocked fallback keeps 12s, since no picture is flowing). */
   var dur=(presShort()&&!(fast&&!mv.blocked))?12000:30000;
   mv.premiereGraceUntil=Date.now()+dur;
   /* 30秒区間の途中で離れても、区間内に戻れば続きから再生する */
@@ -3953,6 +4039,7 @@ function mvCreatePlayer(){
   mvDiagLog("API経路: プレイヤーiframeを作成（host=www.youtube-nocookie.com）");
   var frame=document.createElement("iframe");
   frame.id="mvPlayer";
+  frame.tabIndex=-1; /* Tabでプレイヤーへ入ってキーが死なないように */
   frame.title="MV映像（YouTube公式埋め込み）";
   frame.setAttribute("allow","accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
   frame.setAttribute("allowfullscreen","");
@@ -4259,6 +4346,7 @@ function applySnapshot(p){
   s=Object.assign(newState(dailySetting()),p.s);
   s.setting=dailySetting();
   if(s.mode==="at"&&s.atDiff>=300) s.atSongStage=1;
+  if(s.mode!=="at") s.premiereSong=false; /* プレミアはAT中だけ */
   baseCredit=(typeof p.baseCredit==="number"?p.baseCredit:1000); shownDiff=p.shownDiff||0;
   diffHistory=(p.diffHistory&&p.diffHistory.length)?p.diffHistory:[0];
   atHistory=p.atHistory||[]; peakDiff=p.peakDiff||0;

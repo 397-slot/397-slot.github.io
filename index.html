@@ -12018,7 +12018,63 @@ if(!VIEW_DATA){
 }
 </script>
 <!-- PWA-SW:BEGIN (sakuna-sumasuro-pwa) -->
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(e){console.warn("SW registration failed",e)})})}</script>
+<script>
+(function () {
+  try {
+    if (!("serviceWorker" in navigator)) return;
+    if (location.protocol !== "https:" && location.protocol !== "http:") return;
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloading = false;
+    function showUpdateBanner() {
+      if (document.getElementById("sakunaUpdateBanner")) return;
+      var bar = document.createElement("div");
+      bar.id = "sakunaUpdateBanner";
+      bar.setAttribute("role", "status");
+      bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:2147483000;max-width:min(92vw,480px);background:rgba(24,16,28,.96);color:#fdf2f7;border:1px solid rgba(255,170,205,.65);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center";
+      var text = document.createElement("span");
+      text.textContent = "新しいバージョンがあります。再読み込みすると更新されます（保存データはそのままです）。プレイ中のゲームが終わってから再読み込みしてください。";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "再読み込み";
+      btn.style.cssText = "flex:none;padding:8px 14px;border-radius:999px;border:0;background:#ffb7d5;color:#3a1024;font-weight:700;cursor:pointer";
+      btn.addEventListener("click", function () {
+        if (reloading) return;
+        reloading = true;
+        location.reload();
+      });
+      var close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "あとで";
+      close.style.cssText = "flex:none;padding:8px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:#fdf2f7;cursor:pointer";
+      close.addEventListener("click", function () { bar.remove(); });
+      bar.appendChild(text);
+      bar.appendChild(btn);
+      bar.appendChild(close);
+      document.body.appendChild(bar);
+    }
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      /* 初回インストール（controller が無かった）では出さない。更新時のみ案内する */
+      if (hadController) showUpdateBanner();
+      hadController = true;
+    });
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+        var lastCheck = 0;
+        function checkUpdate() {
+          var now = Date.now();
+          if (now - lastCheck < 60000) return;
+          lastCheck = now;
+          try { reg.update(); } catch (e) {}
+        }
+        checkUpdate();
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) checkUpdate(); });
+        window.addEventListener("focus", checkUpdate);
+        setInterval(checkUpdate, 60 * 60 * 1000);
+      }).catch(function () {});
+    });
+  } catch (e) {}
+})();
+</script>
 <!-- PWA-SW:END -->
 </body>
 </html>

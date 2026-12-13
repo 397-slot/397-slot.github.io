@@ -29,14 +29,14 @@ AT・特化ゾーン・プレミア演出のMVは、YouTubeの公式埋め込み
 ## 更新するとき
 
 - ゲームを更新したら `index.html` と `sw.js` を再アップロードする（アイコンやmanifestが変わったときはそれらも）
-- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げる（現在：`sakuna-sumasuro-pwa-v44`）。上げないと古いキャッシュが表示され続けることがあります
+- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げる（現在：`sakuna-sumasuro-pwa-v45`）。上げないと古いキャッシュが表示され続けることがあります
 - インストール済みアプリは、次回起動時（オンライン時）に新しいバージョンへ更新されます
 
 ## ファイル構成
 
 - `index.html` … ゲーム本体（画像等は埋め込み済みで自己完結。公開版用の差し込みとしてPWA用の `<!-- PWA:BEGIN -->`〜`<!-- PWA:END -->` と `<!-- PWA-SW:BEGIN -->`〜`<!-- PWA-SW:END -->` のマーク付きブロックに加え、GA4計測用の `<!-- GA4:BEGIN -->`〜`<!-- GA4:END -->` ブロックが入り、画像埋め込みも含めて元のエクスポートとは差分があります）
 - `manifest.webmanifest` … PWAマニフェスト
-- `sw.js` … オフライン用Service Worker（CACHE_NAME: `sakuna-sumasuro-pwa-v44`。YouTube等のクロスオリジンはキャッシュしません）
+- `sw.js` … オフライン用Service Worker（CACHE_NAME: `sakuna-sumasuro-pwa-v45`。YouTube等のクロスオリジンはキャッシュしません）
 - `icon-192.png` / `icon-512.png` … アプリアイコン（推しマーク🎀🐾）
 - `ogp.png` … OGP／Twitterカード用画像（1200×630）
 

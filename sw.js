@@ -1,4 +1,4 @@
-const CACHE_NAME="sakuna-sumasuro-pwa-v42";
+const CACHE_NAME="sakuna-sumasuro-pwa-v43";
 const ASSETS=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME&&k.startsWith("sakuna-sumasuro-")).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -18,13 +18,20 @@ self.addEventListener("fetch",e=>{
   e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>{
     if(hit)return hit;
     return fetch(e.request).then(res=>{
-      // 異常応答(404/500等)はキャッシュに保存しない。正常応答(200系)だけ保存し、
-      // put完了までwaitUntilでSWを保持する。
-      if(res.ok){
+      // 異常応答(404/500等)や206 Partial Contentはキャッシュに保存しない。
+      // 正常応答(200系・206以外)だけcloneして保存し、put完了まで
+      // waitUntilでSWを保持する。保存失敗は握り潰す。
+      if(res.ok&&res.status!==206){
         const copy=res.clone();
-        e.waitUntil(caches.open(CACHE_NAME).then(c=>c.put(e.request,copy)));
+        e.waitUntil(caches.open(CACHE_NAME).then(c=>c.put(e.request,copy)).catch(()=>{}));
       }
       return res;
     });
-  }).catch(()=>caches.match("./index.html")));
+  }).catch(err=>{
+    // オフライン時フォールバックはナビゲーション/index.html要求だけに返す。
+    // それ以外はネットワーク必須とし、キャッシュへ落とさず失敗をそのまま返す。
+    const isNav=e.request.mode==="navigate"||url.pathname.endsWith("/")||url.pathname.endsWith("/index.html");
+    if(isNav)return caches.match("./index.html");
+    throw err;
+  }));
 });

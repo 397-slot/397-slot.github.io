@@ -1,4 +1,4 @@
-const CACHE_NAME="sakuna-sumasuro-pwa-v46";
+const CACHE_NAME="sakuna-sumasuro-pwa-v47";
 const ASSETS=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME&&k.startsWith("sakuna-sumasuro-")).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -28,10 +28,12 @@ self.addEventListener("fetch",e=>{
       return res;
     });
   }).catch(err=>{
-    // オフライン時フォールバックはナビゲーション/index.html要求だけに返す。
-    // それ以外はネットワーク必須とし、キャッシュへ落とさず失敗をそのまま返す。
-    const isNav=e.request.mode==="navigate"||url.pathname.endsWith("/")||url.pathname.endsWith("/index.html");
-    if(isNav)return caches.match("./index.html");
+    // オフライン時フォールバックはスコープ直下「/」と「/index.html」
+    // へのナビゲーションだけに返す。同一スコープの別パスには
+    // ゲーム文書を返さず、失敗をそのまま返す。
+    const scopePath=new URL(self.registration.scope).pathname;
+    const isDoc=url.pathname===scopePath||url.pathname===scopePath+"index.html";
+    if(isDoc&&e.request.mode==="navigate")return caches.match("./index.html");
     throw err;
   }));
 });

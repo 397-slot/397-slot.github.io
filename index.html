@@ -61,7 +61,7 @@ button{font-family:inherit;cursor:pointer}
   border:2px solid #6b4fa3;
   box-shadow:0 0 0 3px #140c28,0 14px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);
   color:#fff;position:relative;overflow:hidden;
-  transition:border-color .25s,box-shadow .25s;transform-origin:top left;
+  transition:border-color .25s,box-shadow .25s,filter .35s ease,margin-top .35s ease;transform-origin:top left;
 }
 .cabinet::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
   background:radial-gradient(600px 200px at 50% -60px,rgba(255,111,165,.35),transparent 70%)}
@@ -200,10 +200,8 @@ button{font-family:inherit;cursor:pointer}
   font-size:21px;font-size:clamp(18px,4.1cqw,25px);
   box-shadow:0 6px 26px rgba(255,180,0,.7),0 0 0 3px rgba(255,209,102,.45);
   animation:pop .4s cubic-bezier(.2,1.8,.4,1)}
-/* フリーズの黒画面用: 暗転レイヤー (z-index:9) の上に吹き出しを
-   出す。暗転の静寂を壊さないよう、虹色「フリーズ」表示の瞬間に
-   だけこのクラスを付けて差し込み、フリーズ終了で外す。 */
-.bubble.freeze-line{z-index:11}
+/* フリーズ暗転中は吹き出しを出さない (.bubble.freeze-hidden)。
+   暗転明けの解放で驚きのセリフを出す。 */
 @keyframes bubblePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .bubble::before{content:"";position:absolute;left:10px;top:50%;width:19px;height:19px;transform:translateY(-50%);
   background:radial-gradient(circle at 50% 68%,#ff6fa5 34%,transparent 36%),radial-gradient(circle at 18% 38%,#ff6fa5 17%,transparent 19%),radial-gradient(circle at 40% 24%,#ff6fa5 17%,transparent 19%),radial-gradient(circle at 62% 24%,#ff6fa5 17%,transparent 19%),radial-gradient(circle at 84% 38%,#ff6fa5 17%,transparent 19%)}
@@ -624,6 +622,15 @@ html.view-data .siteupdate{display:none}
 .freezelayer{position:absolute;inset:0;z-index:9;display:none;background:#000;color:#fff;
   flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
 .freezelayer.show{display:flex}
+/* ロングフリーズ演出 (C案): ロック静止の間に筐体が沈み、暗転では
+   液晶真っ黒・筐体25%明るさ・LED/ボタン消灯でリール図柄だけが
+   faintに見える。解放で一気に戻る。 */
+.cabinet.freeze-sink{filter:brightness(.55) saturate(.7);margin-top:7px;
+  transition:border-color .25s,box-shadow .25s,filter 1.6s ease,margin-top 1.6s ease}
+.cabinet.freeze-dark{filter:brightness(.25) saturate(.45);margin-top:10px;
+  transition:border-color .25s,box-shadow .25s,filter 1.9s ease,margin-top 1.9s ease}
+.cabinet.freeze-dark .lamp{background:#241843;box-shadow:none}
+.bubble.freeze-hidden{display:none}
 .freezelayer .fbig{font-size:clamp(30px,8vw,52px);font-weight:900;letter-spacing:.14em;
   background:linear-gradient(90deg,#ff5d73,#ffd166,#7dffb0,#6fe3ff,#ff9ec4);
   -webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .5s cubic-bezier(.2,1.8,.4,1)}
@@ -1006,13 +1013,13 @@ html.density-l .hist{font-size:15px}
       <li><b>AT「さくふぁみラッシュ」</b>：歌枠ステージ。差枚管理型で、セット開始時に「あと○枚」（55／85／135／210枚の抽選）が決まり、獲得差枚がそれに届くとセット継続抽選（継続率は突入時に決定、オーラの色で示唆）。カニ／ティーカップ／オムライスで枚数上乗せ抽選（+30枚／+60枚。オムライスはケーキタイム25%／+60枚約56%／なし約19%）。ケーキ揃いは押し順ナビに従って止めると8枚、順番を間違えるとケーキが揃わず2枚にこぼれて、さらに<b>ペナルティ区間</b>（10G間、押し順ナビが出なくなります）に突入します。ペナルティ中は順番を当てれば8枚、外せば2枚（スペース停止もペナルティ中は左→中→右の固定順で、隠れた正解順では止まりません）。ペナルティ中に再度間違えても延長されません。押し順ミスで「あと○枚」に届かなかった場合はセットは終わらず／継続せず、同じセットが続きます。オート時はナビ通りに押しますが、ペナルティ中はスペース停止と同じく左→中→右の固定順になります（隠れた正解順では止まりません）。</li>
       <li><b>特化ゾーン「ケーキタイム」</b>：AT中のオムライス成立時などに突入する8G間、ケーキ揃いで+15枚上乗せ。ケーキタイム中はカニ・ティーカップ・たまおねの上乗せなし（ケーキ+15枚・オムライス+60枚のみ）。MV曲は切り替わらず、流れていた曲がそのまま継続します（告知演出のみ）。</li>
       <li><b>引き戻し「おかわりチャンス」</b>：AT終了後20G。CZ抽選優遇＋直撃抽選でAT引き戻しを狙います。MV曲はAT中の曲を止めずにそのまま流し続けます（ステージ曲なら引き戻し成功でATに戻っても継続し、プレミア曲『Re,bloom*』もAT終了で止めずにおかわりチャンス〜おかわり経由CZまで流し続けます。ただしプレミアから引き戻し成功で次のATに入る場合は、フリーズ・万枚などのプレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』から始まります。失敗して通常時に戻ると停止します）。</li>
-      <li><b>たまおね揃い</b>：プレミア役。通常時・CZ・おかわり中に出ればAT確定＋ケーキタイム確定でロングフリーズが発生します。AT中のたまおね揃いはケーキタイム＋100枚のみで、フリーズ・プレミアは発生しません。</li>
+      <li><b>たまおね揃い</b>：プレミア役。通常時・CZ中・おかわり中・おかわり経由CZ中に出ればAT確定＋ケーキタイム8G確定で、そのうち45%でロングフリーズ（約1/13,300）が発生します。フリーズ時は初期「あと○枚」に+100枚、継続率85%以上（92%振り分け時は92%）で、プレミア曲『Re,bloom*』が流れます。AT中のたまおね揃いはケーキタイム＋100枚のみで、フリーズ・プレミアは発生しません。オムライス直撃ATでもフリーズは発生せず、通常のステージ曲で始まります。</li>
     </ul>
     <h3>設定について</h3>
-    <p>設定1〜6はこの端末（ブラウザ）ごとに日替わりです。その日初めて開いた時に配分35/30/20/8/4/3%で抽選され、同じ日はリロードやデータリセット、再訪でも変わりません。翌日に開くと抽選し直されます。ホールで台ごとに設定が違うのと同じで、他の人の設定とは関係ありません。現実のホールと同様に低設定が中心で、高設定を引く日はまれです（設定6は約33日に1日）。設定値は表示されません。配分加重の期待機械割は約99%で、甘くはありません。2026年12月13日までに初めて開いた端末は、その日だけ従来の全員共通設定を引き継いで翌日から端末ごとの抽選になり、それ以降に初めて開く端末は初日から端末ごとの抽選です（同日に旧版で遊んだデータがある場合は、その日の途中で設定が変わらないよう、その日は従来の共通設定を引き継ぎます）。<span id="settingMigrationNote" hidden></span></p>
+    <p>設定1〜6はこの端末（ブラウザ）ごとに日替わりです。その日初めて開いた時に配分35/30/20/8/4/3%で抽選され、同じ日はリロードやデータリセット、再訪でも変わりません。翌日に開くと抽選し直されます。ホールで台ごとに設定が違うのと同じで、他の人の設定とは関係ありません。現実のホールと同様に低設定が中心で、高設定を引く日はまれです（設定6は約33日に1日）。設定値は表示されません。配分加重の期待機械割は約100.5%です。2026年12月13日までに初めて開いた端末は、その日だけ従来の全員共通設定を引き継いで翌日から端末ごとの抽選になり、それ以降に初めて開く端末は初日から端末ごとの抽選です（同日に旧版で遊んだデータがある場合は、その日の途中で設定が変わらないよう、その日は従来の共通設定を引き継ぎます）。<span id="settingMigrationNote" hidden></span></p>
     <h3>MV演出（デフォルトON）</h3>
     <p><b>YouTube側の仕様により、曲の再生前に広告が流れる場合があります。</b>広告の有無・長さはYouTube側で決まり、このサイト側では止められません。広告が終わればそのまま曲が始まります（再生開始の確認は30秒待つので、広告明けに始まれば再生不可にはなりません）。</p>
-    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「さくふぁみラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中の曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』、プレミア中なら『Re,bloom*』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。引き戻し成功でATに戻る場合、ステージ曲はそのまま継続しますが（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、プレミア曲は次のATへ持ち越さず、フリーズ・万枚などのプレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』を最初から再生します。引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。AT・おかわりチャンス・プレミア中は曲が最後まで流れて音が切れたら頭へ戻り、同じ曲を繰り返し再生します。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わっても止めずに引き戻し「おかわりチャンス」とおかわり経由CZまで流し続けます（曲が終わればループします。通常時に戻ると停止します）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。引き戻し成功で次のATに入る場合はプレミアを持ち越さず、プレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』から始まります。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。フリーズだけは実機同様、リールロックの溜めと長めの暗転・無音を挟むため、流れていた曲はいったん止まり、確定後に『Re,bloom*』が最初から始まります。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（iPhone・iPadでは音あり自動再生制限のため最初から無音で開始し、再生が始まった直後に解除を試みます。その間、音声ONが確認できるまで情報バーに「画面タップで音声ON」と表示します（画面やレバー・停止ボタンをタップすると音声ONを再試行します）。iPhone・iPadで初めてオートをONにした時だけ、ダイアログでもこの注意を1回表示します（2回目以降は表示せず、表示中もオートは止まりません。MV演出OFF・MV再生不可中・音OFF・音量0の時は表示せず、次に条件が揃ってオートをONにした時に表示します）。それ以外の表示環境で音声ONでの開始が止まる場合も無音で開始し直して、再生開始直後に解除します）。MVが表示中でまだ再生が始まっていない間は、レバー・停止ボタンなどのゲーム操作のタイミングでも再生とミュート解除を再試行します。再生中はプレイヤーの実際のミュート状態・音量を監視します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「画面タップで音声ON」と出し続けます。その場合、映像が止まって再開を繰り返さないよう時間経過での自動再試行はせず、画面タップやレバー・停止ボタンなどのゲーム操作・音量操作の瞬間にミュート解除を再試行します。プレイヤーをタップしても音が出ます）。再生開始の確認は各経路で30秒待ちます（再生できない環境ではステージ映像に戻るまで少し長くかかります）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（同じ曲・場面の間はそのままステージ映像＋BGMで続け、300枚到達での曲切替・次のAT突入（引き戻し成功でのAT突入も含みます）・プレミア開始など次の曲・場面に切り替わると待機状態に戻って改めて再生を試行します。MV演出をOFF→ONし直しても再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアから引き戻し成功で次のATのステージ曲『にゃんにゃんきゅるるん猫濃度』に切り替わると再び通常速度になり、通常時などに戻ると自動で高速に戻ります（おかわりチャンス・おかわり経由CZでプレミア曲が続いている間は高速のままです）。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。プレイヤー側でMVを一時停止した場合は、その意思を尊重してゲーム操作やゲーム終了では勝手に再開せず、オリジナルBGMに戻ります。再開はプレイヤー側で再生し直すか、場面が切り替わるか、MV演出をOFF→ONし直した時に行われます。音量スライダーを0にした場合は無音で見る意思表示として扱い、MVの無音故障とは判定しません（音量を上げると音声ONに戻ります）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
+    <p>MV演出はデフォルトでONです（「MV演出」トグルでOFFにできます）。山場では液晶画面そのものがYouTube公式埋め込みプレイヤーに差し替わります（別枠モニターはなく、筐体の高さは変わりません）。MV演出はオンライン時のみ再生されます。再生位置は保存されるので、サイトを離れて戻ってきても、AT・おかわりチャンス・プレミアの曲は離れたところから続きが再生されます（場面が終わっていたり日付が変わっていたりする場合は通常通りです）。通常時（何も無い時）はMVを流さず、ステージ背景＋リボン・足跡・ケーキ等のモチーフ＋文字演出＋リールで構成し、CZもモチーフカットイン中心でMVは流しません（おかわりチャンス経由のCZだけは、引き戻しの曲を止めずに流し続けます）。MVは山場でのみ再生します。AT「さくふぁみラッシュ」中は獲得枚数でステージが変化します（突入時は『にゃんにゃんきゅるるん猫濃度』を最初から再生し、そのATの獲得が300枚に到達した時点で『アピっちゃうもん♡』に最初から切り替わり、そのATが終わるまで戻りません（600枚・900枚を超えても『アピっちゃうもん♡』を流し続けます）。セット継続では曲は切り替わりません。特化ゾーン「ケーキタイム」では曲を切り替えず、流れていた曲をそのまま継続します（突入・終了の告知演出のみで、終了時も頭出ししません）。ATが終わって引き戻し「おかわりチャンス」（20G）に入っても、AT中の曲（300枚到達前なら『にゃんにゃんきゅるるん猫濃度』、到達済みなら『アピっちゃうもん♡』、プレミア中なら『Re,bloom*』）を止めず・切り替えず・頭出しせずそのまま流し続け、おかわり経由でCZに入っても継続します。引き戻し成功でATに戻る場合、ステージ曲はそのまま継続しますが（300枚到達済みなら『アピっちゃうもん♡』のまま、未到達なら『にゃんにゃんきゅるるん猫濃度』のまま新しいATの獲得が300枚に到達した時点で切り替わります）、プレミア曲は次のATへ持ち越さず、フリーズ・万枚などのプレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』を最初から再生します。引き戻し失敗で通常時に戻ると再生を止めてステージ映像に戻ります。AT・おかわりチャンス・プレミア中は曲が最後まで流れて音が切れたら頭へ戻り、同じ曲を繰り返し再生します。引き戻し以外の次回AT突入時は再び『にゃんにゃんきゅるるん猫濃度』から始まります。300枚到達前は液晶直下の情報バーに「あと○枚でステージ変化」と現在の曲名が表示され、到達後は曲名のみ表示されます。残り50枚を切ると残り表示が段階的に点滅・強調されて煽りが強くなり（残り30枚以下で情報バーがピンクに発光、残り15枚以下では「ステージ変化間近！」の赤バッジ高速点滅＋筐体LEDピンク発光）、到達した瞬間には演出バーに「300枚到達！ステージ変化」が告知され、専用効果音・筐体LEDの虹色点滅・バイブで知らせます。MVは止まらず、音量も下がらずに告知の効果音が重なります）。AT突入時のロングフリーズ・AT中の万枚でプレミアに入ると『Re,bloom*』を最初から流し、30秒で戻さず、そのATが終わっても止めずに引き戻し「おかわりチャンス」とおかわり経由CZまで流し続けます（曲が終わればループします。通常時に戻ると停止します）。プレミア中は300枚到達・ケーキタイムでも曲を切り替えません（到達までの残り・煽り表示も出ません）。引き戻し成功で次のATに入る場合はプレミアを持ち越さず、プレミア条件を新たに満たさない限り『にゃんにゃんきゅるるん猫濃度』から始まります。AT中のたまおね揃いではフリーズ・プレミアは発生しません（ケーキタイム＋100枚のみ）。コンプリートはATがその場で強制終了するため、『Re,bloom*』のサビ（2:47）から30秒だけ流して止まります。大きな上乗せ（+60枚以上）のときは曲を切り替えずそのまま流し続け、代わりに液晶直下の演出バーに「大上乗せ +○○枚！」を大きく表示して枚数をカウントアップし、筐体LEDの虹色点滅・強めのバイブ・専用ファンファーレ（MVの音量は下がりません）・情報バーの残り枚数表示の金色発光で知らせます（プレイヤーの上には重ねません。同じゲームで300枚に到達した場合は、告知の副題でステージ変化も知らせて曲が切り替わります）。MV再生中、あと○枚・セット数・押し順ナビ・上乗せ表示は液晶直下の情報バーに出ます（プレイヤーの上には何も重ねません）。お給仕バトル・PUSHジャッジ・セット継続告知・確定オーバーレイの間もMVは一切止めずに流し続けます（セット継続でも曲は切り替わらず、そのまま流れ続けます。300枚到達のステージ変化告知も演出バーに出ます）。フリーズだけは実機同様、リールロックと長めの暗転・無音を挟むため、流れていた曲はいったん止まり、暗転明けの解放と同時に『Re,bloom*』が最初から始まります（MVの読み込みを待たずにAT進行は進みます）。その間の告知やPUSHジャッジは液晶直下の演出バーに表示され（プレイヤーの上には重ねません）、演出中もMVの音量は下がらず、効果音がそのまま重なります。OFF時・オフライン時は既存のオリジナルBGM・演出で遊べ、ゲーム進行には影響しません。通常時は情報バーに「MV待機中」と表示され、AT・おかわりチャンス等の場面で液晶がMVに切り替わります（おかわり中は情報バーに「おかわりチャンス『曲名』」と表示されます）。ミュートはデフォルトで解除され、再生が始まった直後にもミュートを解除します（iPhone・iPadでは音あり自動再生制限のため最初から無音で開始し、再生が始まった直後に解除を試みます。その間、音声ONが確認できるまで情報バーに「画面タップで音声ON」と表示します（画面やレバー・停止ボタンをタップすると音声ONを再試行します）。iPhone・iPadで初めてオートをONにした時だけ、ダイアログでもこの注意を1回表示します（2回目以降は表示せず、表示中もオートは止まりません。MV演出OFF・MV再生不可中・音OFF・音量0の時は表示せず、次に条件が揃ってオートをONにした時に表示します）。それ以外の表示環境で音声ONでの開始が止まる場合も無音で開始し直して、再生開始直後に解除します）。MVが表示中でまだ再生が始まっていない間は、レバー・停止ボタンなどのゲーム操作のタイミングでも再生とミュート解除を再試行します。再生中はプレイヤーの実際のミュート状態・音量を監視します（表示環境が音声ONを止める場合は映像だけ無音で流れ、情報バーに「画面タップで音声ON」と出し続けます。その場合、映像が止まって再開を繰り返さないよう時間経過での自動再試行はせず、画面タップやレバー・停止ボタンなどのゲーム操作・音量操作の瞬間にミュート解除を再試行します。プレイヤーをタップしても音が出ます）。再生開始の確認は各経路で30秒待ちます（再生できない環境ではステージ映像に戻るまで少し長くかかります）。YouTube側の読み込みに失敗しても場面では通常の埋め込み再生に切り替え、それでもこの表示で再生できない場合は液晶が暗いままにならないようステージ映像＋BGMに戻り、情報バーのリンクからYouTubeで見られます（同じ曲・場面の間はそのままステージ映像＋BGMで続け、300枚到達での曲切替・次のAT突入（引き戻し成功でのAT突入も含みます）・プレミア開始など次の曲・場面に切り替わると待機状態に戻って改めて再生を試行します。MV演出をOFF→ONし直しても再試行します）。高速ONのまま通常のMV（ステージ曲）が再生されると、MV中だけ自動で通常速度に落ちて（高速ボタンは「高速（MV中は通常速度）」表示のままONを維持）、おかわりチャンス中もMV中として通常速度のままで、引き戻し失敗などでMVが終わって通常時などに戻ると自動で高速に戻ります。ただしプレミア曲『Re,bloom*』（フリーズ・万枚・コンプリート）の間だけは例外で、高速ONなら読み込み中から高速のまま消化でき（高速ボタンは「高速（プレミア中も高速）」表示）、MVは止まらず流し続けます。プレミアから引き戻し成功で次のATのステージ曲『にゃんにゃんきゅるるん猫濃度』に切り替わると再び通常速度になり、通常時などに戻ると自動で高速に戻ります（おかわりチャンス・おかわり経由CZでプレミア曲が続いている間は高速のままです）。MV中に高速をOFFにしたらその意思を優先し、MV終了後も高速には戻りません。MV演出OFF時や再生不可でステージ映像に切り替わった場合は、映像が見られないのに遅くならないよう高速のまま進みます。ミュートはゲーム側と同期します（音量はプレイヤー側でも調整できます）。プレイヤー側でMVを一時停止した場合は、その意思を尊重してゲーム操作やゲーム終了では勝手に再開せず、オリジナルBGMに戻ります。再開はプレイヤー側で再生し直すか、場面が切り替わるか、MV演出をOFF→ONし直した時に行われます。音量スライダーを0にした場合は無音で見る意思表示として扱い、MVの無音故障とは判定しません（音量を上げると音声ONに戻ります）。字幕はデフォルトでOFFです（プレイヤー側で手動ONした場合はそのまま表示されます）。再生できない場合は下の「MV診断」で原因を切り分けられます。表示環境（ホスト側）がYouTubeの埋め込み自体を遮断している場合はこの画面では再生できず、全画面表示・共有リンク・単体版（PWA等）で開くと再生できることがあります。</p>
     <h3>演出について（内部抽選に連動）</h3>
     <p>液晶は立ち絵ではなくモチーフ装飾（リボン・足跡・ケーキ・ティーカップ・星）で構成し、中央は空けています。通常時は背景の光の粒が緩やかに流れ、リボンが揺れるなど、モチーフが静かに動きます。レア役・前兆・確定時はモチーフ全体が大きく跳ねて発光し、セリフ吹き出しも期待度に合わせて色と大きさが変わります（弱=水色、強=ピンク赤、確定=金色）。演出はすべて内部抽選の結果に対して振り分けられます。確定演出・虹色は本当に確定した時だけ出ます。強演出（大カットイン＋赤フラッシュ＋筐体LED赤発光）でも外れることがあり、弱演出（小カットイン）から逆転することもあります。期待度の実測値は解析タブに載せています。</p>
     <ul>
@@ -1021,7 +1028,7 @@ html.density-l .hist{font-size:15px}
       <li><b>CZ最終GのPUSHジャッジ</b>：最終GはPUSHボタンを連打して判定します。ボタン色（白→青→緑→赤→虹）、連打要求数が少ないこと、モチーフ参戦で期待度が変わります。虹は確定です。お給仕バトルも含め、ジャッジ画面で5秒間ボタンが押されなければ自動で結果が開示されます（連打途中で止まった場合も最後のタップから5秒。結果は内部で確定済みで、タイムアウトで変わることはありません）。</li>
       <li><b>AT演出</b>：AT突入時に継続率示唆のオーラ色（青→緑→橙→赤→虹）が決まり、そのAT中は同じ色が表示され続けます（セット継続で抽選し直しません）。セット最終Gは「お給仕バトル」で継続を判定し、赤オーラのバトルは継続期待度が高めです。セット継続ではMV曲は切り替わらず、ATの獲得が300枚に到達した時点でステージが変化して『アピっちゃうもん♡』に切り替わります（上のMV演出参照）。ケーキタイム突入・終了でも曲は切り替わりません。上乗せはカウントアップ表示で、大上乗せ（+60枚以上）は曲を切り替えずに演出バーの大きな「大上乗せ +○○枚！」告知・筐体LED虹色点滅・専用ファンファーレ・情報バーの金色発光で知らせます。ケーキタイム突入時は専用演出が出ます。</li>
       <li><b>終了画面示唆</b>：AT終了画面のケーキの個数に加え、まれにモチーフ集合の「集合画面」が出ます。コンプリート・4,000G到達でATが強制終了した場合も、同じ終了画面示唆が表示されます。どちらも高設定示唆で、確定ではありません（5個でも低設定のことがあります）。</li>
-      <li><b>プレミア</b>：たまおね揃いなどでロングフリーズが発生します（たまおね揃いでリールがロックして静止＋無音の「溜め」→長めの暗転・無音（溜めと暗転で合計約9.5秒、虹色表示まで約10秒の実機級ロングフリーズ）→虹色「フリーズ」→確定音→『Re,bloom*』開始）。有利区間差枚10,000枚で「万枚突破」、19,000枚でコンプリート、有利区間終了時は区間の成績を表示します。フリーズ（AT突入時）・万枚（AT中）のプレミアに入ると『Re,bloom*』が最初から流れ、そのATが終わっても止めず、引き戻し「おかわりチャンス」とおかわり経由CZの間もそのまま流し続けます（通常時に戻ると停止します）。引き戻し成功で次のATに入る場合はプレミアを持ち越さず、フリーズ・万枚などのプレミア条件を新たに満たさない限り通常のステージ曲『にゃんにゃんきゅるるん猫濃度』から始まります。コンプリートのときだけサビ（2:47）から30秒間流れます。プレミア中は高速ONでも通常速度に落ちず、高速のまま消化できます（MVは止まらず流し続けます）。</li>
+      <li><b>プレミア</b>：たまおね揃いでのAT突入時に45%でロングフリーズ（約1/13,300）が発生します（期待度演出なしで普通に回り始め、0.65秒で全リールたまおねロック＋衝撃音・LED消灯・BGM/MV即停止→ロック静止＋無音、筐体が沈んで暗転・無音→暗転明けに虹フラッシュ・確定音・虹LEDと同時に『Re,bloom*』開始→ATロゴ告知。液晶に「フリーズ」「確定」の文字は出ません。手動約10.5秒、オート約8.5秒、高速約6.5秒）。フリーズ時はケーキタイム8G確定に加えて初期「あと○枚」+100枚・継続率85%以上で、オーラは赤固定（継続率92%の時だけ虹が出ることがあります）。有利区間差枚10,000枚で「万枚突破」、19,000枚でコンプリート、有利区間終了時は区間の成績を表示します。フリーズ（AT突入時）・万枚（AT中）のプレミアに入ると『Re,bloom*』が最初から流れ、そのATが終わっても止めず、引き戻し「おかわりチャンス」とおかわり経由CZの間もそのまま流し続けます（通常時に戻ると停止します）。引き戻し成功で次のATに入る場合はプレミアを持ち越さず、フリーズ・万枚などのプレミア条件を新たに満たさない限り通常のステージ曲『にゃんにゃんきゅるるん猫濃度』から始まります。コンプリートのときだけサビ（2:47）から30秒間流れます。プレミア中は高速ONでも通常速度に落ちず、高速のまま消化できます（MVは止まらず流し続けます）。</li>
       <li><b>筐体LED・バイブ</b>：演出の強さで筐体フレームが発光し、モバイルでは振動します。オート／高速時は演出が短縮され、PUSHジャッジも自動で進みます。</li>
     </ul>
     <h3>有利区間とコンプリート</h3>
@@ -1047,36 +1054,36 @@ html.density-l .hist{font-size:15px}
 
   <div class="tabpage" id="tab-spec">
     <h3>本日の実戦データと設定別期待値</h3>
-    <p class="note">「本日」は保存された実戦データの実測値、右は各設定のシミュレーション期待値（各設定4,000万G）です。CZ突入率・初当たり・AT平均獲得に設定差があり、終了画面示唆と合わせて判別の手がかりになります。サンプルが少ないうちは大きくブレるので、数千G単位の積み上げで見てください。</p>
+    <p class="note">「本日」は保存された実戦データの実測値、右は各設定のシミュレーション期待値（各設定2,000万G）です。CZ突入率・初当たり・AT平均獲得に設定差があり、終了画面示唆と合わせて判別の手がかりになります。サンプルが少ないうちは大きくブレるので、数千G単位の積み上げで見てください。</p>
     <table>
       <tr><th>項目</th><th>本日</th><th>設1</th><th>設2</th><th>設3</th><th>設4</th><th>設5</th><th>設6</th></tr>
-      <tr><td>CZ突入率</td><td id="todayCzRate">—</td><td>1/214</td><td>1/210</td><td>1/191</td><td>1/177</td><td>1/159</td><td>1/147</td></tr>
-      <tr><td>初当たり</td><td id="todayFirstHit">—</td><td>1/365</td><td>1/360</td><td>1/341</td><td>1/327</td><td>1/305</td><td>1/288</td></tr>
+      <tr><td>CZ突入率</td><td id="todayCzRate">—</td><td>1/212</td><td>1/209</td><td>1/191</td><td>1/177</td><td>1/159</td><td>1/147</td></tr>
+      <tr><td>初当たり</td><td id="todayFirstHit">—</td><td>1/363</td><td>1/360</td><td>1/344</td><td>1/328</td><td>1/305</td><td>1/290</td></tr>
       <tr><td>CZ成功率</td><td id="todayCzWin">—</td><td colspan="6">約40%（設定差なし）</td></tr>
-      <tr><td>AT平均獲得</td><td id="todayAtAvg">—</td><td>429枚</td><td>431枚</td><td>451枚</td><td>470枚</td><td>514枚</td><td>548枚</td></tr>
-      <tr><td>引き戻し率</td><td id="todayPull">—</td><td>12.5%</td><td>12.7%</td><td>13.2%</td><td>13.6%</td><td>14.5%</td><td>14.9%</td></tr>
+      <tr><td>AT平均獲得</td><td id="todayAtAvg">—</td><td>451枚</td><td>455枚</td><td>469枚</td><td>493枚</td><td>527枚</td><td>568枚</td></tr>
+      <tr><td>引き戻し率</td><td id="todayPull">—</td><td>12.4%</td><td>12.6%</td><td>13.3%</td><td>13.5%</td><td>14.3%</td><td>14.7%</td></tr>
     </table>
     <h3>スペック（シミュレーション値）</h3>
-    <p class="note">各設定4,000万Gのシミュレーション実測値。押し順は全て正解（ペナルティなし）した場合の数値です。設定はこの端末（ブラウザ）ごとに、その日初めて開いた時に配分35/30/20/8/4/3%で抽選されます（配分はホール寄りで、配分加重の期待機械割は約99.1%です）。ATは差枚管理型で、AT平均獲得にはAT最終ゲームの払い出しも含まれます。設定1・2はAT性能の差が小さい（AT平均で約2枚差）ため、判別はCZ突入率・天井割合・引き戻し率などと合わせて見てください。</p>
+    <p class="note">各設定2,000万Gのシミュレーション実測値（ロングフリーズC案刷新後）。押し順は全て正解（ペナルティなし）した場合の数値です。設定はこの端末（ブラウザ）ごとに、その日初めて開いた時に配分35/30/20/8/4/3%で抽選されます（配分はホール寄りで、配分加重の期待機械割は約100.5%です）。ATは差枚管理型で、AT平均獲得にはAT最終ゲームの払い出しも含まれます。設定1・2はAT性能の差が小さい（AT平均で約4枚差）ため、判別はCZ突入率・天井割合・引き戻し率などと合わせて見てください。</p>
     <table>
       <tr><th>設定</th><th>配分</th><th>初当たり</th><th>AT平均</th><th>中央値</th><th>1000枚超</th><th>機械割</th></tr>
-      <tr><td>1</td><td>35%</td><td>1/365</td><td>429枚</td><td>267枚</td><td>8.7%</td><td>96.9%</td></tr>
-      <tr><td>2</td><td>30%</td><td>1/360</td><td>431枚</td><td>271枚</td><td>8.8%</td><td>97.4%</td></tr>
-      <tr><td>3</td><td>20%</td><td>1/341</td><td>451枚</td><td>283枚</td><td>9.6%</td><td>100.4%</td></tr>
-      <tr><td>4</td><td>8%</td><td>1/327</td><td>470枚</td><td>289枚</td><td>10.6%</td><td>103.0%</td></tr>
-      <tr><td>5</td><td>4%</td><td>1/305</td><td>514枚</td><td>310枚</td><td>12.4%</td><td>108.0%</td></tr>
-      <tr><td>6</td><td>3%</td><td>1/288</td><td>548枚</td><td>324枚</td><td>14.0%</td><td>112.1%</td></tr>
+      <tr><td>1</td><td>35%</td><td>1/363</td><td>451枚</td><td>281枚</td><td>9.8%</td><td>98.5%</td></tr>
+      <tr><td>2</td><td>30%</td><td>1/360</td><td>455枚</td><td>283枚</td><td>10.0%</td><td>99.0%</td></tr>
+      <tr><td>3</td><td>20%</td><td>1/344</td><td>469枚</td><td>288枚</td><td>10.4%</td><td>101.4%</td></tr>
+      <tr><td>4</td><td>8%</td><td>1/328</td><td>493枚</td><td>295枚</td><td>11.8%</td><td>104.3%</td></tr>
+      <tr><td>5</td><td>4%</td><td>1/305</td><td>527枚</td><td>316枚</td><td>13.2%</td><td>108.8%</td></tr>
+      <tr><td>6</td><td>3%</td><td>1/290</td><td>568枚</td><td>335枚</td><td>15.1%</td><td>112.9%</td></tr>
     </table>
     <p class="note">初当たり＝通常時からのAT突入（引き戻し除く）。通常時は50枚で約37G回り、AT純増約2.87枚/G（差枚管理）、CZ成功率約40%。猫濃度は約1/90GでMAXになり、CZ突入の約46%は猫濃度抽選経由です（溜まり具合は数値表示されず、ゲージの色・濃さで示されます）。</p>
     <h3>設定判別の手がかり</h3>
     <table>
       <tr><th>設定</th><th>CZ突入率</th><th>天井割合</th><th>引き戻し率</th></tr>
-      <tr><td>1</td><td>1/214</td><td>10.4%</td><td>12.5%</td></tr>
-      <tr><td>2</td><td>1/210</td><td>9.9%</td><td>12.7%</td></tr>
-      <tr><td>3</td><td>1/191</td><td>8.2%</td><td>13.2%</td></tr>
-      <tr><td>4</td><td>1/177</td><td>7.0%</td><td>13.6%</td></tr>
-      <tr><td>5</td><td>1/159</td><td>5.4%</td><td>14.5%</td></tr>
-      <tr><td>6</td><td>1/147</td><td>4.5%</td><td>14.9%</td></tr>
+      <tr><td>1</td><td>1/212</td><td>10.1%</td><td>12.4%</td></tr>
+      <tr><td>2</td><td>1/209</td><td>9.7%</td><td>12.6%</td></tr>
+      <tr><td>3</td><td>1/191</td><td>8.2%</td><td>13.3%</td></tr>
+      <tr><td>4</td><td>1/177</td><td>7.2%</td><td>13.5%</td></tr>
+      <tr><td>5</td><td>1/159</td><td>5.4%</td><td>14.3%</td></tr>
+      <tr><td>6</td><td>1/147</td><td>4.5%</td><td>14.7%</td></tr>
     </table>
     <p class="note">天井割合＝初当たりのうち天井到達による割合。AT終了画面のケーキの個数も弱い示唆になります（多いほど高設定寄り。分布が重なるため1回では特定できません）。</p>
     <table>
@@ -1093,7 +1100,7 @@ html.density-l .hist{font-size:15px}
       <tr><td>ティーカップ揃い</td><td>1/48</td><td>5枚</td><td>CZ抽選（中）</td></tr>
       <tr><td>カニ（左リール）</td><td>1/45</td><td>2枚</td><td>CZ抽選（強）</td></tr>
       <tr><td>オムライス揃い</td><td>1/110</td><td>8枚</td><td>CZ抽選（最強）＋AT直撃4%</td></tr>
-      <tr><td>たまおね揃い</td><td>1/4096</td><td>8枚</td><td>AT＋ケーキタイム確定</td></tr>
+      <tr><td>たまおね揃い</td><td>1/4096</td><td>8枚</td><td>AT＋ケーキタイム確定、45%でロングフリーズ（約1/13,300）</td></tr>
     </table>
     <p class="note">リールは21コマ配列×3本（配列・位相はリールごとに別）で、停止時は最大4コマの引き込み制御が働きます。ケーキ・むーちゃんは各リール5個・間隔5コマ以内の配置でどこで押しても4コマ以内に揃い、ティーカップ・オムライス・たまおね・左カニは4コマで届かない場合のみ例外スベリ（金色に光る強い引き込み）で必ず揃えます。ハズレ時は偶然の揃い・左カニを回避する停止制御、AT中ケーキは押し順ナビ通りで8枚・順番間違いでは揃わず2枚＋ペナルティ10Gです。内部抽選は配列と独立しているため、上記の確率・払い出しは配列化前と完全に同じです。</p>
     <h3>CZ抽選率（通常時・設定3換算）</h3>
@@ -1114,9 +1121,9 @@ html.density-l .hist{font-size:15px}
       <tr><td>設定3</td><td>34%</td><td>32%</td><td>21%</td><td>9%</td><td>4%</td></tr>
       <tr><td>設定6</td><td>20%</td><td>30%</td><td>26%</td><td>16%</td><td>8%</td></tr>
     </table>
-    <p class="note">継続率はAT突入時に決定し、そのAT中は固定。AT突入時に決まるオーラ色（青→緑→橙→赤→虹、そのAT中は固定でセット継続では抽選し直しません）で継続率帯を示唆します（下の演出期待度参照）。ATは差枚管理型で、セット開始時に「あと○枚」（55枚52%／85枚28%／135枚14%／210枚6%）が抽選されます。上乗せ：カニで+30枚/+60枚、ティーカップで+30枚、オムライスはケーキタイム25%／+60枚約56%／なし約19%（ケーキタイムは8G、ケーキ揃いで+15枚）。ケーキタイム中はカニ・ティーカップ・たまおねの上乗せなし（ケーキ+15枚・オムライス+60枚のみ）。</p>
+    <p class="note">継続率はAT突入時に決定し、そのAT中は固定（ロングフリーズ時は85%下限で、92%振り分け時は92%）。AT突入時に決まるオーラ色（青→緑→橙→赤→虹、そのAT中は固定でセット継続では抽選し直しません）で継続率帯を示唆します（下の演出期待度参照）。ATは差枚管理型で、セット開始時に「あと○枚」（55枚52%／85枚28%／135枚14%／210枚6%）が抽選されます。上乗せ：カニで+30枚/+60枚、ティーカップで+30枚、オムライスはケーキタイム25%／+60枚約56%／なし約19%（ケーキタイムは8G、ケーキ揃いで+15枚）。ケーキタイム中はカニ・ティーカップ・たまおねの上乗せなし（ケーキ+15枚・オムライス+60枚のみ）。</p>
     <h3>演出期待度（シミュレーション実測）</h3>
-    <p class="note">演出は内部抽選結果に連動して振り分けられます。確定・虹は本当に確定した時だけ出現し、強演出でも外れ、弱演出からも逆転します。下表は設定3・200万Gの演出ディレクター込みシミュレーション実測値です（設定により数%前後します）。差枚管理化・猫濃度導入後も、機械割・初当たり・AT期待枚数は従来水準を維持しています。</p>
+    <p class="note">演出は内部抽選結果に連動して振り分けられます。確定・虹は本当に確定した時だけ出現し、強演出でも外れ、弱演出からも逆転します。下表は設定3・200万Gの演出ディレクター込みシミュレーション実測値です（設定により数%前後します）。ロングフリーズ刷新後の機械割・初当たり・AT平均は上のスペック表の再測定値を参照してください。</p>
     <table>
       <tr><th>演出</th><th>期待度</th><th>備考</th></tr>
       <tr><td>通常時・強演出（大カットイン＋赤フラッシュ）</td><td>約51%</td><td>CZ／AT期待度</td></tr>
@@ -1130,7 +1137,7 @@ html.density-l .hist{font-size:15px}
       <tr><td>AT中・強演出／弱演出</td><td>約55%／約5%</td><td>上乗せ／ケーキタイム期待度</td></tr>
       <tr><td>引き戻し中・強演出／弱演出</td><td>約47%／約6%</td><td>CZ／AT期待度</td></tr>
       <tr><td>お給仕バトル なし／青オーラ／赤オーラ</td><td>約57%／68%／91%</td><td>セット継続期待度</td></tr>
-      <tr><td>AT突入時オーラ 青／緑／橙／赤／虹（AT中固定）</td><td>継続率 約60%／67%／74%／87%／92%</td><td>継続率帯の示唆（虹は92%帯のみ）</td></tr>
+      <tr><td>AT突入時オーラ 青／緑／橙／赤／虹（AT中固定）</td><td>継続率 約60%／67%／74%／87%／92%</td><td>継続率帯の示唆（虹は92%帯のみ。フリーズATは対象外で赤固定、92%時のみ虹あり）</td></tr>
       <tr><td>終了画面・集合画面</td><td>出現率 設定1・2で1%／3・4で3%／5・6で8%</td><td>高設定示唆・確定ではない</td></tr>
     </table>
     <p class="note">CZ最終G単体の成功率は約4%です（CZ成功の多くは最終Gより前に決まります）。そのためPUSHボタンの赤・虹は出現自体がまれで、色が強いほど期待度が上がる設計にしています。</p>
@@ -1181,7 +1188,7 @@ html.density-l .hist{font-size:15px}
 "use strict";
 /* バージョン表示 (ページ最下部)。反映のたびに公開版キャッシュ番号
    (sw.js の CACHE_NAME) と揃えて、ここだけ更新する。 */
-var APP_VERSION="v43";
+var APP_VERSION="v44";
 document.getElementById("appVersion").textContent=APP_VERSION;
 /* symbols: hand-drawn SVG + fan-art images (same motifs as the A-type machine) */
 var SYM = {
@@ -1204,14 +1211,17 @@ var SYM = {
    Real-machine寄せ仕様: 中段1ライン・3枚掛け、ATは差枚管理型
    (あと○枚 + 枚数上乗せ), 通常時は猫濃度MAX（200pt）で猫濃度CZ抽選,
    天井900G (残りG数は表示しない), 有利区間4,000G, コンプリート19,000枚.
-   Measured (40M games/setting, correct push order; re-measured
-   2026-12-12 after fixing AT final-game payout accounting so AT
-   mean/median/max include the last game's payout, avg ~8枚):
-   payout 96.9/97.4/100.4/103.0/108.0/112.1%, distribution-weighted
-   ~99.1%, first hit 1/365..1/288, CZ entry 1/214..1/147, AT mean
-   429..548, median 267..324, >1000枚 8.7..14.0%, AT net ~2.87枚/G,
+   Measured (20M games/setting, correct push order; re-measured
+   2026-12-13 after the C案 long-freeze rework: tama-entry AT freezes
+   45% for +100枚 initial diff and an 85% continuation floor):
+   payout 98.5/99.0/101.4/104.3/108.8/112.9%, distribution-weighted
+   ~100.5%, first hit 1/363..1/290, CZ entry 1/212..1/147, AT mean
+   451..568, median 281..335, >1000枚 9.8..15.1%, AT net ~2.87枚/G,
    cycle reached ~1/90 normal games with ~46% of CZ entries via the
-   cycle lottery. Setting 1 vs 2 AT gap is only ~2枚 in AT mean. */
+   cycle lottery. Freeze ~1/13,300 games at setting 1 (rarer at high
+   settings as AT games take a larger share), freeze-AT mean ~1,080..
+   1,149枚, median ~816..894, <300枚 ~4..7%, ~6.7..7.3 sets.
+   Setting 1 vs 2 AT gap is only ~4枚 in AT mean. */
 
 /* role probabilities (normal / CZ / pullback) */
 var P_REPLAY = 1/9.5, P_CAKE = 1/7.2, P_TEA = 1/48, P_CRAB = 1/45,
@@ -1232,6 +1242,16 @@ var PULLBACK_GAMES = 20;
 var YURI_MAX = 4000;          /* advantageous-section game cap */
 var COMPLETE_DIFF = 19000;    /* advantageous-section diff cap (complete) */
 var TOKKA_GAMES = 8;          /* cake-time length */
+/* ロングフリーズ (C案 2026-12-13): たまおね揃いでのAT突入時
+   (通常時・CZ中・おかわり中・おかわり経由CZ中) に45%で発生し、
+   ケーキタイム8G確定に加えて初期「あと○枚」+100枚と継続率85%
+   下限 (92%振り分け時は92%) が付く。オムライス直撃・AT中の
+   たまおねでは抽選しない。有利区間上限 (コンプリート／4,000G) と
+   同ゲームで重なる場合は対象外。抽選は演出用乱数ではなく
+   コア側 (step) で引く。 */
+var FREEZE_P = 0.45;
+var FREEZE_CONT_MIN = 0.85;
+var FREEZE_BONUS_DIFF = 100;
 
 /* per-setting parameters.
    czScale multiplies the role-based CZ-entry lottery in normal play;
@@ -1702,7 +1722,7 @@ function newState(setting){
     totalGames: 0, normalGames: 0, czCount: 0, czWin: 0, atCount: 0,
     firstHitCount: 0, ceilingCount: 0, pullbackWin: 0, completeCount: 0,
     totalIn: 0, totalOut: 0, maxATDiff: 0, cycleCount: 0, czNormalCount: 0, pullbackChanceCount: 0, atEndCount: 0, atDiffTotal: 0,
-    czInterrupted: 0, pullbackInterrupted: 0
+    czInterrupted: 0, pullbackInterrupted: 0, freezeCount: 0
   };
 }
 
@@ -1737,6 +1757,24 @@ function startAT(s, rng, ev, entry){
   if (entry === "pullback") s.pullbackWin++;
   s.sinceAT = 0;
   ev.atStart = entry;
+}
+/* たまおね揃いでのAT突入時にだけロングフリーズを抽選する。
+   pay はこのゲームの払い出しで、有利区間上限 (コンプリート／
+   4,000G) と同ゲームで重なる場合は抽選自体を行わない
+   (上限判定は払い出し加算後に step 末尾で行われるため、ここでは
+   加算後の区間差枚で先に判定する)。当選時は初期「あと○枚」に
+   +100枚し、継続率に85%の下限を掛ける (92%はそのまま)。
+   ケーキタイム8Gは呼び出し側で従来通り付く。 */
+function drawFreeze(s, rng, ev, role, pay){
+  if (role !== "tama" || !ev.atStart) return;
+  if (s.yuriGames >= YURI_MAX) return;
+  if (s.yuriDiff + pay >= COMPLETE_DIFF) return;
+  if (rng() >= FREEZE_P) return;
+  ev.freeze = true;
+  s.freezeCount = (s.freezeCount || 0) + 1;
+  s.atLeftDiff += FREEZE_BONUS_DIFF;
+  ev.atStartDiff = s.atLeftDiff;
+  if (s.contRate < FREEZE_CONT_MIN) s.contRate = FREEZE_CONT_MIN;
 }
 function endYuri(s, ev, reason){
   ev.yuriEnd = reason;            /* "at-end" | "cap4000" | "complete" */
@@ -1791,6 +1829,7 @@ function step(s, rng){
     if (s.points >= CYCLE_PT){ s.points -= CYCLE_PT; ev.cycle = true; s.cycleCount++; }
     if (role === "tama"){
       startAT(s, rng, ev, "tama"); s.tokkaLeft = TOKKA_GAMES; ev.tokkaStart = true;
+      drawFreeze(s, rng, ev, role, pay);
     } else if (s.sinceAT >= CEILING){
       ev.ceiling = true; startAT(s, rng, ev, "ceiling");
     } else if (role === "omu" && rng() < DIRECT_AT_OMU){
@@ -1811,7 +1850,8 @@ function step(s, rng){
       /* CZ中のたまおね揃いも通常時・おかわり中と同じくAT＋ケーキタイム確定
          (2026-12-13 修正: 以前は startAT が tokkaLeft を0に戻すだけで、
          CZ経由だけケーキタイムが付かなかった)。 */
-      if (role === "tama"){ s.tokkaLeft = TOKKA_GAMES; ev.tokkaStart = true; }
+      if (role === "tama"){ s.tokkaLeft = TOKKA_GAMES; ev.tokkaStart = true;
+        drawFreeze(s, rng, ev, role, pay); }
     } else if (s.czLeft <= 0){
       s.mode = "normal"; ev.czFail = true;
       /* おかわり経由CZの失敗は引き戻し失敗そのもの。通常CZの失敗と違い
@@ -1862,6 +1902,7 @@ function step(s, rng){
     s.pullLeft--;
     if (role === "tama"){
       startAT(s, rng, ev, "pullback"); s.tokkaLeft = TOKKA_GAMES; ev.tokkaStart = true;
+      drawFreeze(s, rng, ev, role, pay);
     } else if (PULLBACK_DIRECT[role] && rng() < PULLBACK_DIRECT[role]){
       startAT(s, rng, ev, "pullback");
     } else {
@@ -2134,6 +2175,14 @@ function seStrong(){ if(!AC)return; var t=AC.currentTime;
   tone(740,t,0.28,"sawtooth",0.055,null,1480); tone(1109,t+0.1,0.3,"sawtooth",0.05,null,2217);
   noiseHit(t+0.05,0.14,0.1,3200); }
 function seWeak(){ if(!AC)return; tone(988,AC.currentTime,0.14,"sine",0.07); }
+/* フリーズのロック衝撃音: 低音の衝撃＋金属音。その後は暗転明けの
+   確定音まで無音の静寂を保つ。 */
+function seFreezeLock(){ if(!AC)return; var t=AC.currentTime;
+  tone(72,t,0.55,"sine",0.5,null,34);
+  noiseHit(t,0.22,0.3,160);
+  noiseHit(t,0.16,0.16,5400);
+  tone(2489,t,0.22,"square",0.05); tone(3729,t+0.02,0.18,"sine",0.045);
+  tone(1244,t+0.01,0.3,"triangle",0.08,null,622); }
 function seRenzoku(stage){ if(!AC)return; var t=AC.currentTime;
   tone(659+stage*180,t,0.2,"triangle",0.12); tone(988+stage*180,t+0.12,0.24,"triangle",0.12); }
 function sePseudo(){ if(!audio())return; var t=AC.currentTime;
@@ -2630,7 +2679,7 @@ function sanitizeStateObj(obj,setting){
   ["totalGames","normalGames","czCount","czWin","atCount","firstHitCount",
    "ceilingCount","pullbackWin","completeCount","totalIn","totalOut",
    "maxATDiff","cycleCount","czNormalCount","pullbackChanceCount",
-   "atEndCount","atDiffTotal","czInterrupted","pullbackInterrupted"
+   "atEndCount","atDiffTotal","czInterrupted","pullbackInterrupted","freezeCount"
   ].forEach(function(k){ clampNum(k,0,100000000,true); });
   /* セーブ本体側もpending側と同等に意味的正規化する (v43) */
   if(out.mode!=="cz") out.czFromPullback=false;
@@ -3256,6 +3305,8 @@ function setCabinetLed(cls){
 }
 function renderRenzoku(){
   var el=$("renzoku");
+  /* フリーズゲームは連続演出のドットも出さない (期待度演出なし) */
+  if(currentEv&&currentEv._freeze){ el.className="renzoku"; el.innerHTML=""; return; }
   if(!renzoku){ el.className="renzoku"; el.innerHTML=""; return; }
   var html="<span>連続演出</span>";
   for(var i=1;i<=3;i++){
@@ -3599,7 +3650,7 @@ function setBubbleLevel(level,mode){
    補う (s.tokkaLeft/s.sinceAT は抽選前の値なので結果は漏れない)。 */
 function clearBubbleForSpin(modeBefore){
   var el=$("bubble");
-  var exp=/\bexp[123]\b|\bfreeze-line\b/.test(el.className);
+  var exp=/\bexp[123]\b|\bfreeze-hidden\b/.test(el.className);
   var wantKind=desiredBubbleKind(modeBefore,s.tokkaLeft,s.sinceAT);
   if(el.textContent&&!exp&&
      bubbleKindOf(el.textContent,modeBefore)===wantKind&&
@@ -3675,25 +3726,37 @@ function placePres(el,inStrip){
 }
 function setFreezeShow(on){
   $("freezeLayer").classList.toggle("show",!!on);
-  if(!on) $("bubble").classList.remove("freeze-line");
 }
-/* ===== ロングフリーズ演出 (実機寄り) =====
-   流れ: リール回転 → 揃った瞬間にリールロック風に静止＋無音の
-   「溜め」 → 長めの暗転・無音 → 虹色「フリーズ」 → 「確定」＋
-   確定音 → 『Re,bloom*』開始。確率・恩恵・抽選には一切触れず、
-   演出の見せ方だけを実機に寄せる。オート/高速時は全体を短縮
-   するが、溜めと暗転の無音は残す。
-   無音のため、流れていたMV/BGMはロック時点で止める (確定後に
-   プレミア曲が最初から始まる)。 */
+/* フリーズ演出の見た目を通常へ戻す (解放・リセット・演出開始時)。 */
+function clearFreezeVisuals(){
+  var cab=document.querySelector(".cabinet");
+  if(cab) cab.classList.remove("freeze-sink","freeze-dark");
+  var bub=$("bubble"); if(bub) bub.classList.remove("freeze-hidden");
+  $("freezeBig").textContent=""; $("freezeSmall").textContent="";
+  setFreezeShow(false);
+}
+function freezeLampsOff(){
+  document.querySelectorAll(".lamp").forEach(function(el){
+    el.classList.remove("on-pink","on-gold","on-cyan"); });
+}
+/* ===== ロングフリーズ演出 (C案・実機寄り) =====
+   液晶に「フリーズ」「確定」の文字は出さない。レバーONで期待度
+   演出・カットインなしに普通に回転開始し、0.65秒で全リール
+   たまおねロック＋低音衝撃音・金属音・リール窓フラッシュ・LED
+   消灯・強バイブ・BGM/MV即停止、吹き出し「…！？」。ロック静止＋
+   無音の間に筐体が沈み、筐体暗転 (液晶真っ黒、筐体25%明るさ、
+   LED・ボタン消灯、リール図柄だけ faint、文字・吹き出しなし) へ。
+   暗転明けに白→虹フラッシュ・確定音・虹LED・強バイブ・モチーフ
+   バーストと同時に『Re,bloom*』開始を指示し、少し遅れて吹き出し
+   「えええ！？やばいやばい…！」、その後ATロゴ告知 (finishGame の
+   初期あと○枚・ケーキタイム確定・赤オーラ) へ進む。MV読み込みに
+   解放感を依存させず、AT進行はMV待ちで止めない。
+   尺は手動約10.5秒・オート約8.5秒・高速約6.5秒 (ATロゴ告知まで。
+   高速でも暗転の静寂は残す)。 */
 function freezeShowTiming(){
-  var short=presShort();
-  /* 通常尺は実機のロングフリーズ級: 溜め (lock 4.5秒) ＋暗転
-     (dark 5.0秒) で、回転開始から虹色「フリーズ」表示まで
-     約10.2秒引っ張る。
-     オート/高速時は短縮するが、溜めと暗転の無音は残す。 */
-  return short
-    ? {spin:350,lock:1800,dark:2400,freezeText:700,confirm:950}
-    : {spin:650,lock:4500,dark:5000,freezeText:1400,confirm:1600};
+  if(fast) return {spin:650,lock:1500,dark:2800,flash:200,bubble:250,logo:900};
+  if(auto) return {spin:650,lock:2300,dark:3900,flash:200,bubble:300,logo:950};
+  return {spin:650,lock:2850,dark:4700,flash:200,bubble:300,logo:1400};
 }
 /* リールを揃い図柄で静止させる (リールロック)。停止ボタンの
    判定・払い出しには触れない表示専用の静止。 */
@@ -3709,7 +3772,7 @@ function lockReelsTo(syms){
   $("payline").className="payline win";
   updateStopButtons();
 }
-/* 溜めの無音: BGMを切り、流れていたMVも止めて液晶をステージに
+/* ロック時点の無音: BGMを切り、流れていたMVも止めて液晶をステージに
    戻す (暗転は液晶全面で見せる)。MVの再生位置保存には触れない
    (mvStopPlayback は保存位置を消さない)。 */
 function freezeSilence(){
@@ -3717,11 +3780,10 @@ function freezeSilence(){
   if(typeof mv!=="undefined"&&mv&&(mv.visible||mv.sceneKey||mv.pendingKey))
     mvStopPlayback();
 }
-/* フリーズ演出タイムライン。opts: {small, onLock, onPremiere} */
-/* フリーズ演出タイムラインは非表示中は進めない (2026-12-13 修正:
-   以前はタブを離れても暗転→確定→MV開始まで裏で進んでいた)。
-   各ステップを残り時間付きキューで持ち、非表示で止めて復帰時に
-   続きから再開する。 */
+/* フリーズ演出タイムライン。opts: {onLock, onRelease, onDone}。
+   非表示中は進めない (2026-12-13 修正: 以前はタブを離れても
+   暗転→解放→MV開始まで裏で進んでいた)。各ステップを残り時間付き
+   キューで持ち、非表示で止めて復帰時に続きから再開する。 */
 var freezeShowQueue=[], freezeShowTimer=null, freezeShowDeadline=0,
     freezeShowGen=0, freezeShowCurGen=0;
 function freezeShowScheduleNext(){
@@ -3747,6 +3809,7 @@ function resumeFreezeShow(){ freezeShowScheduleNext(); }
 function cancelFreezeShow(){
   freezeShowGen++; freezeShowQueue=[];
   clearTimeout(freezeShowTimer); freezeShowTimer=null;
+  clearFreezeVisuals();
 }
 function runFreezeShow(opts){
   var tm=freezeShowTiming();
@@ -3755,52 +3818,62 @@ function runFreezeShow(opts){
   freezeShowQueue=[
     {delay:tm.spin,fn:function(){ if(opts.onLock) opts.onLock(); }},
     {delay:tm.lock,fn:function(){
+      /* 筐体暗転: 液晶真っ黒・筐体25%明るさ・LED/ボタン消灯。
+         文字・吹き出しは出さず、リール図柄だけ faint に見える。 */
       placePres($("freezeLayer"),false); /* 暗転は液晶全面 */
       $("freezeBig").textContent=""; $("freezeSmall").textContent="";
       setFreezeShow(true);
+      var cab=document.querySelector(".cabinet");
+      cab.classList.remove("freeze-sink"); cab.classList.add("freeze-dark");
+      setCabinetLed(""); freezeLampsOff();
+      var bub=$("bubble"); bub.textContent=""; bub.className="bubble freeze-hidden";
     }},
     {delay:tm.dark,fn:function(){
-      $("freezeBig").textContent="フリーズ";
-      $("freezeSmall").textContent="";
-      /* 暗転の静寂を最後まで保ち、虹色「フリーズ」が出る瞬間に
-         黒画面の上へ驚きのセリフを差し込む (確定表示まで残す)。 */
-      setBubble("えええ！？やばいやばい、フリーズだよ！？",3);
-      $("bubble").classList.add("freeze-line");
+      /* 暗転明けの解放: 白フラッシュ・確定音・虹LED・強バイブ・
+         モチーフバーストと同時にプレミア曲の開始を指示する。 */
+      clearFreezeVisuals();
+      flash("");
+      seConfirm(); vibrate([90,50,90,50,200]); setCabinetLed("led-rainbow");
+      setMood("smile"); motifReact(3);
+      if(opts.onRelease) opts.onRelease();
     }},
-    {delay:tm.freezeText,fn:function(){
-      $("freezeBig").textContent="確定";
-      $("freezeSmall").textContent=opts.small||"さくふぁみラッシュ確定！";
-      seConfirm(); vibrate([70,60,70,60,160]); setCabinetLed("led-rainbow");
+    {delay:tm.flash,fn:function(){ flash("rainbow"); }},
+    {delay:tm.bubble,fn:function(){
+      setBubble("えええ！？やばいやばい…！",3);
     }},
-    {delay:tm.confirm,fn:function(){
-      setFreezeShow(false);
-      if(opts.onPremiere) opts.onPremiere();
-    }}
+    {delay:tm.logo,fn:function(){ if(opts.onDone) opts.onDone(); }}
   ];
   freezeShowScheduleNext();
 }
 /* フリーズ演出の開始 (通常開始と、再読込で進行中ゲームを復元した場合で
-   共通)。復元時は演出を頭から流し直すが、抽選結果は保存済みのものを使う。 */
+   共通)。復元時は演出を頭から流し直すが、抽選結果は保存済みのものを使う。
+   新仕様のフリーズはたまおね揃いのみなので全リールたまおねでロックする
+   (旧版で保存された直撃フリーズの復元時だけ、その役の図柄でロックする)。 */
 function startFreezeShow(ev){
   var freezeSyms=ROLE_SYMS[ev.role]||["L","L","L"];
   runFreezeShow({
-    small:ev.role==="tama"?"たまおね出現！さくふぁみラッシュ＋ケーキタイム確定":"さくふぁみラッシュ確定！",
     onLock:function(){
       lockReelsTo(freezeSyms);
-      freezeSilence(); /* 溜め: 静止＋無音 (流れていた曲も止める) */
-      setMood("surprise"); motifReact(3);
-      setBubble(ev.role==="tama"?"たまおね…！？":"…！？",3);
-      setCabinetLed("");
-      vibrate(25);
+      freezeSilence(); /* BGM/MV即停止。以後は暗転明けまで無音 */
+      seFreezeLock(); reelGlow(); /* 衝撃音・金属音・リール窓フラッシュ */
+      setCabinetLed(""); freezeLampsOff();
+      vibrate([90,50,140]);
+      setMood("surprise");
+      setBubble("…！？",3);
+      var cab=document.querySelector(".cabinet");
+      cab.classList.add("freeze-sink"); /* ロック静止の間に筐体が沈む */
       writePending();
     },
-    onPremiere:function(){
-      freezeActive=false;
-      mvPremiere(); /* Re,bloom* を0秒から。AT終了後もおかわり〜おかわり経由CZまで継続 (MV OFFでもラッチだけ立てる) */
+    onRelease:function(){
+      mvPremiere(); /* Re,bloom* を0秒から開始指示。AT終了後もおかわり〜おかわり経由CZまで継続 (MV OFFでもラッチだけ立てる)。読み込み待ちでAT進行は止めない */
       if(!mv.on&&!mvPlaying()) setBgmDuck(1);
+      writePending();
+    },
+    onDone:function(){
+      freezeActive=false;
       updateStopButtons();
       writePending();
-      setTimeout(preFinish,presShort()?200:420);
+      setTimeout(preFinish,(auto||fast)?200:420);
     }
   });
 }
@@ -4507,12 +4580,17 @@ function startGame(){
     sinceAT:s.sinceAT,points:s.points};
   pendingPrePayload=publicSnapshotPayload(); /* 開示前の表示・データ表示機用 */
   var ev=step(s,gameRng);
+  var isFreeze=!!ev.freeze; /* ロングフリーズはコア抽選 (たまおねAT突入時45%) */
   /* 示唆演出はレバー時点で固定してpendingへ保存する
      (2026-12-13 修正: 結果開示前に再読込するとオーラ・終了画面
      示唆・ジャッジ色等を抽選し直せた)。疑似連判定は renzoku.pseudo
      として既にpendingへ保存される。 */
   if(ev.atStart)
-    ev._auraColor=pickDistPres(AURA_PRES[String(s.contRate)]||AURA_PRES["0.65"],presRng);
+    /* フリーズATのオーラは赤固定 (継続率92%の時だけ虹抽選あり。
+       解析タブのオーラ期待度表はフリーズAT対象外) */
+    ev._auraColor=isFreeze
+      ? ((s.contRate>=0.92&&presRng()<0.15)?"rainbow":"red")
+      : pickDistPres(AURA_PRES[String(s.contRate)]||AURA_PRES["0.65"],presRng);
   if(ev.atEnd){
     var bandPre=s.setting<=1?0:(s.setting<=3?1:2);
     ev._endSug={cakes:cakeSuggestion(),
@@ -4547,7 +4625,11 @@ function startGame(){
   }
   /* --- tier演出 (skipped while a 連続演出 is running) --- */
   currentTier="none";
-  if(!renzoku){
+  /* フリーズゲームは期待度演出・カットインなしで普通に回転開始する */
+  if(isFreeze){
+    /* tier演出・連続演出の見た目は出さない (連続演出の内部段階は
+       finishGame でAT突入として終了する) */
+  } else if(!renzoku){
     var outcome=null, table=null;
     if(modeBefore==="normal"||modeBefore==="pullback"){
       outcome=isHit(ev); table=TIER_PRES[modeBefore];
@@ -4576,7 +4658,7 @@ function startGame(){
     if(renzoku.stage>=3){ setBubble("最終G…お願い！",2); motifReact(2); flash("gold"); }
   }
   /* rare-role演出: cut-in + flash + layered SE (role is already decided) */
-  if(ev.role==="omu"||ev.role==="crab"||ev.role==="tea"){
+  if(!isFreeze&&(ev.role==="omu"||ev.role==="crab"||ev.role==="tea")){
     var rareLevel=ev.role==="tea"?1:2;
     if(currentTier!=="strong"&&currentTier!=="confirm"){
       showCutin(ev.role,ev.role==="omu"?"オムライス！":ev.role==="crab"?"カニ！":"ティーカップ！",
@@ -4590,31 +4672,34 @@ function startGame(){
   }
   /* 猫濃度MAX吹き出しはCZ成立時も出す: 不成立時だけ出すと、吹き出しが
      出た時点でCZ不成立が確定してしまう (2026-12-13 修正)。 */
-  if(ev.cycle&&currentTier==="none"&&!renzoku){
+  if(!isFreeze&&ev.cycle&&currentTier==="none"&&!renzoku){
     setBubble("猫濃度MAX…抽選中！",1); motifReact(1); flash("");
   }
-  if(modeBefore==="cz"&&czFinal){ setBubble("最終G…PUSHでジャッジだよ！",2); motifReact(2); }
-  if(zoneApproachBefore&&!renzoku&&currentTier==="none"&&!ev.cycle&&
+  if(!isFreeze&&modeBefore==="cz"&&czFinal){ setBubble("最終G…PUSHでジャッジだよ！",2); motifReact(2); }
+  if(!isFreeze&&zoneApproachBefore&&!renzoku&&currentTier==="none"&&!ev.cycle&&
      ev.role!=="omu"&&ev.role!=="crab"&&ev.role!=="tea"&&presRng()<0.5){
     setBubble("ん？ゾーン近づいてきたかも…",1);
   }
-  /* --- long freeze (プレミア): AT突入ゲームだけ ---
-     たまおね揃いはAT突入時 (通常時・CZ成功・おかわり中) のみフリーズ。
-     AT中のたまおね揃いはケーキタイム+100枚だけで、フリーズも
-     プレミアも発生しない (2026-12-12 修正。以前はAT中でも
-     「AT確定」フリーズ→プレミアが出ていた)。直撃ATは30%でフリーズ。 */
-  var freeze=(ev.role==="tama"&&!!ev.atStart)||(ev.atStart==="direct"&&presRng()<0.3);
+  /* --- long freeze (プレミア): コア抽選済み (ev.freeze) の時だけ ---
+     たまおね揃いでのAT突入時 (通常時・CZ中・おかわり中・おかわり
+     経由CZ中) に45%で発生し、初期+100枚・継続率85%下限が付く。
+     オムライス直撃ATでは発生せず通常ステージ曲で開始し、AT中の
+     たまおね揃いはケーキタイム+100枚のみで抽選もない。 */
+  var freeze=isFreeze;
   ev._freeze=freeze;
+  if(freeze){ $("cutin").className="cutin"; renderRenzoku(); }
   refreshDisplay(); updateStopButtons();
   if(freeze){
     freezeActive=true;
     updateStopButtons();
     /* 実機寄りロングフリーズ (runFreezeShow 共通タイムライン):
-       回転 → 揃いでリールロック静止＋無音の溜め → 長めの暗転・
-       無音 → 虹色「フリーズ」→「確定」＋確定音 → 『Re,bloom*』
-       開始。リールはロックで揃い表示になるため停止操作は不要で、
-       プレミア開始後にそのまま結果処理 (preFinish) へ進む。
-       確率・恩恵・払い出しは従来通り。 */
+       普通に回転開始 → 0.65秒で全リールたまおねロック＋衝撃音・
+       LED消灯・BGM/MV即停止 → ロック静止＋無音、筐体が沈む →
+       筐体暗転・無音 → 暗転明けに虹フラッシュ・確定音・虹LEDと
+       同時に『Re,bloom*』開始指示 → ATロゴ告知。液晶に
+       「フリーズ」「確定」の文字は出さない。リールはロックで
+       揃い表示になるため停止操作は不要で、告知後にそのまま
+       結果処理 (preFinish) へ進む。 */
     startFreezeShow(ev);
   } else if(auto){
     scheduleAutoStops(effFast()?240:520);
@@ -5051,7 +5136,9 @@ function finishGame(){
   } else if(ev.atStart){
     var entryName={cz:"お給仕チャンス成功！",ceiling:"天井到達！",direct:"オムライス直撃！",
       tama:"たまおね出現！",pullback:"引き戻し成功！"}[ev.atStart]||"";
-    auraColor=ev._auraColor||pickDistPres(AURA_PRES[String(s.contRate)]||AURA_PRES["0.65"],presRng);
+    auraColor=ev._auraColor||(ev.freeze
+      ? ((s.contRate>=0.92&&presRng()<0.15)?"rainbow":"red")
+      : pickDistPres(AURA_PRES[String(s.contRate)]||AURA_PRES["0.65"],presRng));
     showOverlay("さくふぁみラッシュ確定！",
       entryName+"　初期 あと"+ev.atStartDiff+"枚　"+AURA_NAME[auraColor]+"（継続率示唆）"+
       (tokkaLive?"　ケーキタイム確定！":""),true,presShort()?1300:2200);
@@ -5678,7 +5765,7 @@ function normalizePendingEv(ev){
     if(ev[k]!==undefined) ev[k]=clampFinite(ev[k],0,1000000,0);
   });
   ["czStart","czWin","czFail","cycle","cycleWin","tokkaStart","tokkaEnd",
-   "pullbackFail","_freeze","_czFinal","_penalty","_mispush",
+   "pullbackFail","freeze","_freeze","_czFinal","_penalty","_mispush",
    "_mispushChecked","_gaSent"].forEach(function(k){
     if(ev[k]!==undefined) ev[k]=!!ev[k];
   });
@@ -9030,13 +9117,23 @@ $("simRun").addEventListener("click",function(){
   var sel=$("simSetting").value, games=+$("simGames").value;
   var setting=sel==="rand"?settingFromU(Math.random()):+sel;
   var st=newState(setting);
+  /* シミュレータ専用の乱数列 (mulberry32)。環境によっては
+     Math.random の列に偏りが出るため、抽選の質を安定させる。
+     今日の設定・ゲーム側の抽選列とは独立。 */
+  var simRngState=(Math.random()*4294967296)>>>0;
+  function simRng(){
+    simRngState=(simRngState+0x6D2B79F5)>>>0;
+    var tt=simRngState; tt=Math.imul(tt^tt>>>15,tt|1);
+    tt^=tt+Math.imul(tt^tt>>>7,tt|61);
+    return ((tt^tt>>>14)>>>0)/4294967296;
+  }
   var atDiffs=[], atNet=0, atGames=0, over=0, czNormal=0, cycleHits=0, done=0;
   var btn=this; btn.disabled=true;
   $("simOut").innerHTML="<p class='note'>実行中… 0%</p>";
   function chunk(){
     var n=Math.min(50000,games-done);
     for(var i=0;i<n;i++){
-      var ev=step(st,Math.random);
+      var ev=step(st,simRng);
       if(ev.atEnd){ atDiffs.push(ev.atEnd.diff); atNet+=ev.atEnd.diff; atGames+=ev.atEnd.games;
         if(ev.atEnd.diff>1000) over++; }
       if(ev.czStart&&!ev.czFromPullback) czNormal++;
@@ -9063,6 +9160,7 @@ $("simRun").addEventListener("click",function(){
       ["1000枚超",atDiffs.length?(over/atDiffs.length*100).toFixed(1)+"%":"—"],
       ["最大獲得",st.maxATDiff+"枚"],
       ["天井割合",st.firstHitCount?(st.ceilingCount/st.firstHitCount*100).toFixed(1)+"%":"—"],
+      ["フリーズ",(st.freezeCount||0)+"回"+(st.freezeCount?"（1/"+Math.round(games/st.freezeCount)+"G）":"")],
       ["コンプリート",st.completeCount+"回"]
     ];
     $("simOut").innerHTML="<table>"+rows.map(function(r){

@@ -1,36 +1,82 @@
-const SW_VERSION="v50";
+const SW_VERSION="v51";
 /* キャッシュ名はデプロイ (スコープ) ごとに分ける: 同名ゲームの別
    デプロイ (同一オリジン別パス) とキャッシュを共有・削除し合わない。
-   ルート配置 (397-slot.github.io) は従来名のまま。 */
+   ルート配置 (397-slot.github.io) は従来名のまま。
+   CACHE_NAME は "sakuna-sumasuro-pwa-v51" (非ルートは @スコープ付き)。
+   本体表示版 APP_VERSION・README と揃えること。 */
 const SCOPE_PATH=new URL(self.registration.scope).pathname;
-const SCOPE_SUFFIX=SCOPE_PATH==="/"?"":"@"+encodeURIComponent(SCOPE_PATH);
+const SCOPE_SUFFIX=SCOPE_PATH==="/"?"" :"@"+encodeURIComponent(SCOPE_PATH);
 const CACHE_NAME="sakuna-sumasuro-pwa-"+SW_VERSION+SCOPE_SUFFIX;
 const STAGING_NAME=CACHE_NAME+"-installing";
-const ASSETS=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
+/* "./" と "./index.html" の二重保存を避ける (v51)。文書要求は
+   どちらも "./index.html" キーで返す */
+const ASSETS=["./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png"];
 const ASSET_PATHS=ASSETS.map(a=>new URL(a,self.registration.scope).pathname);
-/* 自キャッシュだけを検索する (v50): caches.match の全キャッシュ横断
-   検索だと、非ルート配置で残った旧キャッシュが旧版を返し続ける。 */
-function ownMatch(key){
-  return caches.open(CACHE_NAME).then(c=>c.match(key));
+/* 自キャッシュだけを検索する。caches.open は空キャッシュを復活
+   させるため、存在確認してから開く (v51) */
+async function ownMatch(key){
+  if(!(await caches.has(CACHE_NAME)))return undefined;
+  const c=await caches.open(CACHE_NAME);
+  return c.match(key);
+}
+async function validateAsset(a,res){
+  /* soft-404・想定外コンテンツを保存しない (v51) */
+  const type=(res.headers.get("content-type")||"").toLowerCase();
+  if(a==="./index.html"){
+    if(type&&type.indexOf("text/html")<0)throw new Error("install: index not html");
+    const text=await res.clone().text();
+    if(text.indexOf('id="appVersion"')<0)throw new Error("install: index marker missing");
+    const m=/APP_VERSION="(v\d+)"/.exec(text);
+    /* sw.jsだけ先行アップロードされた場合、旧index.htmlを新
+       キャッシュへ固定しない。index.html が揃うまで install を
+       失敗させ、次回更新確認で再試行させる (同時コミット必須) */
+    if(!m||m[1]!==SW_VERSION)throw new Error("install: index version mismatch "+(m?m[1]:"?")+" vs "+SW_VERSION);
+  }else if(a==="./manifest.webmanifest"){
+    const text=await res.clone().text();
+    JSON.parse(text); /* 壊れていれば例外 */
+  }else if(a.endsWith(".png")){
+    const buf=new Uint8Array(await res.clone().arrayBuffer());
+    if(buf.length<8||buf[0]!==0x89||buf[1]!==0x50||buf[2]!==0x4e||buf[3]!==0x47)
+      throw new Error("install: icon not png "+a);
+  }
 }
 self.addEventListener("install",e=>{
-  /* HTTPキャッシュの旧index.htmlを新キャッシュへ保存しないよう、
-     全アセットを cache:"reload" でネットワークから取得する。
-     取得は一時キャッシュへ staging し、全件成功してから本キャッシュ
-     へ移す。同版SW再インストールが失敗しても、動作中の同版
-     キャッシュを消さない (v50)。 */
+  /* 全アセットを cache:"reload" で取得し、検証が全件通ってから
+     本キャッシュへ移す。取得・検証の失敗では動作中キャッシュに
+     触れない。コピー途中の失敗では旧内容へ巻き戻す (v51) */
   e.waitUntil((async()=>{
+    const fetched=await Promise.all(ASSETS.map(async a=>{
+      const res=await fetch(new Request(new URL(a,self.registration.scope),{cache:"reload"}));
+      if(!res.ok||res.status===206)throw new Error("install fetch failed: "+a+" "+res.status);
+      await validateAsset(a,res);
+      return [a,res];
+    }));
     const staging=await caches.open(STAGING_NAME);
     try{
-      await Promise.all(ASSETS.map(async a=>{
-        const res=await fetch(new Request(new URL(a,self.registration.scope),{cache:"reload"}));
-        if(!res.ok||res.status===206)throw new Error("install fetch failed: "+a+" "+res.status);
-        await staging.put(a,res);
-      }));
-      const cache=await caches.open(CACHE_NAME);
+      for(const [a,res] of fetched)await staging.put(a,res.clone());
       for(const a of ASSETS){
-        const hit=await staging.match(a);
-        if(hit)await cache.put(a,hit);
+        if(!(await staging.match(a)))throw new Error("install staging incomplete: "+a);
+      }
+      const cache=await caches.open(CACHE_NAME);
+      const backup={};
+      for(const a of ASSETS){
+        const old=await cache.match(a);
+        backup[a]=old?old.clone():null;
+      }
+      try{
+        for(const a of ASSETS){
+          const hit=await staging.match(a);
+          await cache.put(a,hit.clone());
+        }
+      }catch(err){
+        /* 部分上書きを旧内容へ巻き戻す */
+        for(const a of ASSETS){
+          try{
+            if(backup[a])await cache.put(a,backup[a]);
+            else await cache.delete(a);
+          }catch(_){}
+        }
+        throw err;
       }
     }finally{
       await caches.delete(STAGING_NAME).catch(()=>{});
@@ -39,86 +85,88 @@ self.addEventListener("install",e=>{
   })());
 });
 self.addEventListener("activate",e=>{
-  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>{
-    if(k===CACHE_NAME)return false;
-    /* 自デプロイの旧版だけを消す: 版付き命名 + 自スコープ接尾辞に
-       一致するもののみ (staging残骸含む)。同名別デプロイ・他ゲーム
-       には触れない。非ルート配置で接尾辞なしの旧キャッシュが残って
-       も、fetch は自キャッシュ限定なので旧版は返らない。 */
-    const m=/^sakuna-sumasuro-pwa-v\d+(@[^@]+)?(-installing)?$/.exec(k);
-    if(!m)return false;
-    return (m[1]||"")===SCOPE_SUFFIX;
-  }).map(k=>caches.delete(k)))).then(()=>self.clients.claim()).then(()=>
-    /* ページ側の同版バナー抑制用に自版を通知する */
-    self.clients.matchAll({type:"window"}).then(cs=>
-      cs.forEach(c=>c.postMessage({type:"sakuna-sw-version",version:SW_VERSION})))
-  ));
+  e.waitUntil((async()=>{
+    const keys=await caches.keys();
+    /* 自デプロイの旧版だけを消す。接尾辞なし旧命名は、非ルート
+       配置ではルート側デプロイのものと区別できないため触れない
+       (fetch は自キャッシュ限定なので旧版は返らない)。
+       削除失敗で claim・版通知を止めない (v51) */
+    await Promise.allSettled(keys.filter(k=>{
+      if(k===CACHE_NAME)return false;
+      const m=/^sakuna-sumasuro-pwa-v\d+(@[^@]+)?(-installing)?$/.exec(k);
+      if(!m)return false;
+      return (m[1]||"")===SCOPE_SUFFIX;
+    }).map(k=>caches.delete(k)));
+    await self.clients.claim().catch(()=>{});
+    const cs=await self.clients.matchAll({type:"window"}).catch(()=>[]);
+    cs.forEach(c=>c.postMessage({type:"sakuna-sw-version",version:SW_VERSION}));
+  })());
 });
 self.addEventListener("message",e=>{
   if(e.data&&e.data.type==="sakuna-sw-version?"&&e.source)
-    e.source.postMessage({type:"sakuna-sw-version",version:SW_VERSION});
+    e.source.postMessage({type:"sakuna-sw-version",version:SW_VERSION,id:e.data.id});
 });
+function offlineGuide(){
+  /* 空キャッシュのオフライン時はエラー画面でなく案内を出す (v51) */
+  const html="<!doctype html><html lang=\"ja\"><head><meta charset=\"utf-8\">"+
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"+
+    "<title>結城さくな スロット</title></head>"+
+    "<body style=\"font-family:sans-serif;background:#171126;color:#f3eafd;padding:24px;line-height:1.7\">"+
+    "<h1 style=\"font-size:18px\">オフラインのため読み込めませんでした</h1>"+
+    "<p>オンラインに接続してから、もう一度開いてください。一度オンラインで開くと、次回からはオフラインでも遊べます。</p>"+
+    "<p><button onclick=\"location.reload()\" style=\"padding:10px 20px;border-radius:999px;border:0;background:#ffb7d5;color:#3a1024;font-weight:700\">再読み込み</button></p>"+
+    "</body></html>";
+  return new Response(html,{status:200,headers:{"content-type":"text/html; charset=utf-8"}});
+}
 self.addEventListener("fetch",e=>{
   if(e.request.method!=="GET")return;
   const url=new URL(e.request.url);
   const isDoc=url.pathname===SCOPE_PATH||url.pathname===SCOPE_PATH+"index.html";
-  // サイト更新の事前確認fetchはネットワーク必須 (ヘッダ/専用パス/
-  // 非ナビゲーションの更新確認クエリ)。キャッシュに当たって
-  // オフラインでも成功判定にならないよう素のfetch結果を返す。
-  // ただし更新確認クエリ付きURLへの通常遷移 (ブックマーク等) は
-  // オフライン時に本体文書へフォールバックする (v50)。
   if(e.request.headers.get("x-sakuna-update-check")||url.pathname.endsWith("__sakuna_update_check__")){
     e.respondWith(fetch(e.request,{cache:"no-store"}));
     return;
   }
   if(url.searchParams.has("sakuna-update-check")){
     if(e.request.mode==="navigate"&&isDoc){
-      e.respondWith(fetch(e.request,{cache:"no-store"}).catch(()=>ownMatch("./index.html")));
+      e.respondWith(fetch(e.request,{cache:"no-store"})
+        .catch(async()=>(await ownMatch("./index.html"))||offlineGuide()));
     }else{
       e.respondWith(fetch(e.request,{cache:"no-store"}));
     }
     return;
   }
-  // YouTube等のクロスオリジンはキャッシュせず素通し（MV埋め込みはオンライン必須）
   if(url.origin!==self.location.origin)return;
-  // ogp.png はX等のカード取得先。実行時キャッシュ対象外とし、
-  // 常にネットワークから返す (差し替えが即反映される)。
   if(url.pathname===SCOPE_PATH+"ogp.png")return;
   if(isDoc){
-    /* アプリ本体だけ ignoreSearch 相当 (クエリ付きブックマークでも
-       オフラインで開ける)。保存は正規キーへだけ行う。検索は
-       自キャッシュ限定 (v50)。 */
-    e.respondWith(ownMatch("./index.html").then(hit=>{
+    e.respondWith((async()=>{
+      const hit=await ownMatch("./index.html");
       if(hit)return hit;
-      return fetch(e.request).then(res=>{
-        if(res.ok&&res.status!==206){
+      try{
+        const res=await fetch(e.request);
+        if(res.ok&&res.status!==206&&(await caches.has(CACHE_NAME))){
           const copy=res.clone();
           e.waitUntil(caches.open(CACHE_NAME).then(c=>c.put("./index.html",copy)).catch(()=>{}));
         }
         return res;
-      });
-    }).catch(err=>{
-      if(e.request.mode==="navigate")return ownMatch("./index.html");
-      throw err;
-    }));
+      }catch(err){
+        if(e.request.mode==="navigate")return offlineGuide();
+        throw err;
+      }
+    })());
     return;
   }
-  /* 本体以外は既知アセットだけキャッシュ対象。クエリ付き要求は
-     キャッシュバスティングを効かせるため正規キーで返さず
-     ネットワークへ素通しし、保存もしない (v50)。 */
   if(url.search)return;
   const assetIdx=ASSET_PATHS.indexOf(url.pathname);
   if(assetIdx<0)return;
   const key=ASSETS[assetIdx];
-  e.respondWith(ownMatch(key).then(hit=>{
+  e.respondWith((async()=>{
+    const hit=await ownMatch(key);
     if(hit)return hit;
-    return fetch(e.request).then(res=>{
-      // 異常応答(404/500等)や206 Partial Contentはキャッシュに保存しない。
-      if(res.ok&&res.status!==206){
-        const copy=res.clone();
-        e.waitUntil(caches.open(CACHE_NAME).then(c=>c.put(key,copy)).catch(()=>{}));
-      }
-      return res;
-    });
-  }));
+    const res=await fetch(e.request);
+    if(res.ok&&res.status!==206&&(await caches.has(CACHE_NAME))){
+      const copy=res.clone();
+      e.waitUntil(caches.open(CACHE_NAME).then(c=>c.put(key,copy)).catch(()=>{}));
+    }
+    return res;
+  })());
 });

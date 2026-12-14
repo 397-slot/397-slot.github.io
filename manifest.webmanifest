@@ -3,10 +3,11 @@
   "short_name": "さくなスロット",
   "description": "結城さくな非公式ファンスロット（無料コイン、換金なし）",
   "lang": "ja",
+  "id": ".",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#171126",
   "theme_color": "#f7a8c4",
   "icons": [

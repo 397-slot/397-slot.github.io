@@ -6,7 +6,7 @@
 <script>
 (function () {
   "use strict";
-  /* GA4 (v54): データ表示機 (view-data) では即returnし、ページビュー
+  /* GA4 (v55): データ表示機 (view-data) では即returnし、ページビュー
      二重計測と表示機側キューflushを止める (本体クローン除去との
      二重防御)。gtag.js は動的読込し、読込失敗・ハング時は
      タイムアウトで loading を解除してオンライン復帰・再表示・
@@ -717,6 +717,17 @@ html.view-data .iosautodialog{display:none}
   margin-top:9px;min-height:22px;font-size:13.5px;font-weight:700;color:#ffe9f3;text-align:center;
   text-shadow:0 1px 4px rgba(0,0,0,.6);position:relative;
 }
+/* 壊れた進行中データ案内の「閉じる」(v55): その案内が出ている時だけ
+   メッセージ行の右に小さく出す。通常メッセージでは hidden のまま */
+.msgrow{display:flex;align-items:center;gap:8px}
+.msgrow .msgline{flex:1 1 auto;min-width:0}
+.msgclosebtn{
+  flex:none;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--panel2);color:var(--page-fg);
+  font-size:12px;font-weight:800;padding:5px 13px;min-height:34px;
+}
+.msgclosebtn[hidden]{display:none}
+.msgclosebtn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 /* CREDIT補充は手動のみ (2026-12-12): CREDIT不足時は自動補充せず、
    この案内と補充ボタンを出して止まる。オート中も同様に停止する。 */
 .refillnotice{
@@ -1287,7 +1298,7 @@ html.density-l .hist{font-size:15px}
 <!-- 筐体の外側: ゲーム用ボタン・案内・表示サイズの下部バー -->
 <div class="gamebar" role="group" aria-label="ゲーム設定">
   <div class="multitabnotice" id="multiTabNotice" role="alert" aria-hidden="true" hidden><span><strong>別タブでも開いています。</strong>使わないタブを閉じてください（オート停止・進行切替の原因）</span></div>
-  <div class="msgline" id="msg" role="status" aria-live="polite">MAX BET → レバーでスタート（レバーだけでも回ります）</div>
+  <div class="msgrow"><div class="msgline" id="msg" role="status" aria-live="polite">MAX BET → レバーでスタート（レバーだけでも回ります）</div><button class="msgclosebtn" id="msgCloseBtn" type="button" hidden aria-label="進行中ゲームの保存データが壊れていた案内を閉じる">閉じる</button></div>
   <div class="refillnotice" id="refillNotice" role="alert" hidden>
     <span>CREDIT不足です。CREDITを補充してください</span>
     <button class="refillgo" id="refillBtn2" type="button">CREDIT補充 +1000</button>
@@ -1565,7 +1576,7 @@ html.density-l .hist{font-size:15px}
    変わった時はそれらも再アップロードする (ogp.png は sw.js の
    キャッシュ対象外だが、X等のカード取得先なので差し替え時は
    アップロードが必須)。
-   v54公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v53分も
+   v55公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v54分も
    未反映なら併せて実施する。公開反映はAuauaの指示があるまで行わない):
    【更新バナー版不明経路】版取得の3秒タイムアウト・worker null・
    postMessage例外で markUpdate(null) へ落ち、同版抑制とリロード
@@ -1666,15 +1677,16 @@ html.density-l .hist{font-size:15px}
    favicon相対URLが親基準になり更新バナーも成立しないため、READMEへ
    明記し、可能なら絶対パス化・リダイレクト前提を案内する。バナー
    再読込記録 (sessionStorage) にも配置スコープを付ける。
-   README・表示版・PKG版・SW版・キャッシュ番号を v54 に揃え、反映時は
+   README・表示版・PKG版・SW版・キャッシュ番号を v55 に揃え、反映時は
    index.html + sw.js + manifest.webmanifest を同じコミットで
    アップロードする。ogp.png・アイコンは変更時のみ再アップロード。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v54";
+var APP_VERSION="v55";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v55",date:"2026-12-21",text:"進行中ゲームの保存データが壊れていたときの案内を閉じられるようになりました"},
   {v:"v54",date:"2026-12-21",text:"バージョン表示をタップすると更新履歴が見られるようになりました"},
   {v:"v53",date:"2026-12-15",text:"MVの音声まわりや画面表示などの不具合を修正し、安定性を改善しました"},
   {v:"v52",date:"2026-12-14",text:"オートプレイやデータ表示機まわりの不具合を修正しました"},
@@ -3735,22 +3747,152 @@ function rememberSaveBase(storedPayload){
   lastKnownSaveFps=fps;
 }
 var pendingSaveFailed=false;
+/* 壊れた進行中データ案内の「閉じる」(v55): 案内が出ている時だけ
+   メッセージ行の近くに閉じるボタンを出し、押すと文言とボタンを
+   消す。閉じても壊れた原本・バックアップは削除せず、RNG引き継ぎ・
+   上書き保護など既存の破損対策は変えない。同じ壊れたデータでは
+   再読込しても再表示しないよう、原文そのものではなく長さ+ハッシュ
+   の指紋だけを確認済みとして保存する (保存できない環境でも
+   セッション内では消えたままにする)。別の壊れたデータが見つかれば
+   指紋が変わるので改めて案内とボタンを出す。 */
+var CORRUPT_PENDING_DISMISS_KEY=
+  "sakuna-sumasuro-pending-corrupt-dismissed"+KEY_SCOPE;
+var corruptPendingDismissedSession={};
+var corruptPendingLastFp=null; /* 直近に見つかった壊れた進行中データの指紋 */
+var corruptPendingNoticeFp=null; /* 案内+閉じるボタンを出している指紋 */
+var restoredCorruptPendingFp=null; /* restoredMsg がこの案内のときの指紋 */
+var restoredCorruptPendingText=null;
+function corruptPendingFingerprint(raw){
+  var s=String(raw==null?"":raw);
+  var h1=0x811c9dc5,h2=5381;
+  for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i);
+    h1^=c; h1=Math.imul(h1,0x01000193);
+    h2=((h2<<5)+h2+c)|0; }
+  return s.length+":"+(h1>>>0).toString(16)+":"+(h2>>>0).toString(16);
+}
+function corruptPendingDismissedList(){
+  try{
+    var v=JSON.parse(
+      localStorage.getItem(CORRUPT_PENDING_DISMISS_KEY)||"[]");
+    return Array.isArray(v)
+      ? v.filter(function(x){ return typeof x==="string"; }) : [];
+  }catch(e){ return []; }
+}
+function corruptPendingDismissed(fp){
+  return !!fp&&(!!corruptPendingDismissedSession[fp]||
+    corruptPendingDismissedList().indexOf(fp)>=0);
+}
+function rememberCorruptPendingDismissed(fp){
+  if(!fp) return;
+  corruptPendingDismissedSession[fp]=true;
+  try{
+    var list=corruptPendingDismissedList()
+      .filter(function(x){ return x!==fp; });
+    list.push(fp);
+    if(list.length>64) list=list.slice(list.length-64);
+    localStorage.setItem(CORRUPT_PENDING_DISMISS_KEY,
+      JSON.stringify(list));
+  }catch(e){ /* 保存できない環境ではセッション内保持で代替する */ }
+}
+function corruptPendingWarnSuppressed(){
+  /* 閉じた壊れた進行中データだけが理由の保存警告は出さない。
+     セーブ本体破損・保存失敗など他の理由があればそちらで出す */
+  return !!(typeof corruptPendingFound!=="undefined"&&
+    corruptPendingFound&&corruptPendingLastFp&&
+    corruptPendingDismissed(corruptPendingLastFp));
+}
+function syncMsgCloseBtn(){
+  var b=document.getElementById("msgCloseBtn");
+  if(b) b.hidden=!corruptPendingNoticeFp||
+    (typeof VIEW_DATA!=="undefined"&&VIEW_DATA);
+}
+function hideCorruptPendingNoticeBtn(){
+  if(!corruptPendingNoticeFp){ syncMsgCloseBtn(); return; }
+  corruptPendingNoticeFp=null;
+  syncMsgCloseBtn();
+  if(typeof queueFitRecalc==="function") queueFitRecalc();
+}
+function showCorruptPendingNotice(raw){
+  var fp=corruptPendingFingerprint(raw);
+  corruptPendingLastFp=fp;
+  if((typeof VIEW_DATA!=="undefined"&&VIEW_DATA)||
+     corruptPendingDismissed(fp)){
+    if(corruptPendingNoticeFp===fp){
+      corruptPendingNoticeFp=null; syncMsgCloseBtn(); setMsg("");
+    }
+    if(typeof refreshSaveWarn==="function") refreshSaveWarn();
+    return false;
+  }
+  corruptPendingNoticeFp=fp;
+  corruptPendingMsgShownRaw=raw;
+  setMsg(corruptPendingMsg(),true);
+  syncMsgCloseBtn();
+  if(typeof queueFitRecalc==="function") queueFitRecalc();
+  return true;
+}
+function dismissCorruptPendingNotice(){
+  if(typeof VIEW_DATA!=="undefined"&&VIEW_DATA) return;
+  var fp=corruptPendingNoticeFp||corruptPendingLastFp;
+  if(!fp) return;
+  rememberCorruptPendingDismissed(fp);
+  corruptPendingNoticeFp=null;
+  syncMsgCloseBtn();
+  /* 文言だけ消す。壊れた原本・バックアップは削除しない */
+  setMsg("");
+  if(typeof refreshSaveWarn==="function") refreshSaveWarn();
+  if(typeof queueFitRecalc==="function") queueFitRecalc();
+  var cab=document.querySelector(".cabinet");
+  if(cab){ try{ cab.focus({preventScroll:true}); }
+    catch(e){ try{ cab.focus(); }catch(e2){} } }
+}
+(function(){
+  var b=document.getElementById("msgCloseBtn");
+  if(b) b.addEventListener("click",dismissCorruptPendingNotice);
+  syncMsgCloseBtn();
+})();
+function setRestoredCorruptPendingMsg(raw){
+  restoredCorruptPendingFp=corruptPendingFingerprint(raw);
+  restoredMsg=corruptPendingMsg();
+  restoredCorruptPendingText=restoredMsg;
+}
+function showRestoredMsg(){
+  if(restoredMsg&&restoredCorruptPendingFp&&
+     restoredMsg===restoredCorruptPendingText){
+    if(corruptPendingDismissed(restoredCorruptPendingFp)){
+      /* 閉じた案内を初期表示 (restoredMsg) で復活させない */
+      if(corruptPendingNoticeFp===restoredCorruptPendingFp){
+        corruptPendingNoticeFp=null; syncMsgCloseBtn(); setMsg("");
+      }
+      if(typeof refreshSaveWarn==="function") refreshSaveWarn();
+      return;
+    }
+    corruptPendingLastFp=restoredCorruptPendingFp;
+    corruptPendingNoticeFp=restoredCorruptPendingFp;
+    setMsg(restoredMsg,true);
+    syncMsgCloseBtn();
+    if(typeof queueFitRecalc==="function") queueFitRecalc();
+    return;
+  }
+  if(restoredMsg) setMsg(restoredMsg);
+}
 function refreshSaveWarn(){
+  var pendingWarn=(typeof corruptPendingFound!=="undefined"&&
+      !!corruptPendingFound)&&!corruptPendingWarnSuppressed();
   var show=(typeof saveFailed!=="undefined"&&!!saveFailed)||
     (typeof settingWriteFailed!=="undefined"&&!!settingWriteFailed)||
     (typeof corruptSaveFound!=="undefined"&&!!corruptSaveFound)||
-    (typeof corruptPendingFound!=="undefined"&&!!corruptPendingFound)||
+    pendingWarn||
     !!pendingSaveFailed;
   var w=document.getElementById("saveWarn");
   if(w){
     /* 状態に合った文面 (v50): バックアップが消えた後も
        「保持しています」と言わない */
     var text="保存に失敗しました。容量不足の可能性があります。";
-    if(corruptSaveFound||corruptPendingFound){
+    if(corruptSaveFound||pendingWarn){
       var kept=(corruptSaveFound
           ?(corruptBackupOk&&(!corruptSaveRawSeen||
              corruptBackupContains(SAVE_BACKUP_KEY,corruptSaveRawSeen))):true)&&
-               (corruptPendingFound
+               (pendingWarn
           ?(corruptPendingBackupOk&&(!corruptPendingRawSeen||
              corruptBackupContains(PENDING_BACKUP_KEY,corruptPendingRawSeen))):true);
       text=kept
@@ -5305,7 +5447,12 @@ function motifReact(level){
   armMotifReactTimer(level>=3?1400:1050); /* 非表示中は残りで保留 */
 }
 var lastGamebarH=0, msgFitQueued=false;
-function setMsg(text){
+function setMsg(text,keepCorruptPendingNotice){
+  /* 通常メッセージに置き換わったら閉じるボタンも消す (v55)。
+     壊れた進行中データ案内そのものを出す時だけ keep を立てる */
+  if(!keepCorruptPendingNotice&&
+     typeof hideCorruptPendingNoticeBtn==="function")
+    hideCorruptPendingNoticeBtn();
   $("msg").textContent=text;
   /* メッセージの折り返しで下部バーの高さが変わったらフィット倍率を
      合わせ直す (2026-12-13 修正)。高さが変わった時だけ再計算する。 */
@@ -7660,11 +7807,21 @@ function corruptPendingMsg(){
     "抽選列の位置は可能な範囲で引き継ぎます";
 }
 function noteCorruptPending(raw){
+  /* バックアップ処理内の refreshSaveWarn でも閉じた案内の警告を
+     出さないよう、先に指紋を記録する (v55) */
+  corruptPendingLastFp=corruptPendingFingerprint(raw);
   backupCorruptPending(raw);
-  if(!VIEW_DATA&&corruptPendingMsgShownRaw!==raw){
-    corruptPendingMsgShownRaw=raw;
-    setMsg(corruptPendingMsg());
+  if(VIEW_DATA) return;
+  if(corruptPendingDismissed(corruptPendingLastFp)){
+    if(corruptPendingNoticeFp===corruptPendingLastFp){
+      corruptPendingNoticeFp=null; syncMsgCloseBtn(); setMsg("");
+    }
+    refreshSaveWarn();
+    return;
   }
+  if(corruptPendingMsgShownRaw!==raw)
+    showCorruptPendingNotice(raw);
+  else refreshSaveWarn();
 }
 function pendingRawCorrupt(raw){
   if(!raw) return false;
@@ -7746,7 +7903,7 @@ function schedulePendingRestoreRetry(){
 function activateRestoredPending(){
   renderHistory(); refreshDisplay(); updateStopButtons();
   applyDisp(pendingDisp);
-  if(restoredMsg) setMsg(restoredMsg);
+  showRestoredMsg();
   var pk=(typeof pendingSceneKey==="function")?pendingSceneKey():null;
   if(pk&&typeof mvPlay==="function") mvPlay(pk,false,undefined,true);
   else if(typeof mvSyncForMode==="function") mvSyncForMode();
@@ -8628,14 +8785,14 @@ function restorePending(){
       var salvagedRng=salvagePendingRng(raw);
       if(salvagedRng!==null) rngState=salvagedRng;
     }
-    restoredMsg=corruptPendingMsg();
+    setRestoredCorruptPendingMsg(raw);
     return false;
   }
   if(!d||typeof d!=="object"||d.v!==1){
     noteCorruptPending(raw);
     if(d&&typeof d.rngState==="number"&&isFinite(d.rngState))
       rngState=d.rngState>>>0;
-    restoredMsg=corruptPendingMsg();
+    setRestoredCorruptPendingMsg(raw);
     return false;
   }
   if(pendingOwnerBlocks(d)){ schedulePendingRestoreRetry(); return false; }
@@ -8653,7 +8810,7 @@ function restorePending(){
     return false;
   }
   if(!pendingKeysValid(d,p)){
-    noteCorruptPending(raw); restoredMsg=corruptPendingMsg(); return false;
+    noteCorruptPending(raw); setRestoredCorruptPendingMsg(raw); return false;
   }
   /* 複製直後、presence分離前に両タブが採用する窓を閉じる (v52):
      同一TAB_ID・別instance・保存直後のpendingは少し待ってから
@@ -14268,6 +14425,15 @@ window.addEventListener("storage",function(e){
     return;
   }
   if(e.key==="sakuna-sumasuro-reset-disarm"+KEY_SCOPE){ disarmResetButtons(true); return; }
+  if(e.key===CORRUPT_PENDING_DISMISS_KEY){
+    /* 別タブで閉じられた同じ案内はこのタブでも消す (v55) */
+    if(!VIEW_DATA&&corruptPendingNoticeFp&&
+       corruptPendingDismissed(corruptPendingNoticeFp)){
+      corruptPendingNoticeFp=null; syncMsgCloseBtn(); setMsg("");
+    }
+    refreshSaveWarn();
+    return;
+  }
   if(e.key===SNAPSHOT_KEY&&VIEW_DATA&&e.newValue){
     try{ var snapMsg=JSON.parse(e.newValue);
       if(snapMsg.payload) applySnapshot(snapMsg.payload);
@@ -14408,7 +14574,7 @@ function openDataPopout(){
     if(bubbleClone){ bubbleClone.className="bubble"; bubbleClone.textContent=""; }
     var noticeClone=clone.querySelector("#multiTabNotice");
     if(noticeClone){ noticeClone.hidden=true; noticeClone.setAttribute("aria-hidden","true"); }
-    ["#iosAutoDialog","#mvTapPrompt","#refillNotice"].forEach(function(sel){
+    ["#iosAutoDialog","#mvTapPrompt","#refillNotice","#msgCloseBtn"].forEach(function(sel){
       var el=clone.querySelector(sel); if(el) el.hidden=true;
     });
     /* 失敗バー・確認状態の残留を持ち込まない (v50) */
@@ -14900,7 +15066,7 @@ refreshDisplay(); updateStopButtons();
 if(restoredPending) applyDisp(pendingDisp); /* 開始時点の表示に戻す */
 else showRestoredEndOverlay(); /* AT終了画面示唆を再読込でも残す (v46) */
 refreshSaveWarn();
-if(restoredMsg) setMsg(restoredMsg);
+showRestoredMsg();
 if(saveFailed&&!VIEW_DATA)
   setMsg("データの保存に失敗しました。リロードすると進行が消える場合があります");
 else if(settingWriteFailed&&!VIEW_DATA)
@@ -14948,7 +15114,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v54";
+  var PKG_VERSION = "v55";
   try {
     try {
       var u = new URL(location.href);

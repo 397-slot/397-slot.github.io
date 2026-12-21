@@ -6,7 +6,7 @@
 <script>
 (function () {
   "use strict";
-  /* GA4 (v53): データ表示機 (view-data) では即returnし、ページビュー
+  /* GA4 (v54): データ表示機 (view-data) では即returnし、ページビュー
      二重計測と表示機側キューflushを止める (本体クローン除去との
      二重防御)。gtag.js は動的読込し、読込失敗・ハング時は
      タイムアウトで loading を解除してオンライン復帰・再表示・
@@ -794,7 +794,45 @@ html.view-data .multitabnotice{display:none}
   font-size:14px;padding:10px 28px;min-height:44px}
 .siteupdate .note{margin:7px 0 0}
 html.view-data .siteupdate{display:none}
-.appversion{margin-top:12px;text-align:center;font-size:11px;color:var(--muted);letter-spacing:.05em}
+.appversion{margin-top:6px;text-align:center}
+.appversion-btn{background:none;border:0;font-size:11px;color:var(--muted);letter-spacing:.05em;
+  padding:10px 18px;min-height:40px;border-radius:8px;
+  text-decoration:underline dotted;text-underline-offset:3px}
+.appversion-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+/* アップデート履歴シート (v54): バージョン表示タップで開く。
+   iOSオート注意ダイアログと同じ型 (オーバーレイ+中央ボックス) */
+.historysheet{
+  position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(20,10,40,.58);
+}
+.historysheet[hidden]{display:none}
+.historysheet .box{
+  width:min(440px,calc(100vw - 40px));
+  max-height:calc(100dvh - 40px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  overflow-y:auto;background:var(--panel);color:var(--page-fg);
+  border:2px solid var(--pink);border-radius:18px;padding:20px 20px 18px;
+  box-shadow:0 18px 48px rgba(0,0,0,.55),0 0 22px rgba(255,111,165,.45);
+  animation:pop .3s cubic-bezier(.2,1.8,.4,1);
+}
+.historysheet .title{font-size:17px;font-weight:900;line-height:1.5;text-align:center;color:var(--page-fg);
+  position:sticky;top:-20px;background:var(--panel);padding:20px 0 10px;margin:-20px 0 0;z-index:1}
+.historylist{list-style:none;margin:14px 0 0;padding:0;text-align:left}
+.historylist li{padding:10px 2px;border-bottom:1px dashed var(--line)}
+.historylist li:first-child{padding-top:2px}
+.historylist li:last-child{border-bottom:0;padding-bottom:2px}
+.historyhead{display:flex;align-items:baseline;gap:10px}
+.historyver{font-weight:900;color:var(--pink);font-size:14px;letter-spacing:.03em}
+.historydate{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.historylist p{margin:3px 0 0;font-size:13.5px;line-height:1.65}
+.historyclose{
+  display:block;margin:16px auto 0;min-width:150px;min-height:48px;padding:11px 28px;
+  position:sticky;bottom:6px;z-index:1;
+  border-radius:999px;border:2px solid #ffb3cd;background:var(--pink);color:#fff;
+  font-size:16px;font-weight:900;box-shadow:0 3px 0 #a81e5e,0 0 14px rgba(255,111,165,.75);
+}
+.historyclose:active{transform:translateY(2px);box-shadow:0 1px 0 #a81e5e}
+.historyclose:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .mvdiag{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);margin:8px 0}
 .mvdiag-btns{display:flex;flex-wrap:wrap;gap:7px}
 .mvdiag-verdict{margin-top:9px;font-weight:800;font-size:13px;line-height:1.6}
@@ -1499,12 +1537,23 @@ html.density-l .hist{font-size:15px}
   <button class="chipbtn siteupdate-btn" id="siteUpdateBtn" type="button">サイト更新</button>
   <p class="note">最新版を読み直します（セーブデータは消えません）</p>
 </div>
-<div class="appversion" id="appVersion" aria-label="バージョン"></div>
+<div class="appversion"><button class="appversion-btn" id="appVersion" type="button" aria-haspopup="dialog" aria-controls="historySheet" title="アップデート履歴を見る"></button></div>
+<!-- アップデート履歴シート (v54): 最下部のバージョン表示タップで開く。
+     履歴の中身はスクリプト冒頭の UPDATE_HISTORY から描画する -->
+<div class="historysheet" id="historySheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="historySheetTitle">
+    <div class="title" id="historySheetTitle">アップデート履歴</div>
+    <ul class="historylist" id="historyList"></ul>
+    <button class="historyclose" id="historyCloseBtn" type="button">閉じる</button>
+  </div>
+</div>
 </div>
 <script>
 "use strict";
 /* バージョン表示 (ページ最下部)。反映のたびに公開版キャッシュ番号
-   (sw.js の CACHE_NAME) と揃えて、ここだけ更新する。
+   (sw.js の CACHE_NAME) と揃えて APP_VERSION を上げ、併せて
+   UPDATE_HISTORY の先頭へその版の履歴を1行追加する (v54〜の運用。
+   履歴シートはバージョン表示タップで開く)。
    公開版パッケージ更新手順 (README と一致させること。v46でずれを修正):
    本体 index.html を差し替える際は、公開版側の差し込みブロック
    <!-- GA4:BEGIN (sakuna-sumasuro-pwa) -->〜<!-- GA4:END -->、
@@ -1516,7 +1565,7 @@ html.density-l .hist{font-size:15px}
    変わった時はそれらも再アップロードする (ogp.png は sw.js の
    キャッシュ対象外だが、X等のカード取得先なので差し替え時は
    アップロードが必須)。
-   v53公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v52分も
+   v54公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v53分も
    未反映なら併せて実施する。公開反映はAuauaの指示があるまで行わない):
    【更新バナー版不明経路】版取得の3秒タイムアウト・worker null・
    postMessage例外で markUpdate(null) へ落ち、同版抑制とリロード
@@ -1617,11 +1666,77 @@ html.density-l .hist{font-size:15px}
    favicon相対URLが親基準になり更新バナーも成立しないため、READMEへ
    明記し、可能なら絶対パス化・リダイレクト前提を案内する。バナー
    再読込記録 (sessionStorage) にも配置スコープを付ける。
-   README・表示版・PKG版・SW版・キャッシュ番号を v53 に揃え、反映時は
+   README・表示版・PKG版・SW版・キャッシュ番号を v54 に揃え、反映時は
    index.html + sw.js + manifest.webmanifest を同じコミットで
-   アップロードする。ogp.png・アイコンは変更時のみ再アップロード。 */
-var APP_VERSION="v53";
-document.getElementById("appVersion").textContent=APP_VERSION;
+   アップロードする。ogp.png・アイコンは変更時のみ再アップロード。
+   【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
+   UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
+   (履歴シートに載るのはこの配列だけ)。 */
+var APP_VERSION="v54";
+/* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
+var UPDATE_HISTORY=[
+  {v:"v54",date:"2026-12-21",text:"バージョン表示をタップすると更新履歴が見られるようになりました"},
+  {v:"v53",date:"2026-12-15",text:"MVの音声まわりや画面表示などの不具合を修正し、安定性を改善しました"},
+  {v:"v52",date:"2026-12-14",text:"オートプレイやデータ表示機まわりの不具合を修正しました"},
+  {v:"v51",date:"2026-12-14",text:"オフライン時のMV再生や告知表示、セーブデータまわりを修正しました"},
+  {v:"v50",date:"2026-12-14",text:"MVの手動一時停止の判定や更新案内、セーブデータまわりを修正しました"},
+  {v:"v49",date:"2026-12-14",text:"複数タブで開いたときの挙動やMV、更新案内まわりを修正しました"},
+  {v:"v48",date:"2026-12-14",text:"新しいバージョンがあるときに案内を表示するようになりました"},
+  {v:"v47",date:"2026-12-14",text:"タブを複製したときの挙動や結果表示、セーブデータまわりを修正しました"},
+  {v:"v46",date:"2026-12-14",text:"特別な演出の特典が重複して付く不具合などを修正しました"},
+  {v:"v45",date:"2026-12-13",text:"特別な演出まわりの表示やセーブデータの不具合を修正しました"},
+  {v:"v44",date:"2026-12-13",text:"特別な演出を刷新し、バランスを調整しました"}
+];
+/* 履歴シートの開閉。キー操作ガード (後段の keydown) からも参照する */
+var historySheetOpen=function(){ return false; };
+var closeHistorySheet=function(){};
+(function(){
+  var btn=document.getElementById("appVersion");
+  var sheet=document.getElementById("historySheet");
+  var list=document.getElementById("historyList");
+  var closeBtn=document.getElementById("historyCloseBtn");
+  if(!btn) return;
+  btn.textContent=APP_VERSION;
+  btn.setAttribute("aria-label",
+    "バージョン "+APP_VERSION+"（タップでアップデート履歴）");
+  if(!sheet||!list||!closeBtn) return;
+  UPDATE_HISTORY.forEach(function(h){
+    var li=document.createElement("li");
+    var head=document.createElement("div");
+    head.className="historyhead";
+    var ver=document.createElement("span");
+    ver.className="historyver"; ver.textContent=h.v;
+    var date=document.createElement("span");
+    date.className="historydate"; date.textContent=h.date;
+    head.appendChild(ver); head.appendChild(date);
+    var body=document.createElement("p");
+    body.textContent=h.text;
+    li.appendChild(head); li.appendChild(body);
+    list.appendChild(li);
+  });
+  function focusEl(el){
+    try{ el.focus({preventScroll:true}); }
+    catch(e){ try{ el.focus(); }catch(e2){} }
+  }
+  function openSheet(){
+    sheet.hidden=false;
+    var box=sheet.querySelector(".box");
+    if(box) box.scrollTop=0;
+    focusEl(closeBtn);
+  }
+  closeHistorySheet=function(){
+    if(sheet.hidden) return;
+    sheet.hidden=true;
+    focusEl(btn);
+  };
+  historySheetOpen=function(){ return !sheet.hidden; };
+  btn.addEventListener("click",openSheet);
+  closeBtn.addEventListener("click",closeHistorySheet);
+  /* 背景 (オーバーレイ) タップでも閉じる */
+  sheet.addEventListener("click",function(e){
+    if(e.target===sheet) closeHistorySheet();
+  });
+})();
 /* 配置パス別スコープ (v52): 同一オリジンに複数配置 (テスト配置等)
    してもセーブ・pending・設定・リセット・presence・同期チャネルが
    混ざらないよう、非ルート配置では保存キー等へ配置パス接尾辞を
@@ -9532,6 +9647,30 @@ window.addEventListener("keydown",function(e){
      (e.code||"")==="Space"||e.key===" ")){
     e.preventDefault(); return;
   }
+  /* アップデート履歴シート表示中はゲーム用キーを裏で効かせない (v54)。
+     Escで閉じ、Tabは閉じるボタンへ閉じ込め、スクロールキーだけ通す。
+     Enter/Spaceは閉じるボタンの既定動作に任せる (長押し反復は冒頭で
+     抑止済み)。データ表示機でもシートは開けるので VIEW_DATA より前 */
+  if(historySheetOpen()&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+    var hkey=((e.key||"")+"").toLowerCase(), hcode=e.code||"";
+    if(hcode==="Tab"||hkey==="tab"){
+      e.preventDefault();
+      var hc=$("historyCloseBtn");
+      if(hc){ try{ hc.focus({preventScroll:true}); }
+        catch(err){ try{ hc.focus(); }catch(err2){} } }
+    } else if(hcode==="Escape"||hkey==="escape"){
+      e.preventDefault(); closeHistorySheet();
+    } else if(["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"]
+        .indexOf(hcode)>=0){
+      /* シート内スクロールを許可 */
+    } else if(hcode==="Enter"||hkey==="enter"||hcode==="Space"||
+        hkey===" "||hkey==="spacebar"){
+      if(!(e.target&&e.target.id==="historyCloseBtn")) e.preventDefault();
+    } else {
+      e.preventDefault();
+    }
+    return;
+  }
   if(VIEW_DATA) return; /* data window is display-only */
   /* iOSオート注意ダイアログ表示中は、ゲーム用キーを裏で効かせない
      (オート自体は止めない)。OKは Enter / Space / Esc でも閉じられる。
@@ -14809,7 +14948,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v53";
+  var PKG_VERSION = "v54";
   try {
     try {
       var u = new URL(location.href);

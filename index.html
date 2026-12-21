@@ -6,7 +6,7 @@
 <script>
 (function () {
   "use strict";
-  /* GA4 (v55): データ表示機 (view-data) では即returnし、ページビュー
+  /* GA4 (v56): データ表示機 (view-data) では即returnし、ページビュー
      二重計測と表示機側キューflushを止める (本体クローン除去との
      二重防御)。gtag.js は動的読込し、読込失敗・ハング時は
      タイムアウトで loading を解除してオンライン復帰・再表示・
@@ -848,6 +848,22 @@ html.view-data .siteupdate{display:none}
 .mvdiag-btns{display:flex;flex-wrap:wrap;gap:7px}
 .mvdiag-verdict{margin-top:9px;font-weight:800;font-size:13px;line-height:1.6}
 .mvdiag-log{margin:8px 0 0;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:9px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.55;white-space:pre-wrap;word-break:break-all;max-height:280px;overflow:auto}
+/* 破損バックアップ欄 (v57): データタブ下部。世代一覧+書き出し/読み込み/復元 */
+.corruptbackup{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);margin:8px 0}
+.corruptbackup .note{margin:4px 0}
+.corruptbackup-list{list-style:none;margin:8px 0;padding:0}
+.corruptbackup-list li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:13px;line-height:1.6}
+.corruptbackup-list li:last-child{border-bottom:0}
+.corruptbackup-kind{font-weight:900}
+.corruptbackup-meta{color:var(--muted);font-variant-numeric:tabular-nums}
+.corruptbackup-state{font-weight:800}
+.corruptbackup-state.ok{color:#7ee2a8}
+.corruptbackup-detail{flex:1 1 100%;color:var(--muted);font-size:12px}
+.corruptbackup-list .chipbtn{margin-left:auto;min-height:40px}
+.corruptbackup-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.corruptbackup-btns .chipbtn{min-height:40px}
+.corruptbackup-status{margin:8px 0 0;font-size:13px;font-weight:700;line-height:1.65}
+.corruptbackup-status:empty{display:none}
 
 /* compact: small windows / phones */
 @media (max-height:860px), (max-width:520px){
@@ -1353,7 +1369,20 @@ html.density-l .hist{font-size:15px}
     <canvas id="graph" width="640" height="300" role="img" aria-label="差枚グラフ"></canvas>
     <h3>AT履歴</h3>
     <ul class="hist" id="hist"><li><span>まだATに入っていません</span><span></span></li></ul>
-    <p class="note">CREDIT・差枚・総ゲーム数・CZ／AT回数・AT履歴・スランプグラフ・最大差枚と、進行中の状態（通常時G数・猫濃度・連続演出の段階・ATの残り枚数など）はこの端末に保存され、リロードしても続きから遊べます。回転中・ジャッジ中・フリーズ中のゲームも抽選結果ごと保存されるので、リロードしても同じゲームが同じ状態から再開し、抽選をやり直すことはできません。日付が変わると「本日のデータ」は区切られてリセットされ（CREDITは持ち越し）、設定も新しい日のものになります。ただしAT／CZ／おかわりチャンスの途中で日付が変わった場合（再読込した場合も含む）は進行を消さずそのまま継続し、通常時に戻った時点で区切られます（連続演出の途中で日付が変わった場合は区切られて連続演出は消えます）。設定はこの端末（ブラウザ）ごとに日替わりで、その日初めて開いた時に抽選して決まります（同じ日はリロード・データリセット・再訪でも変わらず、翌日に開くと抽選し直されます）。設定値は表示されません。配分はホール寄りで低設定が中心です（解析タブ参照）。このデータ表示は筐体の下のバーにある「データ表示機」ボタンで同じ画面内に開閉でき、筐体の進行（総G・差枚・CZ／AT回数・グラフ・履歴・解析の実測値）がリアルタイムに反映されます。パネル上部の「別ウィンドウ」で別ウィンドウに切り出すこともできます（開けない・同期できない環境ではこのパネルを使ってください。回転中・ジャッジ中に切り出しても、結果が開示されるまでは前ゲーム終了時点のデータが表示されます）。データリセットは筐体・データ表示機のどちらからでもできます。</p>
+    <p class="note">CREDIT・差枚・総ゲーム数・CZ／AT回数・AT履歴・スランプグラフ・最大差枚と、進行中の状態（通常時G数・猫濃度・連続演出の段階・ATの残り枚数など）はこの端末に保存され、リロードしても続きから遊べます。回転中・ジャッジ中・フリーズ中のゲームも抽選結果ごと保存されるので、リロードしても同じゲームが同じ状態から再開し、抽選をやり直すことはできません。日付が変わると「本日のデータ」は区切られてリセットされ（CREDITは持ち越し）、設定も新しい日のものになります。ただしAT／CZ／おかわりチャンスの途中で日付が変わった場合（再読込した場合も含む）は進行を消さずそのまま継続し、通常時に戻った時点で区切られます（連続演出の途中で日付が変わった場合は区切られて連続演出は消えます）。設定はこの端末（ブラウザ）ごとに日替わりで、その日初めて開いた時に抽選して決まります（同じ日はリロード・データリセット・再訪でも変わらず、翌日に開くと抽選し直されます）。設定値は表示されません。配分はホール寄りで低設定が中心です（解析タブ参照）。このデータ表示は筐体の下のバーにある「データ表示機」ボタンで同じ画面内に開閉でき、筐体の進行（総G・差枚・CZ／AT回数・グラフ・履歴・解析の実測値）がリアルタイムに反映されます。パネル上部の「別ウィンドウ」で別ウィンドウに切り出すこともできます（開けない・同期できない環境ではこのパネルを使ってください。回転中・ジャッジ中に切り出しても、結果が開示されるまでは前ゲーム終了時点のデータが表示されます）。データリセットは筐体・データ表示機のどちらからでもできます。保存データが破損していたときのバックアップは、下の「破損バックアップ」欄から書き出し・読み込み・復元を試せます。</p>
+    <h3>破損バックアップ</h3>
+    <div class="corruptbackup" id="corruptBackupBox">
+      <p class="note">保存データが破損していたときに保持したバックアップ（セーブ本体・進行中ゲーム、各最大3世代・新しい順）です。現在の判定を通るものは「復元を試す」で書き戻せます。復元する前に現在のデータもバックアップへ退避するので、戻すこともできます。書き出しファイルにはセーブ内容がそのまま含まれます。</p>
+      <p class="note" id="corruptBackupNotice"></p>
+      <ul class="corruptbackup-list" id="corruptBackupList"></ul>
+      <div class="corruptbackup-btns">
+        <button class="chipbtn" id="corruptBackupExportBtn" type="button">書き出し（ファイル）</button>
+        <button class="chipbtn" id="corruptBackupCopyBtn" type="button">書き出しをコピー</button>
+        <button class="chipbtn" id="corruptBackupImportBtn" type="button">読み込み（ファイル）</button>
+        <input type="file" id="corruptBackupFile" accept=".json,application/json" hidden aria-label="破損バックアップのJSONファイル">
+      </div>
+      <p class="corruptbackup-status" id="corruptBackupStatus" role="status"></p>
+    </div>
   </div>
 
   <div class="tabpage" id="tab-howto" role="tabpanel" aria-labelledby="tabbtn-howto">
@@ -1576,7 +1605,7 @@ html.density-l .hist{font-size:15px}
    変わった時はそれらも再アップロードする (ogp.png は sw.js の
    キャッシュ対象外だが、X等のカード取得先なので差し替え時は
    アップロードが必須)。
-   v55公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v54分も
+   v57公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
    未反映なら併せて実施する。公開反映はAuauaの指示があるまで行わない):
    【更新バナー版不明経路】版取得の3秒タイムアウト・worker null・
    postMessage例外で markUpdate(null) へ落ち、同版抑制とリロード
@@ -1677,15 +1706,17 @@ html.density-l .hist{font-size:15px}
    favicon相対URLが親基準になり更新バナーも成立しないため、READMEへ
    明記し、可能なら絶対パス化・リダイレクト前提を案内する。バナー
    再読込記録 (sessionStorage) にも配置スコープを付ける。
-   README・表示版・PKG版・SW版・キャッシュ番号を v55 に揃え、反映時は
+   README・表示版・PKG版・SW版・キャッシュ番号を v57 に揃え、反映時は
    index.html + sw.js + manifest.webmanifest を同じコミットで
    アップロードする。ogp.png・アイコンは変更時のみ再アップロード。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v55";
+var APP_VERSION="v57";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v57",date:"2026-12-21",text:"データ表示機に破損バックアップ欄を追加し、書き出し・読み込み・復元を試せるようになりました"},
+  {v:"v56",date:"2026-12-21",text:"進行中ゲームの保存データが壊れていたときの案内を閉じたら再表示されないようにしました"},
   {v:"v55",date:"2026-12-21",text:"進行中ゲームの保存データが壊れていたときの案内を閉じられるようになりました"},
   {v:"v54",date:"2026-12-21",text:"バージョン表示をタップすると更新履歴が見られるようになりました"},
   {v:"v53",date:"2026-12-15",text:"MVの音声まわりや画面表示などの不具合を修正し、安定性を改善しました"},
@@ -3747,17 +3778,24 @@ function rememberSaveBase(storedPayload){
   lastKnownSaveFps=fps;
 }
 var pendingSaveFailed=false;
-/* 壊れた進行中データ案内の「閉じる」(v55): 案内が出ている時だけ
-   メッセージ行の近くに閉じるボタンを出し、押すと文言とボタンを
-   消す。閉じても壊れた原本・バックアップは削除せず、RNG引き継ぎ・
-   上書き保護など既存の破損対策は変えない。同じ壊れたデータでは
-   再読込しても再表示しないよう、原文そのものではなく長さ+ハッシュ
-   の指紋だけを確認済みとして保存する (保存できない環境でも
-   セッション内では消えたままにする)。別の壊れたデータが見つかれば
-   指紋が変わるので改めて案内とボタンを出す。 */
+/* 壊れた進行中データ案内の「閉じる」(v55・v56で強化): 案内が
+   出ている時だけメッセージ行の近くに閉じるボタンを出し、押すと
+   文言とボタンを消す。閉じても壊れた原本・バックアップは削除せず、
+   RNG引き継ぎ・上書き保護など既存の破損対策は変えない。
+   v55では壊れたデータの指紋単位で確認済みにしていたため、内容が
+   少し変わる (savedAt・gameId等) と別データ扱いで再表示されて
+   いた。v56では閉じたらこの案内カテゴリ自体の永続フラグを保存し、
+   以後は壊れたデータの内容が変わっても・再読込しても・別の壊れた
+   データでも案内とボタンを出さない (保存できない環境でも
+   セッション内では消えたままにする)。v55で既に閉じた記録
+   (指紋リストに1件以上) がある環境は、閉じ直さなくても最初から
+   出さないよう永続フラグへ移行する。一度も閉じていない環境では
+   従来通り案内とボタンを出す。 */
 var CORRUPT_PENDING_DISMISS_KEY=
   "sakuna-sumasuro-pending-corrupt-dismissed"+KEY_SCOPE;
-var corruptPendingDismissedSession={};
+var CORRUPT_PENDING_DISMISS_ALL_KEY=
+  "sakuna-sumasuro-pending-corrupt-dismissed-all"+KEY_SCOPE;
+var corruptPendingDismissedAllSession=false;
 var corruptPendingLastFp=null; /* 直近に見つかった壊れた進行中データの指紋 */
 var corruptPendingNoticeFp=null; /* 案内+閉じるボタンを出している指紋 */
 var restoredCorruptPendingFp=null; /* restoredMsg がこの案内のときの指紋 */
@@ -3778,13 +3816,32 @@ function corruptPendingDismissedList(){
       ? v.filter(function(x){ return typeof x==="string"; }) : [];
   }catch(e){ return []; }
 }
-function corruptPendingDismissed(fp){
-  return !!fp&&(!!corruptPendingDismissedSession[fp]||
-    corruptPendingDismissedList().indexOf(fp)>=0);
+function corruptPendingNoticeDismissed(){
+  /* カテゴリ単位の確認済み判定 (v56): 永続フラグがあれば、壊れた
+     データの指紋によらず案内を出さない。v55の指紋リストに1件でも
+     あれば既に閉じたものとして永続フラグへ移行する */
+  if(corruptPendingDismissedAllSession) return true;
+  try{
+    if(localStorage.getItem(CORRUPT_PENDING_DISMISS_ALL_KEY)==="1"){
+      corruptPendingDismissedAllSession=true;
+      return true;
+    }
+  }catch(e){}
+  if(corruptPendingDismissedList().length>0){
+    corruptPendingDismissedAllSession=true;
+    try{ localStorage.setItem(CORRUPT_PENDING_DISMISS_ALL_KEY,"1"); }
+    catch(e){ /* 移行を書けなくても指紋リストが残るので次回も移行する */ }
+    return true;
+  }
+  return false;
 }
 function rememberCorruptPendingDismissed(fp){
+  corruptPendingDismissedAllSession=true;
+  try{ localStorage.setItem(CORRUPT_PENDING_DISMISS_ALL_KEY,"1"); }
+  catch(e){ /* 保存できない環境ではセッション内保持で代替する */ }
+  /* v55の指紋リストにも残す: 永続フラグを書けなかった場合の
+     次回移行の手がかりと、旧版タブが同じ案内を消すため */
   if(!fp) return;
-  corruptPendingDismissedSession[fp]=true;
   try{
     var list=corruptPendingDismissedList()
       .filter(function(x){ return x!==fp; });
@@ -3792,14 +3849,13 @@ function rememberCorruptPendingDismissed(fp){
     if(list.length>64) list=list.slice(list.length-64);
     localStorage.setItem(CORRUPT_PENDING_DISMISS_KEY,
       JSON.stringify(list));
-  }catch(e){ /* 保存できない環境ではセッション内保持で代替する */ }
+  }catch(e){}
 }
 function corruptPendingWarnSuppressed(){
-  /* 閉じた壊れた進行中データだけが理由の保存警告は出さない。
+  /* 閉じた進行中データ破損だけが理由の保存警告バナーは出さない。
      セーブ本体破損・保存失敗など他の理由があればそちらで出す */
   return !!(typeof corruptPendingFound!=="undefined"&&
-    corruptPendingFound&&corruptPendingLastFp&&
-    corruptPendingDismissed(corruptPendingLastFp));
+    corruptPendingFound&&corruptPendingNoticeDismissed());
 }
 function syncMsgCloseBtn(){
   var b=document.getElementById("msgCloseBtn");
@@ -3812,14 +3868,25 @@ function hideCorruptPendingNoticeBtn(){
   syncMsgCloseBtn();
   if(typeof queueFitRecalc==="function") queueFitRecalc();
 }
+function clearCorruptPendingNoticeIfShown(){
+  /* 案内が出ていれば指紋によらず文言とボタンを消す (v56)。
+     通常メッセージに置き換わった後は noticeFp が null なので、
+     別の文言を消すことはない */
+  if(!corruptPendingNoticeFp){ syncMsgCloseBtn(); return; }
+  corruptPendingNoticeFp=null; syncMsgCloseBtn(); setMsg("");
+}
 function showCorruptPendingNotice(raw){
   var fp=corruptPendingFingerprint(raw);
   corruptPendingLastFp=fp;
-  if((typeof VIEW_DATA!=="undefined"&&VIEW_DATA)||
-     corruptPendingDismissed(fp)){
-    if(corruptPendingNoticeFp===fp){
-      corruptPendingNoticeFp=null; syncMsgCloseBtn(); setMsg("");
-    }
+  if(corruptPendingNoticeDismissed()){
+    /* 閉じた後は内容が変わっても・別の壊れたデータでも出さない */
+    clearCorruptPendingNoticeIfShown();
+    if(typeof refreshSaveWarn==="function") refreshSaveWarn();
+    return false;
+  }
+  if(typeof VIEW_DATA!=="undefined"&&VIEW_DATA){
+    if(corruptPendingNoticeFp===fp)
+      clearCorruptPendingNoticeIfShown();
     if(typeof refreshSaveWarn==="function") refreshSaveWarn();
     return false;
   }
@@ -3848,6 +3915,8 @@ function dismissCorruptPendingNotice(){
 (function(){
   var b=document.getElementById("msgCloseBtn");
   if(b) b.addEventListener("click",dismissCorruptPendingNotice);
+  /* v55で閉じた記録があれば、案内が出る前に永続フラグへ移行する */
+  corruptPendingNoticeDismissed();
   syncMsgCloseBtn();
 })();
 function setRestoredCorruptPendingMsg(raw){
@@ -3858,11 +3927,10 @@ function setRestoredCorruptPendingMsg(raw){
 function showRestoredMsg(){
   if(restoredMsg&&restoredCorruptPendingFp&&
      restoredMsg===restoredCorruptPendingText){
-    if(corruptPendingDismissed(restoredCorruptPendingFp)){
-      /* 閉じた案内を初期表示 (restoredMsg) で復活させない */
-      if(corruptPendingNoticeFp===restoredCorruptPendingFp){
-        corruptPendingNoticeFp=null; syncMsgCloseBtn(); setMsg("");
-      }
+    if(corruptPendingNoticeDismissed()){
+      /* 閉じた案内を初期表示 (restoredMsg) で復活させない (v56:
+         指紋が変わっていてもカテゴリ単位で出さない) */
+      clearCorruptPendingNoticeIfShown();
       if(typeof refreshSaveWarn==="function") refreshSaveWarn();
       return;
     }
@@ -3896,7 +3964,7 @@ function refreshSaveWarn(){
           ?(corruptPendingBackupOk&&(!corruptPendingRawSeen||
              corruptBackupContains(PENDING_BACKUP_KEY,corruptPendingRawSeen))):true);
       text=kept
-        ? "保存データが破損していたため、元のデータをバックアップして保持しています。"
+        ? "保存データが破損していたため、元のデータをバックアップして保持しています。下の破損バックアップ欄から書き出し・復元を試せます。"
         : "保存データが破損していました。バックアップも保存できなかったため、元のデータは保持できていません。";
     }else if(pendingSaveFailed&&!saveFailed){
       text="進行中ゲームの保存に失敗しました。再読込するとこのゲームは失われます。";
@@ -4025,7 +4093,7 @@ function corruptSaveMsg(kind){
     ? "保存データの形式が不正なため読み込めませんでした。"
     : "保存データが壊れていたため読み込めませんでした。";
   return head+(corruptBackupOk
-    ? "元のデータはバックアップとして保持しています。"
+    ? "元のデータはバックアップとして保持しています。データ表示機の「破損バックアップ」欄から書き出しや復元を試せます。"
     : "元のデータのバックアップも保存できませんでした（保存容量等の問題の可能性があります）。")+
     "このまま遊ぶと新しいデータで保存されます（進行中ゲームがあればそちらから復元します）";
 }
@@ -7802,20 +7870,19 @@ function backupCorruptPending(raw){
 function corruptPendingMsg(){
   return "進行中ゲームの保存データが壊れていたため復元できませんでした。"+
     (corruptPendingBackupOk
-      ? "元のデータはバックアップとして保持しています。"
+      ? "元のデータはバックアップとして保持しています。データ表示機の「破損バックアップ」欄から書き出しや復元を試せます。"
       : "元のデータのバックアップも保存できませんでした。")+
     "抽選列の位置は可能な範囲で引き継ぎます";
 }
 function noteCorruptPending(raw){
-  /* バックアップ処理内の refreshSaveWarn でも閉じた案内の警告を
-     出さないよう、先に指紋を記録する (v55) */
+  /* 閉じた後でもバックアップ保持など破損対策は従来通り動かし、
+     案内と保存警告バナーだけを出さない (v56)。バックアップ処理内
+     の refreshSaveWarn でも警告を出さないよう、先に指紋を記録する */
   corruptPendingLastFp=corruptPendingFingerprint(raw);
   backupCorruptPending(raw);
   if(VIEW_DATA) return;
-  if(corruptPendingDismissed(corruptPendingLastFp)){
-    if(corruptPendingNoticeFp===corruptPendingLastFp){
-      corruptPendingNoticeFp=null; syncMsgCloseBtn(); setMsg("");
-    }
+  if(corruptPendingNoticeDismissed()){
+    clearCorruptPendingNoticeIfShown();
     refreshSaveWarn();
     return;
   }
@@ -8057,6 +8124,549 @@ function pendingStaleReason(startedAt,prevTotalGames,pendDate,resetAtAtStart){
     return "advanced";
   return null;
 }
+/* ===== 破損バックアップ欄 (v57 A案) =====
+   データタブ下部に、セーブ本体・進行中ゲームの破損バックアップ
+   世代 (各最大3) を一覧表示し、書き出し (ファイル/コピー)・
+   読み込み (ファイル→バックアップ世代として取り込む。直接上書き
+   しない)・復元を試す、ができるようにする。復元は現在の判定
+   (validSavePayload / pendingKeysValid 等) を通るものだけ書き戻し、
+   通らないものは理由を表示して書き戻さない。進行中データは今の
+   進行より古いもの (総ゲーム数が進んでいる・日付やリセット世代が
+   合わない) を巻き戻し・二重計上防止のためブロックする。セーブ
+   本体の復元は巻き戻しになるため2回押し確認。書き戻す前に現在の
+   セーブ/進行中データをバックアップ側へ退避して戻せるようにし、
+   成功したら再読込する。オート中・回転中・ジャッジ中・フリーズ
+   中は復元と読み込みを無効化し、別ウィンドウのデータ表示機
+   (view-data) では一覧と書き出しのみ可とする。 */
+var corruptBackupArmed=null; /* セーブ復元の2回押し確認 {key,until} */
+var corruptBackupRenderSig=null;
+function corruptBackupKinds(){
+  return [
+    {kind:"save",label:"セーブ本体",
+     backupKey:SAVE_BACKUP_KEY,mainKey:SAVE_KEY},
+    {kind:"pending",label:"進行中ゲーム",
+     backupKey:PENDING_BACKUP_KEY,mainKey:PENDING_KEY}
+  ];
+}
+function corruptBackupReadGens(backupKey){
+  try{
+    var parsed=JSON.parse(localStorage.getItem(backupKey)||"null");
+    return corruptBackupGenerations(parsed).slice(0,3);
+  }catch(e){ return []; }
+}
+function corruptBackupBusy(){
+  return !VIEW_DATA&&(!!auto||!!spinning||!!judgePending||!!freezeActive);
+}
+function corruptBackupSetStatus(text){
+  var el=$("corruptBackupStatus");
+  if(el) el.textContent=text||"";
+}
+function corruptBackupFormatAt(at){
+  if(!(typeof at==="number"&&isFinite(at)&&at>0)) return "保存日時不明";
+  var d=new Date(at);
+  function pad(n){ return (n<10?"0":"")+n; }
+  return d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate())+
+    " "+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+}
+function corruptBackupFormatSize(raw){
+  var bytes=raw.length;
+  try{
+    if(typeof TextEncoder!=="undefined")
+      bytes=new TextEncoder().encode(raw).length;
+  }catch(e){}
+  if(bytes<1024) return bytes+"B";
+  return "約"+(bytes/1024).toFixed(1)+"KB";
+}
+/* 世代の状態判定。ok=true のものだけ復元を試せる */
+function corruptBackupClassify(kind,raw){
+  if(raw.indexOf("SUMMARYv1 ")===0)
+    return {ok:false,status:"要約のみで復元不可",
+      detail:"原本が大きすぎたため要約だけ保持しています"};
+  var d=null;
+  try{ d=JSON.parse(raw); }catch(e){
+    return {ok:false,status:"JSON破損",
+      detail:"データとして読み取れません"};
+  }
+  if(kind==="save"){
+    if(!validSavePayload(d))
+      return {ok:false,status:"現在の判定では復元不可",
+        detail:"セーブ形式が不正です"};
+    if(dateKeyDiffDays(d.date,todayKey())>FUTURE_DATE_HOLD_DAYS)
+      return {ok:false,status:"現在の判定では復元不可",
+        detail:"未来日付（"+d.date+"）が離れすぎています"};
+    var tg=(d.s&&typeof d.s.totalGames==="number"&&isFinite(d.s.totalGames))
+      ?Math.floor(d.s.totalGames):0;
+    return {ok:true,status:"復元可能",
+      detail:"保存日 "+d.date+"・総ゲーム数 "+tg+"G"};
+  }
+  if(!d||typeof d!=="object"||d.v!==1)
+    return {ok:false,status:"現在の判定では復元不可",
+      detail:"進行中データの形式が不正です"};
+  if(!d.pending||typeof d.pending!=="object")
+    return {ok:false,status:"現在の判定では復元不可",
+      detail:"進行中ゲーム自体が含まれていません"};
+  if(!pendingKeysValid(d,d.pending))
+    return {ok:false,status:"現在の判定では復元不可",
+      detail:"進行中データの整合性チェックを通りません"};
+  var p=d.pending;
+  if(dateKeyDiffDays(p.storedDate,todayKey())>FUTURE_DATE_HOLD_DAYS)
+    return {ok:false,status:"現在の判定では復元不可",
+      detail:"未来日付（"+p.storedDate+"）が離れすぎています"};
+  var detail="保存日 "+p.storedDate+"・"+(p.prevTotalGames+1)+"ゲーム目"+
+    (p.finished?"（終了済み）":"");
+  /* 今の進行より古いものは巻き戻し・二重計上防止でブロックする */
+  var stale=pendingStaleReason(
+    clampFutureTs(d.gameStartedAt||d.savedAt||0),
+    p.prevTotalGames,p.storedDate,d.resetAtAtStart);
+  if(!stale&&storedDate&&p.storedDate!==storedDate) stale="date";
+  if(!stale&&storedDate&&p.storedDate===storedDate&&
+     typeof s!=="undefined"&&s&&p.prevTotalGames<s.totalGames)
+    stale="advanced";
+  if(stale){
+    var why=(stale==="reset")?"リセット世代が合わないため"
+      :(stale==="date")?"日付が今の進行と合わないため"
+      :"総ゲーム数が今の進行より進んでいるため";
+    return {ok:false,status:"今の進行より古いため復元不可",
+      detail:detail+"／"+why+"、巻き戻し・二重計上防止でブロックしています"};
+  }
+  return {ok:true,status:"復元可能",detail:detail};
+}
+/* 世代数を最大3・合計512KBに収める。keepRaws の世代は落とさない */
+function corruptBackupTrimGens(gens,keepRaws){
+  var out=gens.slice();
+  function droppable(g){ return keepRaws.indexOf(g.raw)<0; }
+  function dropOldest(){
+    for(var i=out.length-1;i>=0;i--){
+      if(droppable(out[i])){ out.splice(i,1); return true; }
+    }
+    return false;
+  }
+  while(out.length>3){ if(!dropOldest()) break; }
+  var total=out.reduce(function(a,g){ return a+g.raw.length; },0);
+  while(out.length>1&&total>524288){
+    var before=out.length;
+    var removed=null;
+    for(var i=out.length-1;i>=0;i--){
+      if(droppable(out[i])){ removed=out[i]; out.splice(i,1); break; }
+    }
+    if(out.length===before||!removed) break;
+    total-=removed.raw.length;
+  }
+  return out;
+}
+function corruptBackupWriteGens(backupKey,gens){
+  try{
+    localStorage.setItem(backupKey,
+      JSON.stringify({v:2,generations:gens}));
+    return true;
+  }catch(e){ return false; }
+}
+/* 復元前に現在のデータをバックアップ側へ退避する。退避できた時
+   だけ true (できなければ復元を中止して現データを守る) */
+function corruptBackupStashCurrent(spec,curRaw,keepRaw){
+  var storeRaw=curRaw.length>262144?corruptRawSummary(curRaw):curRaw;
+  var gens=corruptBackupReadGens(spec.backupKey).filter(function(g){
+    return g.raw!==storeRaw; });
+  gens.unshift({at:Date.now(),raw:storeRaw});
+  gens=corruptBackupTrimGens(gens,
+    keepRaw?[storeRaw,keepRaw]:[storeRaw]);
+  if(!corruptBackupWriteGens(spec.backupKey,gens)) return false;
+  return corruptBackupReadGens(spec.backupKey).some(function(g){
+    return g.raw===storeRaw; });
+}
+function corruptBackupRestore(kind,index){
+  if(VIEW_DATA){
+    corruptBackupSetStatus(
+      "復元は筐体側のデータ表示機で行ってください。");
+    return;
+  }
+  if(corruptBackupBusy()){
+    corruptBackupSetStatus(
+      "オート中・回転中・ジャッジ中・フリーズ中は復元できません。止めてから操作してください。");
+    renderCorruptBackupPanel(true);
+    return;
+  }
+  var spec=corruptBackupKinds().filter(function(k){
+    return k.kind===kind; })[0];
+  if(!spec) return;
+  var gen=corruptBackupReadGens(spec.backupKey)[index];
+  if(!gen){
+    corruptBackupSetStatus(
+      "そのバックアップは見つかりませんでした。一覧を更新します。");
+    renderCorruptBackupPanel(true);
+    return;
+  }
+  var cls=corruptBackupClassify(kind,gen.raw);
+  if(!cls.ok){
+    corruptBackupArmed=null;
+    corruptBackupSetStatus(
+      "復元できませんでした（"+cls.status+"）。"+cls.detail);
+    renderCorruptBackupPanel(true);
+    return;
+  }
+  /* 別タブの進行中ゲームが生きている間は書き戻さない */
+  var curPending=null;
+  try{
+    var curPendingRaw=localStorage.getItem(PENDING_KEY);
+    if(curPendingRaw) curPending=JSON.parse(curPendingRaw);
+  }catch(e){}
+  if(curPending&&pendingOwnerBlocks(curPending)){
+    corruptBackupSetStatus(
+      "別タブで進行中のゲームがあるため復元できません。そのタブを閉じるか、ゲームが終わってから操作してください。");
+    return;
+  }
+  if(kind==="save"){
+    /* セーブ本体の復元は巻き戻しになるため2回押し確認 */
+    var armKey=kind+":"+index+":"+(gen.at||0)+":"+
+      corruptPendingFingerprint(gen.raw);
+    if(!corruptBackupArmed||corruptBackupArmed.key!==armKey||
+       Date.now()>corruptBackupArmed.until){
+      corruptBackupArmed={key:armKey,until:Date.now()+10000};
+      corruptBackupSetStatus(
+        "セーブ本体の復元は今の進行への巻き戻しになります（"+
+        cls.detail+"）。よければ10秒以内にもう一度「復元を試す」を押してください。現在のセーブはバックアップへ退避します。");
+      renderCorruptBackupPanel(true);
+      return;
+    }
+    corruptBackupArmed=null;
+  }
+  var curRaw=null;
+  try{ curRaw=localStorage.getItem(spec.mainKey); }catch(e){}
+  if(curRaw&&curRaw!==gen.raw){
+    if(!corruptBackupStashCurrent(spec,curRaw,gen.raw)){
+      corruptBackupSetStatus(
+        "現在のデータをバックアップへ退避できなかったため、復元を中止しました（保存容量等の問題の可能性があります）。");
+      renderCorruptBackupPanel(true);
+      return;
+    }
+  }
+  var writeRaw=gen.raw;
+  if(kind==="pending"){
+    /* 復元した進行中ゲームはこのタブのものとして再開できるよう
+       所有者と保存時刻を付け替える (内容自体は変えない)。
+       保存時刻は複製タブ確認の遅延 (保存直後2.5秒) に当たらない
+       よう少し過去にし、明示操作で採用した分は再読込直後に
+       再開できるようにする (所有期限2分以内なので他タブは
+       従来通りブロックされる)。所有者IDは新しいIDへ付け替えて
+       sessionStorage/window.name へも引き継ぐ: 再読込直後に前身
+       instance の presence が残っていると複製判定で分離し、
+       復元したゲームを破棄してしまう競合を避けるため */
+    try{
+      var pd=JSON.parse(gen.raw);
+      var newTabId="tab-"+Date.now().toString(36)+"-"+
+        Math.floor(Math.random()*4294967296).toString(36);
+      try{ sessionStorage.setItem(
+        "sakuna-sumasuro-tab-id"+KEY_SCOPE,newTabId); }catch(e){}
+      try{ window.name="sakuna-tab:"+newTabId; }catch(e){}
+      pd.owner=newTabId; pd.ownerInstance=TAB_INSTANCE_ID;
+      pd.savedAt=Date.now()-10000;
+      writeRaw=JSON.stringify(pd);
+    }catch(e){}
+  }
+  var wrote=false;
+  try{
+    localStorage.setItem(spec.mainKey,writeRaw);
+    wrote=localStorage.getItem(spec.mainKey)===writeRaw;
+  }catch(e){ wrote=false; }
+  if(!wrote){
+    if(curRaw){
+      try{ localStorage.setItem(spec.mainKey,curRaw); }catch(e){}
+    }
+    corruptBackupSetStatus(
+      "復元の書き戻しに失敗しました。現在のデータはそのままです（保存容量等の問題の可能性があります）。");
+    renderCorruptBackupPanel(true);
+    return;
+  }
+  corruptBackupSetStatus(
+    "復元しました。再読込します…（復元前のデータは破損バックアップ欄に退避してあります）");
+  setMsg("破損バックアップから復元しました。再読込します");
+  renderCorruptBackupPanel(true);
+  setTimeout(function(){
+    try{ location.reload(); }catch(e){}
+  },700);
+}
+function corruptBackupExportText(){
+  var gens=[];
+  corruptBackupKinds().forEach(function(spec){
+    corruptBackupReadGens(spec.backupKey).forEach(function(g){
+      gens.push({kind:spec.kind,at:g.at||0,raw:g.raw});
+    });
+  });
+  return {count:gens.length,text:JSON.stringify({
+    app:"sakuna-sumasuro",type:"corrupt-backup-export",version:1,
+    exportedAt:new Date().toISOString(),generations:gens},null,2)};
+}
+function corruptBackupDownload(){
+  var ex=corruptBackupExportText();
+  if(!ex.count){
+    corruptBackupSetStatus("書き出せる破損バックアップがありません。");
+    return;
+  }
+  var now=new Date();
+  function pad(n){ return (n<10?"0":"")+n; }
+  var name="sakuna-sakufami-backup-"+now.getFullYear()+
+    pad(now.getMonth()+1)+pad(now.getDate())+"-"+
+    pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+
+    ".json";
+  try{
+    var blob=new Blob([ex.text],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download=name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){
+      try{ URL.revokeObjectURL(url); }catch(e){}
+    },4000);
+    corruptBackupSetStatus(
+      "破損バックアップ"+ex.count+"世代を書き出しました（"+name+"）。");
+  }catch(e){
+    corruptBackupSetStatus(
+      "ファイルの書き出しができませんでした。「書き出しをコピー」を使ってください。");
+  }
+}
+function corruptBackupCopy(){
+  var ex=corruptBackupExportText();
+  if(!ex.count){
+    corruptBackupSetStatus("書き出せる破損バックアップがありません。");
+    return;
+  }
+  function done(ok){
+    corruptBackupSetStatus(ok
+      ? "破損バックアップ"+ex.count+"世代分をコピーしました。テキストファイル等に貼り付けて保存してください。"
+      : "コピーがブロックされました。「書き出し（ファイル）」を使ってください。");
+  }
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=ex.text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    var ok=false;
+    try{ ok=document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    done(ok);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ex.text).then(
+      function(){ done(true); },function(){ fallback(); });
+  } else fallback();
+}
+function corruptBackupImportFile(file){
+  if(VIEW_DATA){
+    corruptBackupSetStatus(
+      "読み込みは筐体側のデータ表示機で行ってください。");
+    return;
+  }
+  if(corruptBackupBusy()){
+    corruptBackupSetStatus(
+      "オート中・回転中・ジャッジ中・フリーズ中は読み込みができません。止めてから操作してください。");
+    renderCorruptBackupPanel(true);
+    return;
+  }
+  if(!file) return;
+  if(file.size>4*1024*1024){
+    corruptBackupSetStatus(
+      "ファイルが大きすぎます（上限4MB）。書き出した破損バックアップのJSONファイルを選んでください。");
+    return;
+  }
+  var reader=new FileReader();
+  reader.onerror=function(){
+    corruptBackupSetStatus("ファイルを読み取れませんでした。");
+  };
+  reader.onload=function(){
+    var data=null;
+    try{ data=JSON.parse(String(reader.result||"")); }catch(e){}
+    if(!data||typeof data!=="object"||!Array.isArray(data.generations)||
+       (data.type&&data.type!=="corrupt-backup-export")){
+      corruptBackupSetStatus(
+        "書き出した破損バックアップのJSONファイルではないようです。");
+      return;
+    }
+    function validEntry(g){
+      return !!(g&&(g.kind==="save"||g.kind==="pending")&&
+        typeof g.raw==="string"&&g.raw.length>0&&
+        g.raw.length<=262144);
+    }
+    var added={save:0,pending:0}, skipped=0;
+    var invalid=data.generations.filter(function(g){
+      return !validEntry(g); }).length;
+    corruptBackupKinds().forEach(function(spec){
+      var incoming=data.generations.filter(function(g){
+        return validEntry(g)&&g.kind===spec.kind;
+      }).map(function(g){
+        return {at:(typeof g.at==="number"&&isFinite(g.at)&&g.at>0)
+          ?g.at:Date.now(),raw:g.raw};
+      });
+      if(!incoming.length) return;
+      var existing=corruptBackupReadGens(spec.backupKey);
+      var seen={};
+      existing.forEach(function(g){ seen[g.raw]=true; });
+      var fresh=incoming.filter(function(g){
+        if(seen[g.raw]){ skipped++; return false; }
+        seen[g.raw]=true;
+        return true;
+      });
+      if(!fresh.length) return;
+      /* 直接上書きはせず、バックアップ世代として取り込む
+         (新しい順に最大3世代・合計512KBまで) */
+      var merged=existing.concat(fresh).sort(function(a,b){
+        return (b.at||0)-(a.at||0); });
+      merged=corruptBackupTrimGens(merged,[]);
+      if(!corruptBackupWriteGens(spec.backupKey,merged)){
+        skipped+=fresh.length;
+        return;
+      }
+      var back=corruptBackupReadGens(spec.backupKey);
+      fresh.forEach(function(g){
+        if(back.some(function(x){ return x.raw===g.raw; }))
+          added[spec.kind]++;
+        else skipped++;
+      });
+    });
+    renderCorruptBackupPanel(true);
+    var total=added.save+added.pending;
+    if(total>0){
+      corruptBackupSetStatus(
+        "読み込みました（セーブ本体"+added.save+"世代・進行中ゲーム"+
+        added.pending+"世代をバックアップへ取り込みました）。直接上書きはしていません。復元する場合は一覧の「復元を試す」を押してください。"+
+        ((skipped+invalid)>0
+          ?"（取り込めなかった分: "+(skipped+invalid)+"件）":""));
+    } else {
+      corruptBackupSetStatus(
+        "取り込める世代がありませんでした（同じバックアップが既にある、世代上限で古い分が入らない、形式・サイズが合わない等）。");
+    }
+  };
+  reader.readAsText(file);
+}
+function corruptBackupSignature(){
+  var parts=[VIEW_DATA?"view":"cab",
+    corruptBackupBusy()?"busy":"idle",
+    storedDate||"",
+    (typeof s!=="undefined"&&s)?s.totalGames:-1,
+    lastResetAt||0,
+    corruptBackupArmed
+      ?corruptBackupArmed.key+":"+
+        (Date.now()<corruptBackupArmed.until?"1":"0"):""];
+  corruptBackupKinds().forEach(function(spec){
+    var raw=null;
+    try{ raw=localStorage.getItem(spec.backupKey); }catch(e){}
+    parts.push(raw?raw.length+":"+corruptPendingFingerprint(raw):"");
+  });
+  var saveRaw=null;
+  try{ saveRaw=localStorage.getItem(SAVE_KEY); }catch(e){}
+  parts.push(saveRaw
+    ?saveRaw.length+":"+corruptPendingFingerprint(saveRaw):"");
+  return parts.join("|");
+}
+function renderCorruptBackupPanel(force){
+  var list=$("corruptBackupList");
+  if(!list) return;
+  var sig=corruptBackupSignature();
+  if(!force&&sig===corruptBackupRenderSig) return;
+  corruptBackupRenderSig=sig;
+  if(corruptBackupArmed&&Date.now()>corruptBackupArmed.until)
+    corruptBackupArmed=null;
+  var busy=corruptBackupBusy();
+  var notice=$("corruptBackupNotice");
+  if(notice) notice.textContent=VIEW_DATA
+    ? "別ウィンドウのデータ表示機では一覧と書き出しのみできます。復元と読み込みは筐体側のデータ表示機で行ってください。"
+    : busy
+    ? "オート中・回転中・ジャッジ中・フリーズ中は復元と読み込みができません。止めてから操作してください。"
+    : "";
+  list.textContent="";
+  var total=0;
+  corruptBackupKinds().forEach(function(spec){
+    corruptBackupReadGens(spec.backupKey).forEach(function(g,i){
+      total++;
+      var cls=corruptBackupClassify(spec.kind,g.raw);
+      var li=document.createElement("li");
+      var kindEl=document.createElement("span");
+      kindEl.className="corruptbackup-kind";
+      kindEl.textContent=spec.label;
+      var metaEl=document.createElement("span");
+      metaEl.className="corruptbackup-meta";
+      metaEl.textContent=corruptBackupFormatAt(g.at)+"・"+
+        corruptBackupFormatSize(g.raw);
+      var stateEl=document.createElement("span");
+      stateEl.className="corruptbackup-state"+(cls.ok?" ok":"");
+      stateEl.textContent=cls.status;
+      var detailEl=document.createElement("span");
+      detailEl.className="corruptbackup-detail";
+      detailEl.textContent=cls.detail;
+      var btn=document.createElement("button");
+      btn.type="button";
+      btn.className="chipbtn";
+      btn.setAttribute("data-cb-kind",spec.kind);
+      btn.setAttribute("data-cb-index",String(i));
+      var armKey=spec.kind+":"+i+":"+(g.at||0)+":"+
+        corruptPendingFingerprint(g.raw);
+      var armed=!!(corruptBackupArmed&&
+        corruptBackupArmed.key===armKey&&
+        Date.now()<=corruptBackupArmed.until);
+      btn.textContent=armed?"もう一度押すと復元":"復元を試す";
+      if(armed) btn.classList.add("confirm");
+      btn.disabled=!cls.ok||VIEW_DATA||busy;
+      li.appendChild(kindEl);
+      li.appendChild(metaEl);
+      li.appendChild(stateEl);
+      li.appendChild(btn);
+      li.appendChild(detailEl);
+      list.appendChild(li);
+    });
+  });
+  if(!total){
+    var empty=document.createElement("li");
+    empty.textContent="破損バックアップはありません";
+    list.appendChild(empty);
+  }
+  var exportBtn=$("corruptBackupExportBtn");
+  if(exportBtn) exportBtn.disabled=!total;
+  var copyBtn=$("corruptBackupCopyBtn");
+  if(copyBtn) copyBtn.disabled=!total;
+  var importBtn=$("corruptBackupImportBtn");
+  if(importBtn) importBtn.disabled=VIEW_DATA||busy;
+}
+(function(){
+  var list=$("corruptBackupList");
+  if(list) list.addEventListener("click",function(e){
+    var b=(e.target&&e.target.closest)
+      ?e.target.closest("button[data-cb-kind]"):null;
+    if(!b||b.disabled) return;
+    corruptBackupRestore(b.getAttribute("data-cb-kind"),
+      +b.getAttribute("data-cb-index"));
+  });
+  var exportBtn=$("corruptBackupExportBtn");
+  if(exportBtn)
+    exportBtn.addEventListener("click",corruptBackupDownload);
+  var copyBtn=$("corruptBackupCopyBtn");
+  if(copyBtn) copyBtn.addEventListener("click",corruptBackupCopy);
+  var importBtn=$("corruptBackupImportBtn");
+  var fileInput=$("corruptBackupFile");
+  if(importBtn&&fileInput){
+    importBtn.addEventListener("click",function(){
+      if(VIEW_DATA){
+        corruptBackupSetStatus(
+          "読み込みは筐体側のデータ表示機で行ってください。");
+        return;
+      }
+      if(corruptBackupBusy()){
+        corruptBackupSetStatus(
+          "オート中・回転中・ジャッジ中・フリーズ中は読み込みができません。止めてから操作してください。");
+        return;
+      }
+      fileInput.value="";
+      fileInput.click();
+    });
+    fileInput.addEventListener("change",function(){
+      if(fileInput.files&&fileInput.files[0])
+        corruptBackupImportFile(fileInput.files[0]);
+    });
+  }
+  renderCorruptBackupPanel(true);
+  /* オート・回転等の状態変化と別タブでのバックアップ変化を
+     一覧へ反映する (署名が変わった時だけ描き直す) */
+  setInterval(function(){ renderCorruptBackupPanel(false); },1000);
+})();
 function clearStalePendingRecord(){
   var d=readPendingRecord();
   if(!d||!d.pending) return;
@@ -9950,6 +10560,8 @@ function selectTabBtn(b,focusIt){
     p.classList.toggle("on",p.id==="tab-"+b.getAttribute("data-tab"));
   });
   drawGraph();
+  if(typeof renderCorruptBackupPanel==="function")
+    renderCorruptBackupPanel(false);
   if(focusIt) b.focus();
 }
 document.querySelectorAll(".tabbtn").forEach(function(b){
@@ -14425,13 +15037,20 @@ window.addEventListener("storage",function(e){
     return;
   }
   if(e.key==="sakuna-sumasuro-reset-disarm"+KEY_SCOPE){ disarmResetButtons(true); return; }
-  if(e.key===CORRUPT_PENDING_DISMISS_KEY){
-    /* 別タブで閉じられた同じ案内はこのタブでも消す (v55) */
+  if(e.key===CORRUPT_PENDING_DISMISS_KEY||
+     e.key===CORRUPT_PENDING_DISMISS_ALL_KEY){
+    /* 別タブで閉じられたら、このタブの案内も指紋によらず消す
+       (v56)。データ表示機では保存警告バナーだけ更新する */
     if(!VIEW_DATA&&corruptPendingNoticeFp&&
-       corruptPendingDismissed(corruptPendingNoticeFp)){
-      corruptPendingNoticeFp=null; syncMsgCloseBtn(); setMsg("");
-    }
+       corruptPendingNoticeDismissed())
+      clearCorruptPendingNoticeIfShown();
     refreshSaveWarn();
+    return;
+  }
+  if(e.key===SAVE_BACKUP_KEY||e.key===PENDING_BACKUP_KEY){
+    /* 別タブで破損バックアップが変わったら一覧へ反映する (v57) */
+    if(typeof renderCorruptBackupPanel==="function")
+      renderCorruptBackupPanel(true);
     return;
   }
   if(e.key===SNAPSHOT_KEY&&VIEW_DATA&&e.newValue){
@@ -14518,6 +15137,8 @@ function setDataPanel(open,scroll,persist){
   btn.textContent=open?"データ表示機を閉じる":"データ表示機";
   if(open){
     updateStats(); renderHistory(); drawGraph();
+    if(typeof renderCorruptBackupPanel==="function")
+      renderCorruptBackupPanel(false);
     setSyncStatus("この画面に表示中（筐体の進行がリアルタイムに反映されます）");
     if(scroll!==false){
       var side=$("dataPanel");
@@ -15066,6 +15687,8 @@ refreshDisplay(); updateStopButtons();
 if(restoredPending) applyDisp(pendingDisp); /* 開始時点の表示に戻す */
 else showRestoredEndOverlay(); /* AT終了画面示唆を再読込でも残す (v46) */
 refreshSaveWarn();
+if(typeof renderCorruptBackupPanel==="function")
+  renderCorruptBackupPanel(true); /* 読込後の進行で古い判定を確定させる */
 showRestoredMsg();
 if(saveFailed&&!VIEW_DATA)
   setMsg("データの保存に失敗しました。リロードすると進行が消える場合があります");
@@ -15114,7 +15737,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v55";
+  var PKG_VERSION = "v57";
   try {
     try {
       var u = new URL(location.href);

@@ -1444,7 +1444,7 @@ html.density-l .hist{font-size:15px}
       <pre class="mvdiag-log" id="mvDiagLog" aria-label="MV診断ログ"></pre>
     </div>
     <h3>その他</h3>
-    <p class="disclaimer">結城さくなの非公式ファン作品です。非商用・個人利用を想定し、公式素材・音声・楽曲は組み込んでいません。リール図柄は描き起こし／AI生成のファンアート、液晶はモチーフ図柄とステージ背景で構成しキャラクターの立ち絵は使用していません。音はオリジナルのWebAudio合成です。MV演出はYouTube公式埋め込みプレイヤーによる再生のみで、動画・音声ファイルの取り込みは行っていません。CREDITは無料で、換金はできません。公開版では、アクセス解析（Googleアナリティクス）でプレイ状況（AT突入・終了などのゲーム内イベント）を計測しています。</p>
+    <p class="disclaimer">結城さくなの非公式ファン作品です。非商用・個人利用を想定し、公式素材・音声・楽曲は組み込んでいません。リール図柄は描き起こし／AI生成のファンアート、液晶はモチーフ図柄とステージ背景で構成しキャラクターの立ち絵は使用していません。音はオリジナルのWebAudio合成です。MV演出はYouTube公式埋め込みプレイヤーによる再生のみで、動画・音声ファイルの取り込みは行っていません。CREDITは無料で、換金はできません。公開版では、アクセス解析（Googleアナリティクス）でプレイ状況（AT突入・終了などのゲーム内イベント）を計測し、あわせてCookieを使わないアクセス解析（GoatCounter）で訪問数を数えています。</p>
   </div>
 
   <div class="tabpage" id="tab-spec" role="tabpanel" aria-labelledby="tabbtn-spec">
@@ -1597,15 +1597,16 @@ html.density-l .hist{font-size:15px}
    公開版パッケージ更新手順 (README と一致させること。v46でずれを修正):
    本体 index.html を差し替える際は、公開版側の差し込みブロック
    <!-- GA4:BEGIN (sakuna-sumasuro-pwa) -->〜<!-- GA4:END -->、
+   <!-- GOATCOUNTER:BEGIN (sakuna-slot) -->〜<!-- GOATCOUNTER:END (sakuna-slot) -->、
    <!-- PWA:BEGIN (sakuna-sumasuro-pwa) -->〜<!-- PWA:END -->、
    <!-- PWA-SW:BEGIN (sakuna-sumasuro-pwa) -->〜<!-- PWA-SW:END -->
-   (マーカーには接尾辞 (sakuna-sumasuro-pwa) が付く) と og:/twitter:
+   (GA4/PWA系マーカーには接尾辞 (sakuna-sumasuro-pwa) が付く) と og:/twitter:
    メタタグを保持し、sw.js の CACHE_NAME を上げて index.html と
    sw.js を再アップロードする。ogp.png・アイコン・manifest が
    変わった時はそれらも再アップロードする (ogp.png は sw.js の
    キャッシュ対象外だが、X等のカード取得先なので差し替え時は
    アップロードが必須)。
-   v57公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
+   v58公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
    未反映なら併せて実施する。公開反映はAuauaの指示があるまで行わない):
    【更新バナー版不明経路】版取得の3秒タイムアウト・worker null・
    postMessage例外で markUpdate(null) へ落ち、同版抑制とリロード
@@ -1706,15 +1707,16 @@ html.density-l .hist{font-size:15px}
    favicon相対URLが親基準になり更新バナーも成立しないため、READMEへ
    明記し、可能なら絶対パス化・リダイレクト前提を案内する。バナー
    再読込記録 (sessionStorage) にも配置スコープを付ける。
-   README・表示版・PKG版・SW版・キャッシュ番号を v57 に揃え、反映時は
+   README・表示版・PKG版・SW版・キャッシュ番号を v58 に揃え、反映時は
    index.html + sw.js + manifest.webmanifest を同じコミットで
    アップロードする。ogp.png・アイコンは変更時のみ再アップロード。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v57";
+var APP_VERSION="v58";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v58",date:"2026-12-24",text:"アクセス解析（GoatCounter）を追加しました（Cookieなし・画面にカウンタは表示されません）"},
   {v:"v57",date:"2026-12-21",text:"データ表示機に破損バックアップ欄を追加し、書き出し・読み込み・復元を試せるようになりました"},
   {v:"v56",date:"2026-12-21",text:"進行中ゲームの保存データが壊れていたときの案内を閉じたら再表示されないようにしました"},
   {v:"v55",date:"2026-12-21",text:"進行中ゲームの保存データが壊れていたときの案内を閉じられるようになりました"},
@@ -16179,5 +16181,10 @@ if(!VIEW_DATA){
 })();
 </script>
 <!-- PWA-SW:END (sakuna-sumasuro-pwa) -->
+<!-- GOATCOUNTER:BEGIN (sakuna-slot) -->
+<script>
+(function(){"use strict";if(location.hostname!=="397-slot.github.io")return;if(document.querySelector('script[data-goatcounter="https://sakuna-slot.goatcounter.com/count"]'))return;var s=document.createElement("script");s.async=true;s.dataset.goatcounter="https://sakuna-slot.goatcounter.com/count";s.src="https://gc.zgo.at/count.js";(document.head||document.documentElement).appendChild(s);})();
+</script>
+<!-- GOATCOUNTER:END (sakuna-slot) -->
 </body>
 </html>

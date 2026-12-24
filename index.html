@@ -1606,7 +1606,7 @@ html.density-l .hist{font-size:15px}
    変わった時はそれらも再アップロードする (ogp.png は sw.js の
    キャッシュ対象外だが、X等のカード取得先なので差し替え時は
    アップロードが必須)。
-   v58公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
+   v59公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
    未反映なら併せて実施する。公開反映はAuauaの指示があるまで行わない):
    【更新バナー版不明経路】版取得の3秒タイムアウト・worker null・
    postMessage例外で markUpdate(null) へ落ち、同版抑制とリロード
@@ -1707,15 +1707,16 @@ html.density-l .hist{font-size:15px}
    favicon相対URLが親基準になり更新バナーも成立しないため、READMEへ
    明記し、可能なら絶対パス化・リダイレクト前提を案内する。バナー
    再読込記録 (sessionStorage) にも配置スコープを付ける。
-   README・表示版・PKG版・SW版・キャッシュ番号を v58 に揃え、反映時は
+   README・表示版・PKG版・SW版・キャッシュ番号を v59 に揃え、反映時は
    index.html + sw.js + manifest.webmanifest を同じコミットで
    アップロードする。ogp.png・アイコンは変更時のみ再アップロード。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v58";
+var APP_VERSION="v59";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v59",date:"2026-12-25",text:"再読み込みしたときにAT終了画面のケーキ等が消える不具合と、差枚グラフの読み上げ表示を修正しました"},
   {v:"v58",date:"2026-12-24",text:"アクセス解析（GoatCounter）を追加しました（Cookieなし・画面にカウンタは表示されません）"},
   {v:"v57",date:"2026-12-21",text:"データ表示機に破損バックアップ欄を追加し、書き出し・読み込み・復元を試せるようになりました"},
   {v:"v56",date:"2026-12-21",text:"進行中ゲームの保存データが壊れていたときの案内を閉じたら再表示されないようにしました"},
@@ -3506,38 +3507,78 @@ var lastResetAt=0, lastSyncAt=0, pendingExternalReset=false, pendingResetAckId=n
 var endOverlayState=null; /* 表示中のAT終了画面 {big,small,gold,waitMs} 再読込復元用 */
 function sanitizeSavedHtml(str){
   /* 許可リスト方式 (v52: ブラックリストは <svg/onload> 等で迂回
-     できた)。終了画面で必要な div/span/br/svg/use だけ残し、
-     属性は class と svg viewBox・use href (#motif-* のみ) に限る */
+     できた)。終了画面・表示スナップショットで使う要素だけ残し、
+     属性は値を検証できたものに限る (v59: 以前は図柄SVGの内部図形
+     path/circle/ellipse 等が落ちて復元終了画面のケーキが空白に
+     なり、<small>/4000G</small>・曲名リンク・継続率ランプの
+     background も消えていたため、検証付きで許可を広げた) */
   if(typeof str!=="string") return "";
   try{
     var doc=new DOMParser().parseFromString(str,"text/html");
-    var ok={DIV:1,SPAN:1,BR:1,SVG:1,USE:1};
+    var ok={DIV:1,SPAN:1,BR:1,SMALL:1,B:1,A:1,SVG:1,USE:1,G:1,
+      PATH:1,CIRCLE:1,ELLIPSE:1,RECT:1,LINE:1,POLYGON:1,POLYLINE:1};
+    var numAttr={cx:1,cy:1,r:1,rx:1,ry:1,x:1,y:1,x1:1,y1:1,x2:1,y2:1,
+      width:1,height:1,opacity:1,"stroke-width":1};
     function clean(node){
       Array.prototype.slice.call(node.childNodes).forEach(function(ch){
         if(ch.nodeType===3) return;
-        if(ch.nodeType!==1||!ok[ch.tagName.toUpperCase()]){
+        var tag=ch.tagName?ch.tagName.toUpperCase():"";
+        if(ch.nodeType!==1||!ok[tag]){
           ch.parentNode.removeChild(ch); return;
         }
         Array.prototype.slice.call(ch.attributes).forEach(function(at){
-          var n=at.name.toLowerCase(), keep=false;
+          var n=at.name.toLowerCase(), v=String(at.value||""), keep=false;
           if(n==="class"){
             /* 既存CSSクラスの流用による表示偽装を防ぐ (v53):
                終了画面・表示スナップショットで使うクラスだけ残す */
             var okCls={num:1,"endscreen-cakes":1,"endscreen-chars":1,
               big:1,small:1,gold:1,show:1,stage:1,lamp:1,aura:1,
-              bubble:1,renzoku:1,dot:1,on:1,blue:1,green:1,red:1,
-              pink:1,cyan:1,rainbow:1,orange:1,dim:1,hot:1,
+              bubble:1,renzoku:1,dot:1,on:1,white:1,blue:1,green:1,
+              red:1,pink:1,cyan:1,rainbow:1,orange:1,dim:1,hot:1,
               "on-pink":1,"on-gold":1,"on-cyan":1,modebanner:1,cz:1,
               at:1,pull:1,infobar:1,pointrow:1,payline:1,dcell:1,
-              k:1,v:1,statcell:1,lab:1};
-            var keptCls=String(at.value||"").split(/\s+/).filter(
+              k:1,v:1,statcell:1,lab:1,contlamp:1,stagehype:1};
+            var keptCls=v.split(/\s+/).filter(
               function(t){ return okCls[t]||/^stage-[a-z]+$/.test(t)||
-                /^led-[a-z]+$/.test(t)||/^dens-[a-z]+$/.test(t); });
+                /^led-[a-z]+$/.test(t)||/^dens-[a-z]+$/.test(t)||
+                /^hype[123]$/.test(t); });
             if(keptCls.length){ at.value=keptCls.join(" "); keep=true; }
           }
-          if(ch.tagName.toUpperCase()==="SVG"&&n==="viewbox") keep=true;
-          if(ch.tagName.toUpperCase()==="USE"&&n==="href"&&
-             /^#motif-[a-z]+$/.test(at.value)) keep=true;
+          else if(tag==="SVG"&&n==="viewbox"&&
+             /^-?[0-9.]+( -?[0-9.]+){3}$/.test(v.trim())) keep=true;
+          else if(tag==="USE"&&n==="href"&&
+             /^#motif-[a-z]+$/.test(v)) keep=true;
+          else if(tag==="A"&&n==="href"&&
+             /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]+(&t=[0-9]+s)?$/.test(v))
+            keep=true;
+          else if(tag==="A"&&n==="target"&&v==="_blank") keep=true;
+          else if(tag==="A"&&n==="rel"&&
+             /^(noopener|noreferrer)( (noopener|noreferrer))?$/.test(v))
+            keep=true;
+          else if(n==="style"){
+            /* 継続率ランプの background だけ (単色/虹グラデーション)。
+               位置指定等の表示偽装に使える宣言は通さない */
+            var sv=v.replace(/\s+/g,"").replace(/;$/,"");
+            if(/^background:(#[0-9a-fA-F]{3,8}|linear-gradient\(90deg(,#[0-9a-fA-F]{3,8})+\))$/.test(sv)){
+              at.value=sv; keep=true;
+            }
+          }
+          /* 図柄SVGの内部図形 (ケーキ等)。値は数値・色・パス文字列の
+             形が一致するものだけ残す */
+          else if(numAttr[n]&&/^-?[0-9]+(\.[0-9]+)?$/.test(v)) keep=true;
+          else if(n==="d"&&v.length<=2000&&
+             /^[0-9a-zA-Z\s.,+-]+$/.test(v)) keep=true;
+          else if(n==="points"&&v.length<=2000&&
+             /^[0-9\s.,+-]+$/.test(v)) keep=true;
+          else if((n==="fill"||n==="stroke")&&
+             /^(#[0-9a-fA-F]{3,8}|none|transparent|currentColor|url\(#[A-Za-z][A-Za-z0-9_-]*\))$/.test(v))
+            keep=true;
+          else if((n==="stroke-linecap"&&/^(butt|round|square)$/.test(v))||
+             (n==="stroke-linejoin"&&/^(miter|round|bevel)$/.test(v)))
+            keep=true;
+          else if(n==="transform"&&
+             /^((rotate|scale|translate)\(-?[0-9.]+( -?[0-9.]+)*\)\s?)+$/.test(v))
+            keep=true;
           if(!keep) ch.removeAttribute(at.name);
         });
         clean(ch);
@@ -6318,7 +6359,11 @@ function drawGraph(){
   ctx.clearRect(0,0,W,H);
   var data=diffHistory;
   var max=100,min=-100;
-  data.forEach(function(v){ if(v>max)max=v; if(v<min)min=v; });
+  /* 代替テキスト用の実績最大/最小 (v59: 軸レンジ下限±100を
+     そのまま読み上げていたため、実データの範囲で出す) */
+  var dataMax=data.length?data[0]:0, dataMin=dataMax;
+  data.forEach(function(v){ if(v>max)max=v; if(v<min)min=v;
+    if(v>dataMax)dataMax=v; if(v<dataMin)dataMin=v; });
   var pad=(max-min)*0.12+10; max+=pad; min-=pad;
   var y=function(v){ return H-(v-min)/(max-min)*H; };
   ctx.strokeStyle="rgba(150,130,200,.55)"; ctx.lineWidth=1.5;
@@ -6335,8 +6380,9 @@ function drawGraph(){
   /* canvas代替テキスト (v53) */
   var curDiff=data.length?data[data.length-1]:0;
   cv.setAttribute("aria-label","差枚グラフ: 現在"+
-    (curDiff>0?"+":"")+curDiff+"枚、最大+"+Math.round(max-pad)+
-    "枚、最小"+Math.round(min+pad)+"枚");
+    (curDiff>0?"+":"")+curDiff+"枚、最大"+
+    (dataMax>0?"+":"")+Math.round(dataMax)+
+    "枚、最小"+(dataMin>0?"+":"")+Math.round(dataMin)+"枚");
 }
 function cakeSuggestion(){
   var band=s.setting<=1?0:(s.setting<=3?1:2);
@@ -15739,7 +15785,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v58";
+  var PKG_VERSION = "v59";
   try {
     try {
       var u = new URL(location.href);

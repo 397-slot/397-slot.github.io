@@ -1816,12 +1816,17 @@ html.density-l .hist{font-size:15px}
    表示サイズ制限警告がほぼ読めなかった固定色を濃色化し、レバーの
    マルチタッチで pointerId を照合するよう修正。README・表示版・PKG版・
    SW版・キャッシュ番号を v64 に揃える。
+   【v65追加】レバーは左ボタン/主ポインタのみで開始し (右・中ボタン
+   では開始しない)、pointerup/cancel の取り逃し (lostpointercapture・
+   blur・同一ポインタ再押下) でもドラッグ状態が残らないよう修正。
+   README・表示版・PKG版・SW版・キャッシュ番号を v65 に揃える。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v64";
+var APP_VERSION="v65";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v65",date:"2026-12-25",text:"マウスの右ボタンや中ボタンでレバーが回ってしまう場合がある問題と、レバー操作が途中で途切れたときにその後レバーが反応しなくなる場合がある問題を修正しました"},
   {v:"v64",date:"2026-12-25",text:"ライトモードでCREDIT不足の案内など一部の表示が読みにくかった問題と、レバーを2本指で触ったときに開始判定がずれる場合がある問題を修正しました"},
   {v:"v63",date:"2026-12-25",text:"アクセス解析の送信が別タブと重なったときに計測が失われたり順序が入れ替わったりする場合がある不具合と、更新失敗の案内がオフライン中に無期限に再試行される不具合を修正しました"},
   {v:"v62",date:"2026-12-25",text:"アクセス解析の初期送信が重複する場合がある不具合を修正しました"},
@@ -10028,11 +10033,22 @@ function restorePending(){
     shaft.style.transform="rotateX("+(p*1.1)+"deg)";
     return p;
   }
+  function resetDrag(){
+    dragging=false; dragPointerId=null; setPull(0);
+  }
   lever.addEventListener("pointerdown",function(e){
-    /* マルチタッチ (v64): 掴んでいる指以外は開始判定を上書きしない */
-    if(dragging) return;
+    /* 右/中ボタン・非プライマリポインタでは開始しない (v65)。
+       タッチ/ペンの主操作は button=0 */
+    if(e.button!==0||e.isPrimary===false) return;
+    /* マルチタッチ (v64): 掴んでいる指以外は開始判定を上書きしない。
+       同一ポインタの再押下は前回の pointerup 取り逃しとみなして
+       復旧する (v65) */
+    if(dragging){
+      if(e.pointerId!==dragPointerId) return;
+      resetDrag();
+    }
     dragging=true; pulled=false; startY=e.clientY; dragPointerId=e.pointerId;
-    lever.setPointerCapture(e.pointerId);
+    try{ lever.setPointerCapture(e.pointerId); }catch(err){}
   });
   lever.addEventListener("pointermove",function(e){
     if(!dragging||e.pointerId!==dragPointerId) return;
@@ -10041,13 +10057,25 @@ function restorePending(){
   });
   function end(e){
     if(!dragging||e.pointerId!==dragPointerId) return;
-    dragging=false; dragPointerId=null; setPull(0);
-    if(!pulled&&Math.abs(e.clientY-startY)<8) startGame();
+    /* 左ボタン以外を離してもドラッグは終わらない (v65) */
+    if(e.button!==0) return;
+    var tap=!pulled&&Math.abs(e.clientY-startY)<8;
+    resetDrag();
+    if(tap) startGame();
+  }
+  function cancel(e){
+    if(dragging&&e.pointerId===dragPointerId) resetDrag();
   }
   lever.addEventListener("pointerup",end);
-  lever.addEventListener("pointercancel",function(e){
-    if(!dragging||e.pointerId!==dragPointerId) return;
-    dragging=false; dragPointerId=null; setPull(0);
+  lever.addEventListener("pointercancel",cancel);
+  /* pointerup/cancel 取り逃し対策 (v65): キャプチャ失敗時は
+     window 側で拾い、キャプチャ喪失・フォーカス喪失でも
+     ドラッグ状態を残さない (いずれも開始はしない) */
+  window.addEventListener("pointerup",end);
+  window.addEventListener("pointercancel",cancel);
+  lever.addEventListener("lostpointercapture",cancel);
+  window.addEventListener("blur",function(){
+    if(dragging) resetDrag();
   });
   /* Enterキー (フォーカス時のボタン既定動作) でもレバーを引く。
      キーボード由来の click は detail=0 で、ポインタ操作の click と
@@ -16004,7 +16032,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v64";
+  var PKG_VERSION = "v65";
   try {
     try {
       var u = new URL(location.href);

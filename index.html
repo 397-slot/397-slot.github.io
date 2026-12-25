@@ -2,6 +2,9 @@
 <html lang="ja" class="view-cabinet">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#241843">
 <!-- GA4:BEGIN (sakuna-sumasuro-pwa) -->
 <script>
 (function () {
@@ -167,7 +170,7 @@
           /* 発生時刻を渡す (v53): 渡さないと最大7日分がflush日時で
              計上される */
           var outArgs = item.args;
-          if (outArgs[0] === "event" && item.ts) {
+          if ((outArgs[0] === "event" || outArgs[0] === "config") && item.ts) {
             outArgs = outArgs.slice();
             var params = {};
             var srcParams = (outArgs[2] && typeof outArgs[2] === "object") ? outArgs[2] : {};
@@ -189,8 +192,25 @@
     nextLoadAt = Date.now() + delay;
     loadTimer = setTimeout(function () { loadTimer = null; load(true); }, delay);
   }
+  function gtagExecuted() {
+    /* gtag.js が実行されると google_tag_manager が作られる。
+       ハング扱いで取り除いた旧scriptが遅れて実行した場合も
+       ここで検知し、新しいscriptを足して二重実行・二重計測
+       しない (v61) */
+    try {
+      return !!(window.google_tag_manager &&
+                window.google_tag_manager[GA_ID]);
+    } catch (e) { return false; }
+  }
+  function markLoaded() {
+    if (loaded) return;
+    loaded = true; loading = false; loadTries = 0; nextLoadAt = 0;
+    flush();
+  }
   function load(force) {
-    if (loaded || loading) return;
+    if (loaded) return;
+    if (gtagExecuted()) { markLoaded(); return; }
+    if (loading) return;
     if (!navigator.onLine) return; /* online イベントで再試行 */
     /* onerror後の新規イベントでバックオフを迂回しない (v52)。
        online復帰・再表示・タイマー満了 (force) のみ即時再試行 */
@@ -204,6 +224,7 @@
     /* 読込ハング対策 (v52): 期限切れで loading を解除し再試行可能に */
     var hangTimer = setTimeout(function () {
       if (attempt !== loadAttempt || loaded) return;
+      if (gtagExecuted()) { markLoaded(); return; }
       loading = false; loadTries++;
       s.onload = null; s.onerror = null;
       try { s.remove(); } catch (e) {}
@@ -213,10 +234,13 @@
       /* ハング後の遅延onloadにも試行番号照合 (v53): 照合しないと
          再試行分と合わせてgtag.jsが二重実行され、config/pageview
          が二重計測され得る */
-      if (attempt !== loadAttempt || loaded) return;
+      if (loaded) return;
       clearTimeout(hangTimer);
-      loaded = true; loading = false; loadTries = 0; nextLoadAt = 0;
-      flush();
+      /* 試行番号が古くても、実際にgtag.jsが実行されたなら
+         loadedとしてキューを送る。再試行分のscriptは
+         load() 冒頭の gtagExecuted 確認で追加を止める (v61) */
+      if (attempt !== loadAttempt && !gtagExecuted()) return;
+      markLoaded();
     };
     s.onerror = function () {
       clearTimeout(hangTimer);
@@ -253,7 +277,6 @@
     /* 可視化復帰で再試行バックオフを迂回しない (v53) */
     if (!document.hidden) { load(false); flush(); }
   });
-  pushArgs(["js", new Date()]);
   /* 更新確認クエリ等を page_location から除去し、別ページ化しない */
   var gaLocation = location.href;
   try {
@@ -262,14 +285,24 @@
     gaUrl.searchParams.delete("update");
     gaLocation = gaUrl.toString();
   } catch (e) {}
-  pushArgs(["config", GA_ID, { page_location: gaLocation }]);
+  /* 初期 js/config もイベントと同じキューへ積む (v61): dataLayer
+     へ直接pushするだけだと、gtag.js読込前にページを閉じた場合に
+     config/pageviewごと失われる。キュー経由なら次回訪問時の
+     flushで発生時刻付きで送られ、送信後はキーが消えるため
+     二重計測にもならない。保存できない環境では従来どおり
+     dataLayer backlog へ直接pushする */
+  var initTs = Date.now();
+  var initQueued = enqueue(["js", new Date(initTs).toISOString()], initTs) &&
+    enqueue(["config", GA_ID, { page_location: gaLocation }], initTs);
+  if (!initQueued) {
+    pushArgs(["js", new Date()]);
+    pushArgs(["config", GA_ID, { page_location: gaLocation }]);
+  }
   load(true);
+  flush();
 })();
 </script>
 <!-- GA4:END (sakuna-sumasuro-pwa) -->
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#241843">
 <title>結城さくな スロット 〜さくふぁみラッシュ〜</title>
 <meta name="description" content="結城さくなさんの非公式ファンスロット。当たり中は公式MVが流れます。無料・換金なし。※MVはYouTube公式埋め込みのため、再生前に広告が流れる場合があります。">
 <meta property="og:title" content="結城さくな スロット 〜さくふぁみラッシュ〜｜非公式ファンスロット">
@@ -1606,8 +1639,11 @@ html.density-l .hist{font-size:15px}
    変わった時はそれらも再アップロードする (ogp.png は sw.js の
    キャッシュ対象外だが、X等のカード取得先なので差し替え時は
    アップロードが必須)。
-   v59公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
-   未反映なら併せて実施する。公開反映はAuauaの指示があるまで行わない):
+   v61公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
+   未反映なら併せて実施する。公開反映はAuauaの指示があるまで行わない。
+   v61で公開パッケージ側は SW install本文ハングのタイムアウト維持・
+   失敗バー遅延通知の再表示・GA4初期configのキュー化と読込再試行時の
+   二重計測防止を実施済み):
    【更新バナー版不明経路】版取得の3秒タイムアウト・worker null・
    postMessage例外で markUpdate(null) へ落ち、同版抑制とリロード
    ループ防止を迂回しない。旧SWに版応答ハンドラが無い場合、unregister
@@ -1707,15 +1743,17 @@ html.density-l .hist{font-size:15px}
    favicon相対URLが親基準になり更新バナーも成立しないため、READMEへ
    明記し、可能なら絶対パス化・リダイレクト前提を案内する。バナー
    再読込記録 (sessionStorage) にも配置スコープを付ける。
-   README・表示版・PKG版・SW版・キャッシュ番号を v59 に揃え、反映時は
+   README・表示版・PKG版・SW版・キャッシュ番号を v61 に揃え、反映時は
    index.html + sw.js + manifest.webmanifest を同じコミットで
    アップロードする。ogp.png・アイコンは変更時のみ再アップロード。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v59";
+var APP_VERSION="v61";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v61",date:"2026-12-25",text:"猫濃度MAX時のCZ抽選と成立役CZ抽選の併抽選を明確化し、破損バックアップからセーブを復元したときに古い進行中データへ上書きされる不具合と、MV読込再試行で裏側の要素が積み上がる不具合を修正しました"},
+  {v:"v60",date:"2026-12-25",text:"MVを一時停止したままにしたときに、裏側の通信が止まらなくなる不具合を修正しました"},
   {v:"v59",date:"2026-12-25",text:"再読み込みしたときにAT終了画面のケーキ等が消える不具合と、差枚グラフの読み上げ表示を修正しました"},
   {v:"v58",date:"2026-12-24",text:"アクセス解析（GoatCounter）を追加しました（Cookieなし・画面にカウンタは表示されません）"},
   {v:"v57",date:"2026-12-21",text:"データ表示機に破損バックアップ欄を追加し、書き出し・読み込み・復元を試せるようになりました"},
@@ -2763,13 +2801,26 @@ function step(s, rng){
       ev.ceiling = true; startAT(s, rng, ev, "ceiling");
     } else if (role === "omu" && rng() < DIRECT_AT_OMU){
       startAT(s, rng, ev, "direct");
-    } else if (ev.cycle && (ev.cycleDrawn = true) && rng() < SETTINGS[s.setting].cycleCZ * (ev.zone ? 1.8 : 1)){
-      s.mode = "cz"; s.czLeft = CZ_GAMES; s.czCount++; s.czFromPullback = false;
-      ev.czStart = true; ev.cycleWin = true; s.czNormalCount++; s.points = 0;
     } else {
-      var p = (CZ_BY_ROLE[role] || 0) * SETTINGS[s.setting].czScale * (ev.zone ? ZONE_MULT : 1);
-      if (rng() < p){
-        s.mode = "cz"; s.czLeft = CZ_GAMES; s.czCount++; s.czFromPullback = false; ev.czStart = true; s.czNormalCount++; s.points = 0;
+      /* 猫濃度CZと成立役CZは併抽選 (遊び方の説明文どおり、v61で
+         明示構造化): 猫濃度MAX到達ゲームで猫濃度抽選に外れても
+         成立役CZ抽選を続けて行う。オムライス直撃抽選に外れた
+         ゲームでも同じく両方を抽選する (おかわり中の直撃→役CZと
+         対称)。抽選順・確率は従来どおり */
+      var czEntered = false;
+      if (ev.cycle){
+        ev.cycleDrawn = true;
+        if (rng() < SETTINGS[s.setting].cycleCZ * (ev.zone ? 1.8 : 1)){
+          s.mode = "cz"; s.czLeft = CZ_GAMES; s.czCount++; s.czFromPullback = false;
+          ev.czStart = true; ev.cycleWin = true; s.czNormalCount++; s.points = 0;
+          czEntered = true;
+        }
+      }
+      if (!czEntered){
+        var p = (CZ_BY_ROLE[role] || 0) * SETTINGS[s.setting].czScale * (ev.zone ? ZONE_MULT : 1);
+        if (rng() < p){
+          s.mode = "cz"; s.czLeft = CZ_GAMES; s.czCount++; s.czFromPullback = false; ev.czStart = true; s.czNormalCount++; s.points = 0;
+        }
       }
     }
   } else if (s.mode === "cz"){
@@ -8388,6 +8439,31 @@ function corruptBackupRestore(kind,index){
       return;
     }
   }
+  /* セーブ本体を古い世代へ巻き戻す場合、現行の進行中／終了済み
+     pendingが残っていると再読込時にそちらが優先採用され、復元した
+     セーブを上書きしてしまう (v61)。復元前にpendingを進行中ゲーム
+     バックアップへ退避し、書き戻し成功後に消去レコードへ置き換える。
+     退避できなければ復元を中止して現データを守る */
+  var saveRestorePendingRaw=null;
+  if(kind==="save"){
+    try{ saveRestorePendingRaw=localStorage.getItem(PENDING_KEY); }catch(e){}
+    var pendHasGame=false;
+    if(saveRestorePendingRaw){
+      try{ pendHasGame=!!JSON.parse(saveRestorePendingRaw).pending; }
+      catch(e){ pendHasGame=true; /* 読めない分も原本として退避する */ }
+    }
+    if(pendHasGame){
+      var pendSpec=corruptBackupKinds().filter(function(k){
+        return k.kind==="pending"; })[0];
+      if(!pendSpec||!corruptBackupStashCurrent(
+          pendSpec,saveRestorePendingRaw,null)){
+        corruptBackupSetStatus(
+          "進行中／終了済みデータをバックアップへ退避できなかったため、復元を中止しました（保存容量等の問題の可能性があります）。");
+        renderCorruptBackupPanel(true);
+        return;
+      }
+    } else saveRestorePendingRaw=null;
+  }
   var writeRaw=gen.raw;
   if(kind==="pending"){
     /* 復元した進行中ゲームはこのタブのものとして再開できるよう
@@ -8424,6 +8500,28 @@ function corruptBackupRestore(kind,index){
       "復元の書き戻しに失敗しました。現在のデータはそのままです（保存容量等の問題の可能性があります）。");
     renderCorruptBackupPanel(true);
     return;
+  }
+  if(kind==="save"&&saveRestorePendingRaw){
+    /* 退避済みpendingを消去レコードへ置き換える (v61)。RNG位置は
+       このタブの現在値を引き継ぎ、世代・総Gは復元したセーブに
+       合わせる。再読込時に古いpendingが復元を上書きしない */
+    var restoredResetAt=lastResetAt||0, restoredTotalGames=0;
+    try{
+      var restoredSave=JSON.parse(gen.raw);
+      if(typeof restoredSave.resetAt==="number")
+        restoredResetAt=restoredSave.resetAt;
+      if(restoredSave.s&&typeof restoredSave.s.totalGames==="number")
+        restoredTotalGames=restoredSave.s.totalGames;
+    }catch(e){}
+    try{
+      localStorage.setItem(PENDING_KEY,JSON.stringify({
+        v:1,
+        rngState:(typeof rngState==="number"&&isFinite(rngState))
+          ?(rngState>>>0):((Math.random()*4294967296)>>>0),
+        savedAt:Date.now(),owner:TAB_ID,
+        ownerInstance:TAB_INSTANCE_ID,pending:null,
+        resetAt:restoredResetAt,totalGames:restoredTotalGames}));
+    }catch(e){}
   }
   corruptBackupSetStatus(
     "復元しました。再読込します…（復元前のデータは破損バックアップ欄に退避してあります）");
@@ -10436,6 +10534,12 @@ function notePlayerTap(){
   var ae=document.activeElement;
   if(ae&&ae.tagName==="IFRAME"&&ae.closest&&ae.closest(".mvlayer")){
     if(typeof mv!=="undefined"&&mv) mv.playerTapAt=Date.now();
+    /* 手動一時停止中で応答未確認のままハンドシェイク上限に達していた
+       場合は、プレイヤータップ (再開操作の可能性) で上限付き送信を
+       やり直し、再開の状態報告を受け取れるようにする (v60) */
+    if(typeof mv!=="undefined"&&mv&&mv.manualPaused&&mv.plain&&
+       typeof mvDiag!=="undefined"&&!mvDiag.flags.plainMsg&&
+       typeof mvPlainHello==="function") mvPlainHello();
     /* タップ促し表示中はMV映像タップでも音声ON再試行を効かせる (v43)。
        手動停止中は mvGestureRetry 側で再開しない。 */
     var prompt=$("mvTapPrompt");
@@ -10909,7 +11013,7 @@ var mv={on:true,ready:false,player:null,current:null,loading:false,
         sceneLoadAt:0,loadRetryUsed:false,
         standbyCued:false,lastPlaySendAt:0,lastPlaySendKey:null,pendingBypassThrottle:false,
         captionsOffDone:false,captionsApiOffDone:false,
-        watchTimer:null,watchKey:null,watchPhase:null,watchDeferred:false,seekGuardUntil:0,plainHelloTimer:null,
+        watchTimer:null,watchKey:null,watchPhase:null,watchDeferred:false,seekGuardUntil:0,plainHelloTimer:null,plainHelloCount:0,
         testUntil:0,testPath:null,testTimer:null,loopRestartAt:0,
         pendingScrollKey:null,testRestoreOff:false,testRestoreClicking:false,
         playerState:null,adState:null,adStateAt:0,stallMs:0,stallStage:0,
@@ -12617,16 +12721,34 @@ function mvPlainCommand(func,args){
       "https://"+mv.plainHost);
   }catch(e){}
 }
+/* listening ハンドシェイクは無期限に送り続けない (v60: 手動一時停止
+   中の停止状態プレイヤー表示 (pausedOnly) でも再生確定が来ないため
+   800ms間隔の送信が止まらなかった)。明示呼び出しごとに上限
+   (40回≒32秒、再生ウォッチドッグ30秒と同程度) を数え直し、
+   手動一時停止中でプレイヤー応答 (plainMsg) が確認できたら即止める。
+   応答未確認の間だけ上限まで送るので、停止状態からプレイヤー側で
+   再生し直したときの状態報告 (手動停止解除) は従来通り受け取れる。 */
+var MV_PLAIN_HELLO_MAX=40;
 function mvPlainHello(){
+  mv.plainHelloCount=0;
+  mvPlainHelloSend();
+}
+function mvPlainHelloSend(){
   var frame=$("mvPlainFrame");
-  if(!frame||!frame.contentWindow||!mv.plain||mv.playing) return;
+  if(!frame||!frame.contentWindow||!mv.plain||mv.playing||
+     (mv.manualPaused&&mvDiag.flags.plainMsg)||
+     mv.plainHelloCount>=MV_PLAIN_HELLO_MAX){
+    clearTimeout(mv.plainHelloTimer); mv.plainHelloTimer=null;
+    return;
+  }
+  mv.plainHelloCount++;
   try{
     frame.contentWindow.postMessage(JSON.stringify(
       {event:"listening",id:"mvPlainFrame",channel:"widget"}),
       "https://"+mv.plainHost);
   }catch(e){}
   clearTimeout(mv.plainHelloTimer);
-  mv.plainHelloTimer=setTimeout(mvPlainHello,800);
+  mv.plainHelloTimer=setTimeout(mvPlainHelloSend,800);
 }
 window.addEventListener("message",function(e){
   if(e.origin!=="https://www.youtube-nocookie.com"&&e.origin!=="https://www.youtube.com") return;
@@ -13453,6 +13575,7 @@ function mvPremiere(complete,allowPullback){
    play the caption stays 「MV待機中」, and at an MV scene the plain
    embed takes over immediately. */
 var mvApiRetryTimer=null;
+var mvApiScriptTag=null; /* iframe_api script要素は常に1つだけ (v61) */
 function mvScheduleApiRetry(){
   /* API経路の失敗後も、間隔を空けて再試行する (2026-12-13 修正:
      プレイヤーエラー後は ready=false のまま二度と作り直されず、
@@ -13671,12 +13794,28 @@ function mvLoadApi(force){
   window.onYouTubeIframeAPIReady=function(){
     mvDiag.flags.apiScript="ok";
     mvDiagLog("API経路: iframe_api読込OK（onYouTubeIframeAPIReady）");
-    mv.loading=false; mvCreatePlayer();
+    mv.loading=false;
+    /* 読込済みscript要素は残さない (再試行のたびに積み上がらない) */
+    if(mvApiScriptTag&&mvApiScriptTag.parentNode)
+      mvApiScriptTag.parentNode.removeChild(mvApiScriptTag);
+    mvApiScriptTag=null;
+    mvCreatePlayer();
   };
+  /* 前回試行のscript要素 (読込失敗・ハング分) を取り除いてから
+     新しい要素を足す。取り除かずに30秒毎の再試行を繰り返すと
+     script要素が無制限に積み上がる (v61) */
+  if(mvApiScriptTag&&mvApiScriptTag.parentNode)
+    mvApiScriptTag.parentNode.removeChild(mvApiScriptTag);
+  mvApiScriptTag=null;
   var tag=document.createElement("script");
+  mvApiScriptTag=tag;
   tag.src="https://www.youtube.com/iframe_api";
   tag.onload=function(){ mvDiagLog("API経路: iframe_apiスクリプトのloadイベント発火"); };
   tag.onerror=function(){
+    if(mvApiScriptTag===tag){
+      if(tag.parentNode) tag.parentNode.removeChild(tag);
+      mvApiScriptTag=null;
+    }
     mv.loading=false;
     mvDiag.flags.apiScript="error";
     mvDiagLog("API経路: iframe_apiスクリプト読込エラー（ホストのscript-src遮断かネットワーク）");
@@ -15785,7 +15924,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v59";
+  var PKG_VERSION = "v61";
   try {
     try {
       var u = new URL(location.href);
@@ -15813,6 +15952,8 @@ if(!VIEW_DATA){
     var snoozeUntil = 0, snoozeVersion = null;
     var reshowTimer = null, guardTimer = null;
     var failureDeferred = false, lastFailureShownAt = 0;
+    var failureDeferredKind = null, failureDeferredDetail = null;
+    var failureReshowTimer = null;
     var failureShownKinds = {}; /* 同種失敗バーのセッション内再表示防止 (v53) */
     /* 末尾スラッシュなし (/foo)・/foo/・/foo/index.html を同一配置に
        正規化する (本体 KEY_SCOPE・GA4 と同じ規則、v52) */
@@ -15908,23 +16049,51 @@ if(!VIEW_DATA){
       try { if (document.body && document.body.focus) document.body.focus(); } catch (e) {}
     }
     var barStyle = "max-width:min(92vw,480px);background:rgba(24,16,28,.96);color:#fdf2f7;border:1px solid rgba(255,170,205,.65);border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center";
+    function deferFailureNotice(detail, kind) {
+      /* 間引いた失敗通知を失わない (v61): 種類と内容を保持し、
+         60秒抑制が明けた時点で再表示する。オフライン中は
+         online復帰時にも再表示を試みる */
+      failureDeferred = true;
+      failureDeferredKind = kind;
+      failureDeferredDetail = detail;
+      if (failureReshowTimer) clearTimeout(failureReshowTimer);
+      var wait = Math.max(1000, 60000 - (Date.now() - lastFailureShownAt));
+      failureReshowTimer = setTimeout(function () {
+        failureReshowTimer = null;
+        if (!failureDeferred) return;
+        var d = failureDeferredDetail, k = failureDeferredKind;
+        failureDeferred = false;
+        failureDeferredKind = null; failureDeferredDetail = null;
+        showFailureNotice(d, k);
+      }, wait);
+    }
+    function clearDeferredFailure(kinds) {
+      if (!failureDeferred) return;
+      if (kinds && kinds.indexOf(failureDeferredKind) < 0) return;
+      failureDeferred = false;
+      failureDeferredKind = null; failureDeferredDetail = null;
+      if (failureReshowTimer) {
+        clearTimeout(failureReshowTimer); failureReshowTimer = null;
+      }
+    }
     function showFailureNotice(detail, kind) {
       try { console.warn("[sakuna-pwa] Service Worker:", detail); } catch (e) {}
-      if (!navigator.onLine) { failureDeferred = true; return; }
-      if (!document.body) return;
+      kind = kind || "update";
+      if (!navigator.onLine) { deferFailureNotice(detail, kind); return; }
+      if (!document.body) { deferFailureNotice(detail, kind); return; }
       /* 同種の失敗バーはセッション内で一度だけ (v53): 60秒抑制
          明け・フォーカス・可視化のたびに再表示しない。別の種類の
          実失敗 (install失敗等) は抑制しない */
-      kind = kind || "update";
       if (failureShownKinds[kind]) return;
       var existing = document.getElementById("sakunaSwFailure");
-      if (!existing && Date.now() - lastFailureShownAt < 60000 &&
-          !failureShownKinds[kind]) {
-        /* 直近に別種を表示した直後だけ間引く。ただし同種は上の
-           セッション抑制で二度と出ないため、ここで記録して
-           取りこぼし扱いにしない */
-        failureDeferred = true; return;
+      if (!existing && Date.now() - lastFailureShownAt < 60000) {
+        /* 直近に別種を表示した直後だけ間引く。ただし通知自体は
+           保持して60秒明けに再表示する (v61: 以前は
+           failureDeferred を立てるだけで再表示経路が無く、
+           別種失敗の通知が失われていた) */
+        deferFailureNotice(detail, kind); return;
       }
+      clearDeferredFailure([kind]);
       failureShownKinds[kind] = true;
       if (existing) existing.remove();
       lastFailureShownAt = Date.now();
@@ -16186,7 +16355,9 @@ if(!VIEW_DATA){
       lastCheck = now;
       try {
         var p = registration.update();
-        if (p && p.then) p.then(function () { failureDeferred = false; },
+        if (p && p.then) p.then(function () {
+                                   clearDeferredFailure(["update", "register"]);
+                                 },
                                  function (err) { showFailureNotice(err, "register"); });
       } catch (e) { showFailureNotice(e); }
     }
@@ -16196,7 +16367,7 @@ if(!VIEW_DATA){
       navigator.serviceWorker.register(scopeDir + "sw.js", { scope: scopeDir, updateViaCache: "none" }).then(function (reg) {
         registering = false;
         registration = reg;
-        failureDeferred = false;
+        clearDeferredFailure(["update", "register"]);
         if (reg.waiting && hadController) askWorkerVersion(reg.waiting);
         watchWorker(reg.installing);
         reg.addEventListener("updatefound", function () { watchWorker(reg.installing); });
@@ -16214,7 +16385,13 @@ if(!VIEW_DATA){
     /* online リスナーは register より先に登録する (v52) */
     window.addEventListener("online", function () {
       if (!registration) { registerSW(); return; }
-      if (failureDeferred) { failureDeferred = false; lastCheck = 0; checkUpdate(); }
+      if (failureDeferred) {
+        /* 遅延中の失敗通知を再表示し、更新確認もやり直す (v61) */
+        var d = failureDeferredDetail, k = failureDeferredKind;
+        clearDeferredFailure(null);
+        if (k) showFailureNotice(d, k);
+        lastCheck = 0; checkUpdate();
+      }
     });
     document.addEventListener("visibilitychange", function () { if (!document.hidden) checkUpdate(); });
     window.addEventListener("focus", checkUpdate);

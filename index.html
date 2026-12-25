@@ -88,7 +88,7 @@
                Math.random().toString(36).slice(2, 10));
       localStorage.setItem(evPrefix + id,
         JSON.stringify({ ts: Math.min(ts || Date.now(), Date.now()), seq: mySeq, args: args }));
-      return true;
+      return id; /* 保存したIDを返す (部分成功時の巻き戻し用、v62) */
     } catch (e) { return false; }
   }
   function withLock(fn) {
@@ -292,10 +292,23 @@
      二重計測にもならない。保存できない環境では従来どおり
      dataLayer backlog へ直接pushする */
   var initTs = Date.now();
-  var initQueued = enqueue(["js", new Date(initTs).toISOString()], initTs) &&
+  var initJsId = enqueue(["js", new Date(initTs).toISOString()], initTs);
+  var initCfgId = initJsId &&
     enqueue(["config", GA_ID, { page_location: gaLocation }], initTs);
-  if (!initQueued) {
-    pushArgs(["js", new Date()]);
+  if (!initCfgId) {
+    /* 部分成功 (jsだけ保存できてconfigが保存できない) のまま両方を
+       直接pushすると、保存済みjsがflushでも送られて二重送信になる
+       (v62)。保存済みjsを取り消せた場合だけ直接pushし、取り消せ
+       なければjsはキュー経由の1回だけに任せてconfigだけ直接push
+       する (どちらでもjs/configは各1回だけ送られる) */
+    var initJsRolledBack = !initJsId;
+    if (initJsId) {
+      try {
+        localStorage.removeItem(evPrefix + initJsId);
+        initJsRolledBack = localStorage.getItem(evPrefix + initJsId) === null;
+      } catch (e) {}
+    }
+    if (initJsRolledBack) pushArgs(["js", new Date()]);
     pushArgs(["config", GA_ID, { page_location: gaLocation }]);
   }
   load(true);
@@ -1639,11 +1652,12 @@ html.density-l .hist{font-size:15px}
    変わった時はそれらも再アップロードする (ogp.png は sw.js の
    キャッシュ対象外だが、X等のカード取得先なので差し替え時は
    アップロードが必須)。
-   v61公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
+   v62公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
    未反映なら併せて実施する。公開反映はAuauaの指示があるまで行わない。
-   v61で公開パッケージ側は SW install本文ハングのタイムアウト維持・
+   v62で公開パッケージ側は SW install本文ハングのタイムアウト維持・
    失敗バー遅延通知の再表示・GA4初期configのキュー化と読込再試行時の
-   二重計測防止を実施済み):
+   二重計測防止・GA4初期キューの部分成功 (js保存成功・config保存失敗)
+   時にjsが二重送信される問題の防止を実施済み):
    【更新バナー版不明経路】版取得の3秒タイムアウト・worker null・
    postMessage例外で markUpdate(null) へ落ち、同版抑制とリロード
    ループ防止を迂回しない。旧SWに版応答ハンドラが無い場合、unregister
@@ -1743,15 +1757,16 @@ html.density-l .hist{font-size:15px}
    favicon相対URLが親基準になり更新バナーも成立しないため、READMEへ
    明記し、可能なら絶対パス化・リダイレクト前提を案内する。バナー
    再読込記録 (sessionStorage) にも配置スコープを付ける。
-   README・表示版・PKG版・SW版・キャッシュ番号を v61 に揃え、反映時は
+   README・表示版・PKG版・SW版・キャッシュ番号を v62 に揃え、反映時は
    index.html + sw.js + manifest.webmanifest を同じコミットで
    アップロードする。ogp.png・アイコンは変更時のみ再アップロード。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v61";
+var APP_VERSION="v62";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v62",date:"2026-12-25",text:"アクセス解析の初期送信が重複する場合がある不具合を修正しました"},
   {v:"v61",date:"2026-12-25",text:"猫濃度MAX時のCZ抽選と成立役CZ抽選の併抽選を明確化し、破損バックアップからセーブを復元したときに古い進行中データへ上書きされる不具合と、MV読込再試行で裏側の要素が積み上がる不具合を修正しました"},
   {v:"v60",date:"2026-12-25",text:"MVを一時停止したままにしたときに、裏側の通信が止まらなくなる不具合を修正しました"},
   {v:"v59",date:"2026-12-25",text:"再読み込みしたときにAT終了画面のケーキ等が消える不具合と、差枚グラフの読み上げ表示を修正しました"},
@@ -15924,7 +15939,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v61";
+  var PKG_VERSION = "v62";
   try {
     try {
       var u = new URL(location.href);

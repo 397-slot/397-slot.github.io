@@ -29,7 +29,7 @@ AT・特化ゾーン・プレミア演出のMVは、YouTubeの公式埋め込み
 ## 更新するとき
 
 - ゲームを更新したら `index.html` と `sw.js` と `manifest.webmanifest` を同じコミットで同時に再アップロードする（`sw.js` だけ先に上げると新Service Workerが旧 `index.html` をキャッシュし、更新バナーがループしたり旧版が固定されたりします）（アイコンやmanifestが変わったときはそれらも。`ogp.png` は変更した場合のみ再アップロードし、無変更なら不要。ただし `ogp.png` はService Workerのキャッシュ対象外でX等のカード取得先のため、差し替えた時はアップロード必須）
-- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げ、本体の `APP_VERSION`（ページ下部表示）と `index.html` の PWA-SW ブロック内の `PKG_VERSION` も同じ版に揃える（現在：表示 v61／`PKG_VERSION` v61／`sakuna-sumasuro-pwa-v61`。`PKG_VERSION` だけ古いと開くたびコンソールに版不一致警告が出ます）。上げないと古いキャッシュが表示され続けることがあります（同版のまま内容だけ変えると、更新バナーも出ず現行キャッシュが上書きされるため、版上げは必須です）
+- その際 `sw.js` の `CACHE_NAME` のバージョン番号を必ず上げ、本体の `APP_VERSION`（ページ下部表示）と `index.html` の PWA-SW ブロック内の `PKG_VERSION` も同じ版に揃える（現在：表示 v62／`PKG_VERSION` v62／`sakuna-sumasuro-pwa-v62`。`PKG_VERSION` だけ古いと開くたびコンソールに版不一致警告が出ます）。上げないと古いキャッシュが表示され続けることがあります（同版のまま内容だけ変えると、更新バナーも出ず現行キャッシュが上書きされるため、版上げは必須です）
 - バージョン表示（ページ下部）をタップするとアップデート履歴シートが開きます（v44以降）。版を上げるたびに本体の `APP_VERSION` 更新と履歴先頭への1行追加をセットで行ってください
 - 本体 `index.html` を差し替える際は、公開版側の差し込みブロック `<!-- GA4:BEGIN (sakuna-sumasuro-pwa) -->`〜`<!-- GA4:END (sakuna-sumasuro-pwa) -->`、`<!-- PWA:BEGIN (sakuna-sumasuro-pwa) -->`〜`<!-- PWA:END (sakuna-sumasuro-pwa) -->`、`<!-- PWA-SW:BEGIN (sakuna-sumasuro-pwa) -->`〜`<!-- PWA-SW:END (sakuna-sumasuro-pwa) -->`（マーカーには接尾辞 `(sakuna-sumasuro-pwa)` が付く）と og:/twitter: メタタグを保持する
 - 更新が検知されると「新しいバージョンがあります」バナーが表示されます。再読み込みボタンはプレイ中（回転・ジャッジ・フリーズ・AT終了表示・オート予約・サイト更新中）は押せず、終わってから押せます。「あとで」で閉じても約10分後に再表示され、この猶予は再読み込みしても保持されます（さらに新しい版が来たら即表示）。同版・旧版・版が確認できない場合はバナーは出ません（リロードループ防止）。ページ側の版が取得できない場合は新旧比較ができないため、更新で直せるようバナーを表示します。再読み込みしても版が進まなかった場合は、そのセッションで再度バナーを表示します（自動再読み込みはしません）。新版検知後に旧版へロールバックした場合はバナーを取り消します（遅れて届いた旧版Service Workerの応答では取り消しません）。更新確認・インストールの失敗バーは同種につき1セッションに一度だけ表示されます。「あとで」の猶予は他タブにも即時同期され、猶予期限には上限があります。オフライン起動時は更新確認失敗の警告は出ず、オンライン復帰後に再確認します。データ保存に失敗している間は、再読み込み前に警告が出て明示の再押下でのみ進みます。インストール済みアプリも、バナーから再読み込みするまでは旧版のままです
@@ -44,7 +44,7 @@ AT・特化ゾーン・プレミア演出のMVは、YouTubeの公式埋め込み
 
 - `index.html` … ゲーム本体（画像等は埋め込み済みで自己完結。公開版用の差し込みとしてPWA用の `<!-- PWA:BEGIN (sakuna-sumasuro-pwa) -->`〜`<!-- PWA:END (sakuna-sumasuro-pwa) -->` と `<!-- PWA-SW:BEGIN (sakuna-sumasuro-pwa) -->`〜`<!-- PWA-SW:END (sakuna-sumasuro-pwa) -->` のマーク付きブロックに加え、GA4計測用の `<!-- GA4:BEGIN (sakuna-sumasuro-pwa) -->`〜`<!-- GA4:END (sakuna-sumasuro-pwa) -->` ブロックが入り、画像埋め込みも含めて元のエクスポートとは差分があります）
 - `manifest.webmanifest` … PWAマニフェスト
-- `sw.js` … オフライン用Service Worker（CACHE_NAME: `sakuna-sumasuro-pwa-v61`。YouTube等のクロスオリジンはキャッシュしません）
+- `sw.js` … オフライン用Service Worker（CACHE_NAME: `sakuna-sumasuro-pwa-v62`。YouTube等のクロスオリジンはキャッシュしません）
 - `icon-192.png` / `icon-512.png` … アプリアイコン（推しマーク🎀🐾）
 - `ogp.png` … OGP／Twitterカード用画像（1200×630）
 
@@ -53,4 +53,4 @@ AT・特化ゾーン・プレミア演出のMVは、YouTubeの公式埋め込み
 アイコンの絵文字画像はTwemoji（© Twitter, Inc and other contributors）を使用しています。CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）
 背景・配置を加えて使用しています。
 
-<!-- v61: マーカー抽出は行頭一致（^<!-- ... -->$）で行うこと。本文コメント内にもマーカー文字列が現れるため、素朴な部分一致抽出は壊れます。GA4ブロックは <meta charset> の直後に置き、charset宣言を先頭1024バイト以内に収めること。 -->
+<!-- v62: マーカー抽出は行頭一致（^<!-- ... -->$）で行うこと。本文コメント内にもマーカー文字列が現れるため、素朴な部分一致抽出は壊れます。GA4ブロックは <meta charset> の直後に置き、charset宣言を先頭1024バイト以内に収めること。 -->

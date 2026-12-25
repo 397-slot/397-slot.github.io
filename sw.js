@@ -1,8 +1,8 @@
-const SW_VERSION="v61";
+const SW_VERSION="v62";
 /* キャッシュ名はデプロイ (スコープ) ごとに分ける: 同名ゲームの別
    デプロイ (同一オリジン別パス) とキャッシュを共有・削除し合わない。
    ルート配置 (397-slot.github.io) は従来名のまま。
-   CACHE_NAME は "sakuna-sumasuro-pwa-v61" (非ルートは @スコープ付き)。
+   CACHE_NAME は "sakuna-sumasuro-pwa-v62" (非ルートは @スコープ付き)。
    本体表示版 APP_VERSION・README と揃えること。 */
 const SCOPE_PATH=new URL(self.registration.scope).pathname;
 const SCOPE_SUFFIX=SCOPE_PATH==="/"?"" :"@"+encodeURIComponent(SCOPE_PATH);

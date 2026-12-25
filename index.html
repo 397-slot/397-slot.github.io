@@ -41,6 +41,7 @@
   var LOAD_TIMEOUT_MS = 20000;
   var loaded = false, loading = false, loadTries = 0, loadTimer = null;
   var nextLoadAt = 0, loadAttempt = 0;
+  var initKey = null, initEnsured = false; /* 自タブ初期項目 (v63) */
   var seq = Date.now() * 1000; /* 再読込でseqが巻き戻り順序が不定に
      ならないよう時刻ベースの単調値にする (v53) */
   function pushArgs(args) {
@@ -79,7 +80,14 @@
       if (!fixedId) {
         var q = listQueued();
         while (q.length >= MAX_QUEUE) {
-          try { localStorage.removeItem(q.shift().key); } catch (e) { break; }
+          /* 初期項目 (__init) は上限 eviction で落とさない (v63):
+             落とすとそのタブのpageview/configが失われる */
+          var victim = -1;
+          for (var vi = 0; vi < q.length; vi++)
+            if (q[vi].args[0] !== "__init") { victim = vi; break; }
+          if (victim < 0) break;
+          try { localStorage.removeItem(q[victim].key); } catch (e) { break; }
+          q.splice(victim, 1);
         }
       }
       var mySeq = seq++;
@@ -88,7 +96,7 @@
                Math.random().toString(36).slice(2, 10));
       localStorage.setItem(evPrefix + id,
         JSON.stringify({ ts: Math.min(ts || Date.now(), Date.now()), seq: mySeq, args: args }));
-      return id; /* 保存したIDを返す (部分成功時の巻き戻し用、v62) */
+      return id; /* 保存したIDを返す (初期項目の追跡用、v63) */
     } catch (e) { return false; }
   }
   function withLock(fn) {
@@ -161,29 +169,64 @@
       migrateLegacy();
       var q = listQueued();
       var now = Date.now();
-      q.forEach(function (item) {
+      if (!initEnsured) {
+        var ownIdx = -1;
+        for (var oi = 0; oi < q.length; oi++)
+          if (q[oi].key === initKey) { ownIdx = oi; break; }
+        var ownUsable = ownIdx >= 0 && now - q[ownIdx].ts <= MAX_AGE_MS;
+        if (!ownUsable || ownIdx > 0) {
+          /* 自タブの初期項目が別タブにflush済み・期限切れ・他項目の
+             後ろにある場合、先にpageview無しconfigを自タブへ補う
+             (v63)。補わないと自タブはconfig無しのまま以降の
+             イベントが失われる。pageview自体はキュー項目側で
+             1回だけ送られる (別タブflush済みならそちらで計上済み) */
+          try {
+            pushArgs(["js", new Date()]);
+            pushArgs(["config", GA_ID,
+              { page_location: gaLocation, send_page_view: false }]);
+            initEnsured = true;
+          } catch (e) {}
+        }
+      }
+      for (var qi = 0; qi < q.length; qi++) {
+        var item = q[qi];
         if (now - item.ts > MAX_AGE_MS) {
           try { localStorage.removeItem(item.key); } catch (e) {}
-          return; /* 古すぎる分は捨てる */
+          continue; /* 古すぎる分は捨てる */
         }
         try {
-          /* 発生時刻を渡す (v53): 渡さないと最大7日分がflush日時で
-             計上される */
-          var outArgs = item.args;
-          if ((outArgs[0] === "event" || outArgs[0] === "config") && item.ts) {
-            outArgs = outArgs.slice();
-            var params = {};
-            var srcParams = (outArgs[2] && typeof outArgs[2] === "object") ? outArgs[2] : {};
-            for (var pk in srcParams) params[pk] = srcParams[pk];
-            if (params.timestamp_micros === undefined)
-              params.timestamp_micros = item.ts * 1000;
-            outArgs[2] = params;
+          if (item.args[0] === "__init") {
+            /* 初期js/configは単一項目で原子的に保存し、ここで
+               js→configの順に展開する (v63)。部分成功・巻き戻しが
+               無いため順序逆転もjs二重送信も起きない */
+            pushArgs(["js", new Date(item.args[1])]);
+            pushArgs(["config", GA_ID,
+              { page_location: item.args[2],
+                timestamp_micros: item.ts * 1000 }]);
+          } else {
+            /* 発生時刻を渡す (v53): 渡さないと最大7日分がflush日時で
+               計上される */
+            var outArgs = item.args;
+            if ((outArgs[0] === "event" || outArgs[0] === "config") && item.ts) {
+              outArgs = outArgs.slice();
+              var params = {};
+              var srcParams = (outArgs[2] && typeof outArgs[2] === "object") ? outArgs[2] : {};
+              for (var pk in srcParams) params[pk] = srcParams[pk];
+              if (params.timestamp_micros === undefined)
+                params.timestamp_micros = item.ts * 1000;
+              outArgs[2] = params;
+            }
+            pushArgs(outArgs);
           }
-          pushArgs(outArgs);
           /* 実際に引き渡した後にだけキーを消す (v52) */
           try { localStorage.removeItem(item.key); } catch (e) {}
-        } catch (e) { /* キーを残し次回flushで再送する */ }
-      });
+          if (item.key === initKey) initEnsured = true;
+        } catch (e) {
+          /* 失敗項目で止める (v63): 後続だけ先に送ると再送分と
+             順序が逆転する。失敗分以降はキーを残し次回flushへ */
+          break;
+        }
+      }
     });
   }
   function scheduleLoad() {
@@ -261,7 +304,7 @@
       params.cycle_win = params.cycle_win ? 1 : 0;
       args[2] = params;
     }
-    if (args[0] === "event" && (!loaded || !navigator.onLine ||
+    if (args[0] === "event" && (!loaded || !initEnsured || !navigator.onLine ||
         listQueued().length > 0)) {
       /* 読込済みでも未flushキューが残る間は直接送信せずキューへ
          積む (v53)。直接送ると新規イベントが古い分を追い越し、
@@ -285,31 +328,21 @@
     gaUrl.searchParams.delete("update");
     gaLocation = gaUrl.toString();
   } catch (e) {}
-  /* 初期 js/config もイベントと同じキューへ積む (v61): dataLayer
-     へ直接pushするだけだと、gtag.js読込前にページを閉じた場合に
-     config/pageviewごと失われる。キュー経由なら次回訪問時の
-     flushで発生時刻付きで送られ、送信後はキーが消えるため
-     二重計測にもならない。保存できない環境では従来どおり
-     dataLayer backlog へ直接pushする */
+  /* 初期 js/config は単一の __init 項目としてキューへ積む (v63):
+     dataLayerへ直接pushするだけだとgtag.js読込前に閉じた場合に
+     config/pageviewごと失われ、別々に積むと部分成功時の巻き戻しで
+     config→js順序逆転や、別タブflushを取消成功と誤認したjs二重
+     送信が起き得た。単一項目なら保存は原子的で、flush時に
+     js→config順に展開され、送信後はキーが消えるため二重計測にも
+     ならない。保存できない環境では従来どおり直接pushする */
   var initTs = Date.now();
-  var initJsId = enqueue(["js", new Date(initTs).toISOString()], initTs);
-  var initCfgId = initJsId &&
-    enqueue(["config", GA_ID, { page_location: gaLocation }], initTs);
-  if (!initCfgId) {
-    /* 部分成功 (jsだけ保存できてconfigが保存できない) のまま両方を
-       直接pushすると、保存済みjsがflushでも送られて二重送信になる
-       (v62)。保存済みjsを取り消せた場合だけ直接pushし、取り消せ
-       なければjsはキュー経由の1回だけに任せてconfigだけ直接push
-       する (どちらでもjs/configは各1回だけ送られる) */
-    var initJsRolledBack = !initJsId;
-    if (initJsId) {
-      try {
-        localStorage.removeItem(evPrefix + initJsId);
-        initJsRolledBack = localStorage.getItem(evPrefix + initJsId) === null;
-      } catch (e) {}
-    }
-    if (initJsRolledBack) pushArgs(["js", new Date()]);
+  var initId = enqueue(["__init", new Date(initTs).toISOString(), gaLocation], initTs);
+  if (initId) {
+    initKey = evPrefix + initId;
+  } else {
+    pushArgs(["js", new Date()]);
     pushArgs(["config", GA_ID, { page_location: gaLocation }]);
+    initEnsured = true;
   }
   load(true);
   flush();
@@ -1652,12 +1685,12 @@ html.density-l .hist{font-size:15px}
    変わった時はそれらも再アップロードする (ogp.png は sw.js の
    キャッシュ対象外だが、X等のカード取得先なので差し替え時は
    アップロードが必須)。
-   v62公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
+   v63公開反映時の公開版側必須修正 (本体だけでは直せない。v49〜v56分も
    未反映なら併せて実施する。公開反映はAuauaの指示があるまで行わない。
-   v62で公開パッケージ側は SW install本文ハングのタイムアウト維持・
-   失敗バー遅延通知の再表示・GA4初期configのキュー化と読込再試行時の
-   二重計測防止・GA4初期キューの部分成功 (js保存成功・config保存失敗)
-   時にjsが二重送信される問題の防止を実施済み):
+   v63で公開パッケージ側は GA4初期js/configの単一キュー項目化
+   (部分成功・巻き戻し競合の根絶)・別タブflush後に自タブへ
+   pageview無しconfigを補う処理・SW失敗通知のオフライン時
+   無期限1秒再試行の廃止を実施済み):
    【更新バナー版不明経路】版取得の3秒タイムアウト・worker null・
    postMessage例外で markUpdate(null) へ落ち、同版抑制とリロード
    ループ防止を迂回しない。旧SWに版応答ハンドラが無い場合、unregister
@@ -1757,15 +1790,27 @@ html.density-l .hist{font-size:15px}
    favicon相対URLが親基準になり更新バナーも成立しないため、READMEへ
    明記し、可能なら絶対パス化・リダイレクト前提を案内する。バナー
    再読込記録 (sessionStorage) にも配置スコープを付ける。
-   README・表示版・PKG版・SW版・キャッシュ番号を v62 に揃え、反映時は
+   【v63追加・GA4/SW】初期js/configは単一の __init キュー項目として
+   原子的に保存し、部分成功時の巻き戻し (config→js順序逆転・別タブ
+   flushを取消成功と誤認してjs二重送信) を無くす。別タブが自タブの
+   初期項目をflush済み・期限切れ・他項目の後ろにある場合は、flush
+   冒頭で自タブdataLayerへ send_page_view:false のconfigを補い、
+   以降のイベントがconfig無しで失われないようにする (pageviewは
+   キュー項目側で1回だけ)。config未確定の間は新規イベントを直接
+   送信せずキューへ積む。flushは送信失敗項目で止めて順序を保つ
+   (本体gaQueueも同様)。SW失敗通知はオフライン中に1秒タイマーで
+   無期限再試行せず、onlineリスナーで再表示する (body未生成時の
+   再試行にも上限を付ける)。
+   README・表示版・PKG版・SW版・キャッシュ番号を v63 に揃え、反映時は
    index.html + sw.js + manifest.webmanifest を同じコミットで
    アップロードする。ogp.png・アイコンは変更時のみ再アップロード。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v62";
+var APP_VERSION="v63";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v63",date:"2026-12-25",text:"アクセス解析の送信が別タブと重なったときに計測が失われたり順序が入れ替わったりする場合がある不具合と、更新失敗の案内がオフライン中に無期限に再試行される不具合を修正しました"},
   {v:"v62",date:"2026-12-25",text:"アクセス解析の初期送信が重複する場合がある不具合を修正しました"},
   {v:"v61",date:"2026-12-25",text:"猫濃度MAX時のCZ抽選と成立役CZ抽選の併抽選を明確化し、破損バックアップからセーブを復元したときに古い進行中データへ上書きされる不具合と、MV読込再試行で裏側の要素が積み上がる不具合を修正しました"},
   {v:"v60",date:"2026-12-25",text:"MVを一時停止したままにしたときに、裏側の通信が止まらなくなる不具合を修正しました"},
@@ -3466,14 +3511,15 @@ var gaQueue=[], gaFlushTimer=null, gaFlushTries=0;
 function flushGaQueue(){
   if(typeof window.gtag!=="function"||!gaQueue.length) return false;
   var q=gaQueue; gaQueue=[];
-  var failed=[];
-  q.forEach(function(item){
-    try{ window.gtag("event",item[0],item[1]); }
-    catch(e){ failed.push(item); } });
-  if(failed.length){
-    gaQueue=failed.concat(gaQueue).slice(0,1000);
-    scheduleGaFlush();
-    return false;
+  /* 送信失敗した項目で止める (v63): 後続だけ先に送ると、再送される
+     失敗分と順序が逆転する。失敗分以降は元の順序のまま次回へ */
+  for(var i=0;i<q.length;i++){
+    try{ window.gtag("event",q[i][0],q[i][1]); }
+    catch(e){
+      gaQueue=q.slice(i).concat(gaQueue).slice(0,1000);
+      scheduleGaFlush();
+      return false;
+    }
   }
   return true;
 }
@@ -15939,7 +15985,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v62";
+  var PKG_VERSION = "v63";
   try {
     try {
       var u = new URL(location.href);
@@ -15968,7 +16014,7 @@ if(!VIEW_DATA){
     var reshowTimer = null, guardTimer = null;
     var failureDeferred = false, lastFailureShownAt = 0;
     var failureDeferredKind = null, failureDeferredDetail = null;
-    var failureReshowTimer = null;
+    var failureReshowTimer = null, failureDeferTries = 0;
     var failureShownKinds = {}; /* 同種失敗バーのセッション内再表示防止 (v53) */
     /* 末尾スラッシュなし (/foo)・/foo/・/foo/index.html を同一配置に
        正規化する (本体 KEY_SCOPE・GA4 と同じ規則、v52) */
@@ -16067,12 +16113,23 @@ if(!VIEW_DATA){
     function deferFailureNotice(detail, kind) {
       /* 間引いた失敗通知を失わない (v61): 種類と内容を保持し、
          60秒抑制が明けた時点で再表示する。オフライン中は
-         online復帰時にも再表示を試みる */
+         タイマーを張らない (v63): 張るとwait=1秒で無期限に
+         再試行し続ける。再表示はonlineリスナーが担う。
+         body未生成時の再試行にも上限を付ける */
       failureDeferred = true;
       failureDeferredKind = kind;
       failureDeferredDetail = detail;
       if (failureReshowTimer) clearTimeout(failureReshowTimer);
-      var wait = Math.max(1000, 60000 - (Date.now() - lastFailureShownAt));
+      failureReshowTimer = null;
+      if (!navigator.onLine) return;
+      var wait;
+      if (!document.body) {
+        if (++failureDeferTries > 60) return; /* 上限で打ち切る */
+        wait = 1000;
+      } else {
+        wait = 60000 - (Date.now() - lastFailureShownAt);
+        if (wait <= 0) wait = 50;
+      }
       failureReshowTimer = setTimeout(function () {
         failureReshowTimer = null;
         if (!failureDeferred) return;
@@ -16087,6 +16144,7 @@ if(!VIEW_DATA){
       if (kinds && kinds.indexOf(failureDeferredKind) < 0) return;
       failureDeferred = false;
       failureDeferredKind = null; failureDeferredDetail = null;
+      failureDeferTries = 0;
       if (failureReshowTimer) {
         clearTimeout(failureReshowTimer); failureReshowTimer = null;
       }

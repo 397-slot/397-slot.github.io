@@ -1209,6 +1209,14 @@ html.view-data #dataPopBtn{display:none}
 .scalerow input[type=range]{flex:1;min-width:90px;accent-color:var(--pink);min-height:32px}
 .scalerow .sval{font-size:12px;font-weight:900;color:#ffe9b3;font-variant-numeric:tabular-nums;min-width:64px}
 .scalerow .swarn{font-size:11px;font-weight:700;color:var(--gold)}
+/* ライトモード可読性 (v64): 白パネル上で固定の淡色文字がほぼ読めなかった
+   3表示 (CREDIT不足案内・破損バックアップ正常表示・表示サイズ制限警告)
+   を濃色に切り替える。ダーク側の色は従来通り */
+@media (prefers-color-scheme: light){
+  .gamebar .refillnotice{color:#7a0c1e}
+  .corruptbackup-state.ok{color:#0b6b33}
+  .scalerow .swarn{color:#8a5a00}
+}
 .datahead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
 .datahead .dtitle{font-weight:900;font-size:15px;margin-right:2px}
 .datahead .syncstatus{font-size:11.5px;color:var(--muted);font-weight:700;margin-right:auto}
@@ -1804,12 +1812,17 @@ html.density-l .hist{font-size:15px}
    README・表示版・PKG版・SW版・キャッシュ番号を v63 に揃え、反映時は
    index.html + sw.js + manifest.webmanifest を同じコミットで
    アップロードする。ogp.png・アイコンは変更時のみ再アップロード。
+   【v64追加】ライトモードでCREDIT不足案内・破損バックアップ正常表示・
+   表示サイズ制限警告がほぼ読めなかった固定色を濃色化し、レバーの
+   マルチタッチで pointerId を照合するよう修正。README・表示版・PKG版・
+   SW版・キャッシュ番号を v64 に揃える。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v63";
+var APP_VERSION="v64";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v64",date:"2026-12-25",text:"ライトモードでCREDIT不足の案内など一部の表示が読みにくかった問題と、レバーを2本指で触ったときに開始判定がずれる場合がある問題を修正しました"},
   {v:"v63",date:"2026-12-25",text:"アクセス解析の送信が別タブと重なったときに計測が失われたり順序が入れ替わったりする場合がある不具合と、更新失敗の案内がオフライン中に無期限に再試行される不具合を修正しました"},
   {v:"v62",date:"2026-12-25",text:"アクセス解析の初期送信が重複する場合がある不具合を修正しました"},
   {v:"v61",date:"2026-12-25",text:"猫濃度MAX時のCZ抽選と成立役CZ抽選の併抽選を明確化し、破損バックアップからセーブを復元したときに古い進行中データへ上書きされる不具合と、MV読込再試行で裏側の要素が積み上がる不具合を修正しました"},
@@ -10008,7 +10021,7 @@ function restorePending(){
 /* lever: drag down or tap */
 (function(){
   var lever=$("lever"), knob=$("leverKnob"), shaft=$("leverShaft");
-  var dragging=false, startY=0, pulled=false;
+  var dragging=false, startY=0, pulled=false, dragPointerId=null;
   function setPull(px){
     var p=Math.max(0,Math.min(34,px));
     knob.style.transform="translateY("+p+"px)";
@@ -10016,20 +10029,26 @@ function restorePending(){
     return p;
   }
   lever.addEventListener("pointerdown",function(e){
-    dragging=true; pulled=false; startY=e.clientY;
+    /* マルチタッチ (v64): 掴んでいる指以外は開始判定を上書きしない */
+    if(dragging) return;
+    dragging=true; pulled=false; startY=e.clientY; dragPointerId=e.pointerId;
     lever.setPointerCapture(e.pointerId);
   });
   lever.addEventListener("pointermove",function(e){
-    if(!dragging) return;
+    if(!dragging||e.pointerId!==dragPointerId) return;
     var p=setPull(e.clientY-startY);
     if(p>=26&&!pulled){ pulled=true; startGame(); }
   });
   function end(e){
-    if(!dragging) return; dragging=false; setPull(0);
+    if(!dragging||e.pointerId!==dragPointerId) return;
+    dragging=false; dragPointerId=null; setPull(0);
     if(!pulled&&Math.abs(e.clientY-startY)<8) startGame();
   }
   lever.addEventListener("pointerup",end);
-  lever.addEventListener("pointercancel",function(){ dragging=false; setPull(0); });
+  lever.addEventListener("pointercancel",function(e){
+    if(!dragging||e.pointerId!==dragPointerId) return;
+    dragging=false; dragPointerId=null; setPull(0);
+  });
   /* Enterキー (フォーカス時のボタン既定動作) でもレバーを引く。
      キーボード由来の click は detail=0 で、ポインタ操作の click と
      区別できるため二重開始にはならない (2026-12-13 修正) */
@@ -15985,7 +16004,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v63";
+  var PKG_VERSION = "v64";
   try {
     try {
       var u = new URL(location.href);

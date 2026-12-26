@@ -1,8 +1,8 @@
-const SW_VERSION="v66";
+const SW_VERSION="v67";
 /* キャッシュ名はデプロイ (スコープ) ごとに分ける: 同名ゲームの別
    デプロイ (同一オリジン別パス) とキャッシュを共有・削除し合わない。
    ルート配置 (397-slot.github.io) は従来名のまま。
-   CACHE_NAME は "sakuna-sumasuro-pwa-v66" (非ルートは @スコープ付き)。
+   CACHE_NAME は "sakuna-sumasuro-pwa-v67" (非ルートは @スコープ付き)。
    本体表示版 APP_VERSION・README と揃えること。 */
 const SCOPE_PATH=new URL(self.registration.scope).pathname;
 const SCOPE_SUFFIX=SCOPE_PATH==="/"?"" :"@"+encodeURIComponent(SCOPE_PATH);
@@ -15,9 +15,14 @@ const ASSET_PATHS=ASSETS.map(a=>new URL(a,self.registration.scope).pathname);
 /* 自キャッシュだけを検索する。caches.open は空キャッシュを復活
    させるため、存在確認してから開く (v52) */
 async function ownMatch(key){
-  if(!(await caches.has(CACHE_NAME)))return undefined;
-  const c=await caches.open(CACHE_NAME);
-  const hit=await c.match(key);
+  /* Cache Storage が reject しても respondWith を落とさず、
+     ネットワークフォールバックへ進める (v67) */
+  let c,hit;
+  try{
+    if(!(await caches.has(CACHE_NAME)))return undefined;
+    c=await caches.open(CACHE_NAME);
+    hit=await c.match(key);
+  }catch(_){ return undefined; }
   if(!hit){
     /* has確認とopenの間に後継workerのactivate削除が挟まると、
        openが空キャッシュを復活させる (v53)。空なら消して孤児化

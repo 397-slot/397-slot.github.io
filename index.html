@@ -40,6 +40,7 @@
   var MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
   var LOAD_TIMEOUT_MS = 20000;
   var loaded = false, loading = false, loadTries = 0, loadTimer = null;
+  var flushTimer = null; /* flush滞留時の再試行タイマー (v67) */
   var nextLoadAt = 0, loadAttempt = 0;
   var initKey = null, initEnsured = false; /* 自タブ初期項目 (v63) */
   var seq = Date.now() * 1000; /* 再読込でseqが巻き戻り順序が不定に
@@ -77,18 +78,30 @@
   }
   function enqueue(args, ts, fixedId) {
     try {
-      if (!fixedId) {
+      /* 上限500件を常に維持する (v67): 初期項目だけでも上限を
+         超えて増え続けないよう、非初期項目が無ければ自タブ以外の
+         最古の初期項目を落とす。固定IDで既存キーを上書きする
+         場合は件数が増えないため eviction しない */
+      var overwriting = false;
+      if (fixedId) {
+        try { overwriting = !!localStorage.getItem(evPrefix + fixedId); }
+        catch (e) {}
+      }
+      if (!overwriting) {
         var q = listQueued();
         while (q.length >= MAX_QUEUE) {
-          /* 初期項目 (__init) は上限 eviction で落とさない (v63):
-             落とすとそのタブのpageview/configが失われる */
           var victim = -1;
           for (var vi = 0; vi < q.length; vi++)
             if (q[vi].args[0] !== "__init") { victim = vi; break; }
+          if (victim < 0) {
+            for (var vj = 0; vj < q.length; vj++)
+              if (q[vj].key !== initKey) { victim = vj; break; }
+          }
           if (victim < 0) break;
           try { localStorage.removeItem(q[victim].key); } catch (e) { break; }
           q.splice(victim, 1);
         }
+        if (q.length >= MAX_QUEUE) return false;
       }
       var mySeq = seq++;
       var id = fixedId || (Date.now().toString(36) + "-" +
@@ -163,8 +176,18 @@
       if (ok) localStorage.removeItem(legacyKey);
     } catch (e) {}
   }
+  function scheduleFlushRetry() {
+    /* ロック競合・送信失敗でキューが滞留しても、オンライン復帰や
+       新規イベントを待たずに再試行する (v67) */
+    if (flushTimer || !loaded) return;
+    flushTimer = setTimeout(function () {
+      flushTimer = null;
+      if (loaded && navigator.onLine && listQueued().length) flush();
+    }, 5000);
+  }
   function flush() {
     if (!loaded || !navigator.onLine) return;
+    scheduleFlushRetry();
     withLock(function () {
       migrateLegacy();
       var q = listQueued();
@@ -869,7 +892,7 @@ html.view-data .multitabnotice{display:none}
 .statcell{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 8px;text-align:center}
 .statcell .k{font-size:10.5px;color:var(--muted);font-weight:700}
 .statcell .v{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
-#graph{width:100%;height:150px;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+#graph{width:100%;height:auto;aspect-ratio:640/300;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
 .hist{list-style:none;margin:6px 0;padding:0;font-size:13px}
 .hist li{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-bottom:1px dashed var(--line)}
 .simform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
@@ -1483,7 +1506,7 @@ html.density-l .hist{font-size:15px}
       <li>停止ボタンはどの順番でも押せます（AT中のケーキ揃いだけ押し順ナビあり。ナビ無視でペナルティ区間）。リールは実機同様の21コマ配列（リールごとに配列・位相が異なります）で、停止ボタンを押すと最大4コマ滑って内部役を引き込みます。ケーキとむーちゃんは配列上どこで押しても4コマ以内に届く配置で、レア役は4コマで届かない時だけ金色に光る強い引き込み（例外スベリ）で必ず揃えます。目押しで取りこぼすことはありません。ハズレ時は偶然の揃いや左カニが出ないよう停止制御されます。</li>
       <li>データはこの端末に保存され、リロードしても続きから遊べます。日付が変わると本日のデータは区切られます（AT／CZ／おかわりチャンスの途中では通常時に戻るまで前日のデータ・設定で継続し、連続演出の途中では区切られて連続演出は消えます）。「データリセット」は確認のため2回押しで実行し、MV診断のテスト再生も止まります。同じ画面のパネルからはオート中・ゲーム進行中はリセットできないので、オートを止めてゲームが終わってから押してください。別ウィンドウのデータ表示機からはゲーム進行中でも押せますが、その場合は進行中のゲームが終わった直後にリセットが実行されます（オートも止まります）。</li>
       <li>オート・高速プレイ対応。CREDIT補充は手動のみです。CREDIT残高が100以下になると「CREDIT補充 +1000」ボタンが表示され、押したときだけ無料で補充されます。残高が3未満でベットできない場合は自動補充はされず、補充の案内が出ます（オート中も不足した時点でオートが止まります）。補充した分は投資として差枚に残るので、補充で差枚が増えることはありません。</li>
-      <li>データ表示機はデフォルトで表示されます（閉じるとその状態が保存され、次回も閉じた状態で開きます）。データカウンタ・スランプグラフ・AT履歴・解析・遊び方・MV診断・シミュレータは「データ表示機」ボタンで同じ画面内に開閉できます（パネル上部の「別ウィンドウ」で別ウィンドウに切り出すこともできます）。筐体の表示サイズは下部のスライダー（50%〜150%）または「フィット」（ウィンドウに自動フィット）で変更でき、次回も維持されます。データ表示機の文字サイズも小／標準／大で変更できます。対応ブラウザでは、開いている間はオート中でもスマホ画面が自動で暗くならないよう画面点灯を維持します（タブを離れると解除され、戻ると再び有効になります。非対応のブラウザでは端末側の画面消灯設定に従います）。</li>
+      <li>データ表示機はデフォルトで表示されます（閉じるとその状態が保存され、次回も閉じた状態で開きます）。データカウンタ・スランプグラフ・AT履歴・解析・遊び方・MV診断・シミュレータは「データ表示機」ボタンで同じ画面内に開閉できます（パネル上部の「別ウィンドウ」で別ウィンドウに切り出すこともできます）。筐体の表示サイズは下部のスライダー（50%〜150%）または「フィット」（ウィンドウに自動フィット）で変更でき、次回も維持されます。データ表示機の文字サイズも小／標準／大で変更できます。音量・ミュート・MV演出のON／OFFも保存され、次回も引き継がれます。バージョン表示をタップしてアップデート履歴を開いている間は、ゲームの進行（告知・ジャッジ・オート等）は一時停止し、閉じると続きから再開します。対応ブラウザでは、開いている間はオート中でもスマホ画面が自動で暗くならないよう画面点灯を維持します（タブを離れると解除され、戻ると再び有効になります。非対応のブラウザでは端末側の画面消灯設定に従います）。</li>
       <li><b>キー割り当て</b>（キーボード）：<b>スペース</b>＝レバー／停止／ジャッジ、<b>J</b>＝左リール停止、<b>K</b>＝中リール停止、<b>L</b>＝右リール停止（押し順ナビ・ペナルティ判定は停止ボタンと同じです）、<b>A</b>＝オートON／OFF、<b>F</b>＝高速ON／OFF。音量・表示サイズのスライダーを触った後や、MV映像をタップした後でもそのまま効きます。</li>
     </ul>
     <h3>ゲームの流れ</h3>
@@ -1827,12 +1850,24 @@ html.density-l .hist{font-size:15px}
    次ゲーム開始で世代を進めてキューとフラグを破棄し、旧ゲームの
    コールバックは新ゲームに作用しない。README・表示版・PKG版・
    SW版・キャッシュ番号を v66 に揃える。
+   【v67追加】コード監視「次回まとめて」21件を修正 (MV再試行の無効
+   文脈発火、修飾キー併用Enter/Spaceのネイティブclick、シミュレー
+   ション中ポップアウトの無効化残留、PUSHジャッジ参戦表示の消失、
+   破損バックアップ読込完了時のbusy再確認、ポップアウト動的要素
+   残留、フォーカスbody落ち、1秒超先予約SEの欠落、押し順ナビの
+   ずれ、改変セーブ統計の整合補正、音量・ミュート・MV演出の
+   uiPrefs保存、履歴シートとiOS注意の重なり、履歴シート表示中の
+   一時停止、差枚グラフのアスペクトと間引き時の最大/最小保持、
+   MV診断テスト再開始時のOFF復帰予約保持。公開版側はGA4キュー
+   flush再試行・上限維持とSWのCache Storage失敗時フォールバック)。
+   README・表示版・PKG版・SW版・キャッシュ番号を v67 に揃える。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v66";
+var APP_VERSION="v67";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v67",date:"2026-12-27",text:"音量・ミュート・MV演出のON/OFFを次回も引き継ぐようにし、履歴表示中はゲームを一時停止するなど、表示・操作まわりの不具合をまとめて修正しました"},
   {v:"v66",date:"2026-12-26",text:"別のタブで進行が進んでいたときに、古い結果表示の予約が次のゲームを途中で終わらせてしまう場合がある問題を修正しました"},
   {v:"v65",date:"2026-12-25",text:"マウスの右ボタンや中ボタンでレバーが回ってしまう場合がある問題と、レバー操作が途中で途切れたときにその後レバーが反応しなくなる場合がある問題を修正しました"},
   {v:"v64",date:"2026-12-25",text:"ライトモードでCREDIT不足の案内など一部の表示が読みにくかった問題と、レバーを2本指で触ったときに開始判定がずれる場合がある問題を修正しました"},
@@ -1860,6 +1895,12 @@ var UPDATE_HISTORY=[
 /* 履歴シートの開閉。キー操作ガード (後段の keydown) からも参照する */
 var historySheetOpen=function(){ return false; };
 var closeHistorySheet=function(){};
+/* 履歴シート表示中は非表示中と同様にゲーム進行を一時停止する (v67):
+   告知・ジャッジ・フリーズ・オート次ゲーム等のタイマーは残り時間で
+   保留し、閉じたら再開する (パチンコと同方式) */
+function presPaused(){
+  return document.visibilityState==="hidden"||historySheetOpen();
+}
 (function(){
   var btn=document.getElementById("appVersion");
   var sheet=document.getElementById("historySheet");
@@ -1889,15 +1930,50 @@ var closeHistorySheet=function(){};
     catch(e){ try{ el.focus(); }catch(e2){} }
   }
   function openSheet(){
+    if(!sheet.hidden) return;
     sheet.hidden=false;
     var box=sheet.querySelector(".box");
     if(box) box.scrollTop=0;
     focusEl(closeBtn);
+    /* 背後で告知・ジャッジ・オートが満了しないよう一時停止 (v67) */
+    try{
+      if(typeof pausePresentationTimers==="function")
+        pausePresentationTimers();
+      if(typeof pauseJudgeTimeout==="function") pauseJudgeTimeout();
+      if(typeof pauseFreezeShow==="function") pauseFreezeShow();
+      if(typeof auto!=="undefined"&&auto&&
+         typeof spinning!=="undefined"&&spinning&&
+         typeof freezeActive!=="undefined"&&!freezeActive&&
+         typeof judgePending!=="undefined"&&!judgePending&&
+         typeof cancelAutoStops==="function"){
+        cancelAutoStops();
+        if(typeof autoStopsPending!=="undefined") autoStopsPending=true;
+      }
+    }catch(e){}
   }
   closeHistorySheet=function(){
     if(sheet.hidden) return;
     sheet.hidden=true;
     focusEl(btn);
+    /* 一時停止していた進行を残り時間で再開する (v67) */
+    try{
+      if(typeof resumePresentationTimers==="function")
+        resumePresentationTimers();
+      if(typeof resumeJudgeTimeout==="function") resumeJudgeTimeout();
+      if(typeof resumeFreezeShow==="function") resumeFreezeShow();
+      if(typeof flushOnVisible==="function") flushOnVisible();
+      if(typeof resumeAutoAfterVisible==="function")
+        resumeAutoAfterVisible();
+    }catch(e){}
+    /* シート表示中に保留したiOSオート注意をここで出す (v67) */
+    try{
+      if(typeof iosAutoDialogPending!=="undefined"&&
+         iosAutoDialogPending&&typeof auto!=="undefined"&&auto&&
+         typeof maybeShowIosAutoDialog==="function"){
+        iosAutoDialogPending=false;
+        maybeShowIosAutoDialog(true);
+      }
+    }catch(e){}
   };
   historySheetOpen=function(){ return !sheet.hidden; };
   btn.addEventListener("click",openSheet);
@@ -3227,8 +3303,22 @@ function tone(freq,t0,dur,type,vol,bus,slideTo){
   if(!AC||AC.state==="closed") return;
   /* closed→再生成で古い時刻の予約が即時発音しないよう捨てる (v50) */
   if(bus!==bgmBus&&t0<AC.currentTime-0.05) return;
-  /* closed→再生成直後の旧時刻予約を遅れて鳴らさない (v52) */
-  if(t0>AC.currentTime+(bus===bgmBus?2:1)) return;
+  /* closed→再生成直後の旧時刻予約を遅れて鳴らさない (v52)。
+     ただし確定音末尾・コンプリート音など1秒超先の正当な予約は
+     落とさず、同じAudioContextのままなら時刻が近づいてから
+     鳴らし直す (v67)。Contextが差し替わっていたら旧予約として
+     捨てる */
+  if(t0>AC.currentTime+(bus===bgmBus?2:1)){
+    var ahead=t0-AC.currentTime;
+    if(bus!==bgmBus&&ahead<=3){
+      var ac0=AC;
+      setTimeout(function(){
+        if(AC!==ac0||document.visibilityState==="hidden") return;
+        tone(freq,ac0.currentTime+0.9,dur,type,vol,bus,slideTo);
+      },Math.max(0,(ahead-0.9)*1000));
+    }
+    return;
+  }
   if(AC.state!=="running") resumeAudioContext();
   if(!AC) return;
   var o=AC.createOscillator(), g=AC.createGain();
@@ -3259,7 +3349,19 @@ function noiseHit(t0,dur,vol,filterFreq){
   if(AC.state==="closed") resumeAudioContext();
   if(!AC||AC.state==="closed") return;
   if(t0<AC.currentTime-0.05) return;
-  if(t0>AC.currentTime+1) return; /* 再生成Contextへ旧予約を流さない (v52) */
+  if(t0>AC.currentTime+1){
+    /* 1秒超先の正当な予約は落とさず近づいてから鳴らす (v67。
+       Context差し替え時は旧予約として捨てる) */
+    var aheadN=t0-AC.currentTime;
+    if(aheadN<=3){
+      var acN=AC;
+      setTimeout(function(){
+        if(AC!==acN||document.visibilityState==="hidden") return;
+        noiseHit(acN.currentTime+0.9,dur,vol,filterFreq);
+      },Math.max(0,(aheadN-0.9)*1000));
+    }
+    return;
+  }
   if(AC.state!=="running") resumeAudioContext();
   if(!AC) return;
   var len=Math.floor(AC.sampleRate*dur), buf=AC.createBuffer(1,len,AC.sampleRate);
@@ -3602,10 +3704,10 @@ var UI_KEY="sakuna-sumasuro-ui"+KEY_SCOPE;
 /* dataPanel: データ表示はデフォルトON (2026-12-12)。未設定（初回・
    旧保存データ）では true。ユーザーが閉じたら false を保存し、
    次回は閉じた状態で開く。 */
-var uiPrefs={scale:1,fit:true,density:"m",dataPanel:true};
+var uiPrefs={scale:1,fit:true,density:"m",dataPanel:true,vol:70,muted:false,mv:true};
 function sanitizeUiPrefs(u,base){
   var out={scale:base.scale,fit:base.fit,density:base.density,
-    dataPanel:base.dataPanel};
+    dataPanel:base.dataPanel,vol:base.vol,muted:base.muted,mv:base.mv};
   if(u&&typeof u==="object"){
     if(typeof u.scale==="number"&&isFinite(u.scale))
       out.scale=Math.min(1.5,Math.max(0.5,u.scale));
@@ -3613,6 +3715,10 @@ function sanitizeUiPrefs(u,base){
     if(u.density==="s"||u.density==="m"||u.density==="l")
       out.density=u.density;
     if(typeof u.dataPanel==="boolean") out.dataPanel=u.dataPanel;
+    if(typeof u.vol==="number"&&isFinite(u.vol))
+      out.vol=Math.min(100,Math.max(0,Math.round(u.vol)));
+    if(typeof u.muted==="boolean") out.muted=u.muted;
+    if(typeof u.mv==="boolean") out.mv=u.mv;
   }
   return out;
 }
@@ -3641,6 +3747,20 @@ function saveUiPrefs(changedKey){
   }catch(e){}
 }
 loadUiPrefs();
+/* 音量・ミュートを保存値から復元する (v67)。MV演出は mv 初期化側で
+   uiPrefs.mv を読む。旧セーブ (項目なし) は従来の初期値のまま */
+function applyUiAudioPrefs(){
+  muted=!!uiPrefs.muted;
+  var volEl=$("vol"); if(volEl) volEl.value=uiPrefs.vol;
+  var mb=$("muteBtn");
+  if(mb){ mb.textContent=muted?"音 OFF":"音 ON";
+    mb.setAttribute("aria-pressed",muted?"true":"false"); }
+  /* mv初期化前 (読込直後) は呼ばない: gainはAudioContext生成時の
+     applyVolume(true) で保存値が反映される */
+  if(typeof mv!=="undefined"&&mv&&typeof applyVolume==="function")
+    applyVolume(true);
+}
+applyUiAudioPrefs();
 var lastResetAt=0, lastSyncAt=0, pendingExternalReset=false, pendingResetAckId=null, pendingResetAt=0;
 var endOverlayState=null; /* 表示中のAT終了画面 {big,small,gold,waitMs} 再読込復元用 */
 function sanitizeSavedHtml(str){
@@ -4357,6 +4477,25 @@ function sanitizeStateObj(obj,setting){
   /* AT獲得合計は負にもなり得る (v46: 0でクランプすると再読込で
      AT平均がずれた) */
   clampNum("atDiffTotal",-100000000,100000000,true);
+  /* 統計カウンタの整合補正 (v67): 改変セーブでCZ成功率200%等の
+     実在し得ない率が出ないよう、部分集合のカウンタを母数以下へ
+     丸める。正常な値には影響しない */
+  function clampLe(k,cap){ if(out[k]>cap) out[k]=Math.max(0,cap); }
+  clampLe("normalGames",out.totalGames);
+  clampLe("sinceAT",out.normalGames);
+  clampLe("czWin",out.czCount);
+  clampLe("czNormalCount",out.czCount);
+  clampLe("czInterrupted",out.czCount);
+  clampLe("firstHitCount",out.atCount);
+  clampLe("ceilingCount",out.firstHitCount);
+  clampLe("freezeCount",out.atCount);
+  clampLe("atEndCount",out.atCount);
+  clampLe("completeCount",out.atEndCount);
+  clampLe("pullbackWin",Math.min(out.atCount,out.pullbackChanceCount));
+  clampLe("pullbackInterrupted",out.pullbackChanceCount);
+  clampLe("cycleCount",out.normalGames);
+  out.totalIn=out.totalGames*3; /* 3枚掛け固定: 投入は総G×3と一致する */
+  clampLe("totalOut",out.totalGames*100000);
   /* セーブ本体側もpending側と同等に意味的正規化する (v43) */
   if(out.mode!=="cz") out.czFromPullback=false;
   if(out.mode!=="at"&&out.mode!=="pullback"&&
@@ -4393,11 +4532,25 @@ function sanitizeDiffHistory(h){
 function thinDiffHistory(hist,limit){
   var out=Array.isArray(hist)?hist.slice():[0];
   if(out.length<=limit) return out;
-  /* 上限近くまで残す等間隔サンプリング (v43: 以前は半分に間引いて
-     上限4000に対して約2000点まで減っていた)。先頭・末尾は保持する。 */
-  var sampled=[], step=(out.length-1)/(limit-1);
-  for(var i=0;i<limit;i++) sampled.push(out[Math.round(i*step)]);
-  return sampled;
+  /* 上限近くまで残す等間隔サンプリング (v43)。先頭・末尾に加え
+     最大・最小点も必ず保持する (v67: 間引きで極値が落ちると
+     グラフ軸・読み上げの最大/最小が実績と食い違っていた) */
+  var maxI=0,minI=0;
+  for(var j=1;j<out.length;j++){
+    if(out[j]>out[maxI]) maxI=j;
+    if(out[j]<out[minI]) minI=j;
+  }
+  var base=Math.max(2,limit-2), idxSet={}, idx=[];
+  var step=(out.length-1)/(base-1);
+  for(var i=0;i<base;i++){
+    var ix=Math.round(i*step);
+    if(!idxSet[ix]){ idxSet[ix]=1; idx.push(ix); }
+  }
+  [maxI,minI].forEach(function(ix){
+    if(!idxSet[ix]){ idxSet[ix]=1; idx.push(ix); }
+  });
+  idx.sort(function(a,b){ return a-b; });
+  return idx.map(function(ix){ return out[ix]; });
 }
 var RESET_QUEUE_KEY="sakuna-sumasuro-reset-queue"+KEY_SCOPE;
 var lastResetFailAt=0; /* リセット保存失敗時の再試行間隔 */
@@ -4966,7 +5119,7 @@ var czEntryDeadline=0, czEntryRemaining=null, czEntryCallback=null;
 function armOverlayTimer(ms){
   clearTimeout(overlayTimer); overlayTimer=null;
   overlayRemaining=ms; overlayTotalMs=Math.max(overlayTotalMs,ms);
-  if(document.visibilityState==="hidden") return;
+  if(presPaused()) return;
   overlayDeadline=Date.now()+ms;
   overlayTimer=setTimeout(function(){
     overlayTimer=null; overlayRemaining=null; overlayDone();
@@ -4975,7 +5128,7 @@ function armOverlayTimer(ms){
 function armCutinTimer(ms){
   clearTimeout(cutinTimer); cutinTimer=null;
   cutinRemaining=ms; cutinTotalMs=Math.max(cutinTotalMs,ms);
-  if(document.visibilityState==="hidden") return;
+  if(presPaused()) return;
   cutinDeadline=Date.now()+ms;
   cutinTimer=setTimeout(function(){
     cutinTimer=null; cutinRemaining=null; $("cutin").className="cutin";
@@ -4984,7 +5137,7 @@ function armCutinTimer(ms){
 function armCzEntryTimer(ms,fn){
   clearTimeout(czEntryTimer); czEntryTimer=null;
   czEntryRemaining=ms; czEntryCallback=fn;
-  if(document.visibilityState==="hidden") return;
+  if(presPaused()) return;
   czEntryDeadline=Date.now()+ms;
   czEntryTimer=setTimeout(function(){
     czEntryTimer=null; czEntryRemaining=null;
@@ -5014,7 +5167,7 @@ function armPresTimeout(name,ms,cb){
   clearPresTimeout(name);
   var entry={timer:null,deadline:0,remaining:ms,cb:cb};
   presTimeouts[name]=entry;
-  if(document.visibilityState==="hidden") return;
+  if(presPaused()) return;
   entry.deadline=Date.now()+ms;
   entry.timer=setTimeout(function(){
     delete presTimeouts[name]; cb();
@@ -5085,7 +5238,7 @@ function pausePresentationTimers(){
   }
 }
 function resumePresentationTimers(){
-  if(document.visibilityState==="hidden") return;
+  if(presPaused()) return;
   if(overlayRemaining!==null&&!overlayTimer&&
      $("bigoverlay").classList.contains("show")){
     var ms=overlayRemaining;
@@ -5151,7 +5304,7 @@ function cancelAutoNextGame(){
 function armAutoNextTimer(delay){
   var gen=autoNextGen;
   autoNextRemaining=delay;
-  if(document.visibilityState==="hidden") return; /* 復帰時に残りで再開 */
+  if(presPaused()) return; /* 復帰・シートを閉じた時に残りで再開 */
   autoNextDeadline=Date.now()+delay;
   autoNextTimer=setTimeout(function(){
     if(gen!==autoNextGen) return; /* 切替で無効化された旧タイマー */
@@ -5545,7 +5698,8 @@ function updateStopButtons(){
   document.querySelectorAll(".stopbtn").forEach(function(b){
     var i=+b.getAttribute("data-stop");
     b.disabled=siteUpdating||!spinning||freezeActive||!!judgePending||(reelState[i]&&reelState[i].stopped);
-    b.classList.toggle("navi-next",!!(naviOrder&&spinning&&penaltyLeft===0&&naviOrder[stopOrder.length]===i));
+    b.classList.toggle("navi-next",!!(naviOrder&&spinning&&penaltyLeft===0&&
+      naviNextReel()===i));
   });
   renderNavi();
   /* 無効化でフォーカスを失ったら筐体へ戻す (v51) */
@@ -5554,6 +5708,15 @@ function updateStopButtons(){
     var cab=document.querySelector(".cabinet");
     if(cab&&cab.focus) cab.focus({preventScroll:true});
   }
+}
+/* 次に止めるべきリール: 押し順ミス後も実際の停止済みリールを
+   除いた先頭を指す (v67。stopOrder.length 基準だと済み表示と
+   次表示が実際の停止リールとずれていた) */
+function naviNextReel(){
+  if(!naviOrder) return -1;
+  for(var i=0;i<naviOrder.length;i++)
+    if(stopOrder.indexOf(naviOrder[i])<0) return naviOrder[i];
+  return -1;
 }
 function renderNavi(){
   var el=$("navi");
@@ -5569,13 +5732,14 @@ function renderNavi(){
   if(!naviOrder||!spinning||penaltyLeft>0){ el.className="navi"; el.innerHTML=""; el.setAttribute("aria-label",""); return; }
   var names=["左","中","右"], html='<span>押し順</span>';
   naviOrder.forEach(function(r,idx){
-    html+='<span class="slot'+(idx<stopOrder.length?" done":"")+'">'+names[r]+'</span>';
+    html+='<span class="slot'+(stopOrder.indexOf(r)>=0?" done":"")+'">'+names[r]+'</span>';
     if(idx<2) html+='<span class="arrow">›</span>';
   });
   el.innerHTML=html; el.className="navi show";
+  var naviNext=naviNextReel();
   el.setAttribute("aria-label","押し順ナビ: "+
     naviOrder.map(function(r){ return names[r]; }).join("、")+
-    (stopOrder.length<3?"。次は"+names[naviOrder[stopOrder.length]]:""));
+    (naviNext>=0?"。次は"+names[naviNext]:""));
 }
 /* 表情差分の代替: モチーフの発光色・動き・バッジで感情/期待度を示す */
 function setMood(name){
@@ -5919,7 +6083,7 @@ function freezeShowEnsureDone(gen){
 }
 function freezeShowScheduleNext(){
   if(!freezeShowQueue.length||freezeShowTimer) return;
-  if(document.visibilityState==="hidden") return; /* 復帰時に再開 */
+  if(presPaused()) return; /* 復帰・シートを閉じた時に再開 */
   var gen=freezeShowCurGen, step=freezeShowQueue[0];
   freezeShowDeadline=Date.now()+step.delay;
   freezeShowTimer=setTimeout(function(){
@@ -6484,7 +6648,7 @@ function updateStats(){
      0%と表示されていた)。カウンタ自体は変えないのでシミュレータの
      解析値との整合は保たれる。 */
   var czDecided=Math.max(0,s.czCount-(s.mode==="cz"?1:0)-(s.czInterrupted||0));
-  var czw=czDecided>0?Math.round(s.czWin/czDecided*100)+"%":"—";
+  var czw=czDecided>0?Math.min(100,Math.round(s.czWin/czDecided*100))+"%":"—";
   var pullDecided=Math.max(0,s.pullbackChanceCount-
     ((s.mode==="pullback"||(s.mode==="cz"&&s.czFromPullback))?1:0)-
     (s.pullbackInterrupted||0));
@@ -6508,7 +6672,7 @@ function updateStats(){
   $("todayCzWin").textContent=czw;
   $("todayAtAvg").textContent=s.atEndCount>0?Math.round(s.atDiffTotal/s.atEndCount)+"枚":"—";
   $("todayPull").textContent=pullDecided>0
-    ? (s.pullbackWin/pullDecided*100).toFixed(1)+"%":"—";
+    ? Math.min(100,s.pullbackWin/pullDecided*100).toFixed(1)+"%":"—";
   $("statgrid").innerHTML=cells.map(function(c){
     return '<div class="statcell"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>';
   }).join("");
@@ -6824,7 +6988,7 @@ function scheduleAutoStops(baseDelay){
   order.forEach(function(r,idx){
     setTimeout(function(){
       if(gen!==autoStopsGen||gameId!==currentGameId) return;
-      if(document.visibilityState==="hidden"){ autoStopsPending=true; return; }
+      if(presPaused()){ autoStopsPending=true; return; }
       if(auto&&spinning&&!freezeActive&&!judgePending) stopReel(r);
     },baseDelay+idx*(effFast()?130:300));
   });
@@ -6858,8 +7022,8 @@ function startGame(){
 function startGameInner(){
   if(siteUpdating||spinning||judgePending||freezeActive) return;
   cancelAutoStops(); /* 前ゲームのオート停止予約を残さない (v52) */
-  /* 非表示中はオートの次ゲームを開始せず、復帰後に再開する */
-  if(document.visibilityState==="hidden"){ if(auto) autoResumePending=true; return; }
+  /* 非表示・履歴シート表示中は次ゲームを開始せず、再開後に始める */
+  if(presPaused()){ if(auto) autoResumePending=true; return; }
   if(typeof applyQueuedResetIfReady==="function"&&applyQueuedResetIfReady()) return;
   if(typeof checkExternalSave==="function"&&checkExternalSave()) return;
   if(pendingExternalSave&&adoptExternalSave()) return; /* 別タブの最新進行から始める */
@@ -7288,7 +7452,7 @@ var autoResumePending=false, autoStopsPending=false;
    世代が進んだ予約や、対象 ev が現在のゲームでない予約は
    実行せず、予約フラグだけ落として捨てる。 */
 function whenVisible(fn,kind){
-  if(document.visibilityState!=="hidden"){ fn(); return; }
+  if(!presPaused()){ fn(); return; }
   onVisibleQueue.push({gen:revealGen,ev:currentEv,kind:kind||"",fn:fn});
 }
 function dropStaleRevealEntry(entry){
@@ -7308,7 +7472,7 @@ function flushOnVisible(){
         if(entry.gen!==revealGen||entry.ev!==currentEv){
           dropStaleRevealEntry(entry); return;
         }
-        if(document.visibilityState!=="hidden"){
+        if(!presPaused()){
           try{ entry.fn(); }catch(e2){}
         } else onVisibleQueue.push(entry);
       },300);
@@ -7316,7 +7480,7 @@ function flushOnVisible(){
   });
 }
 function preFinish(){
-  if(document.visibilityState==="hidden"){
+  if(presPaused()){
     if(!preFinishQueued){
       preFinishQueued=true;
       whenVisible(function(){ preFinishQueued=false; preFinish(); },"preFinish");
@@ -7354,7 +7518,7 @@ function preFinish(){
     var taps=pp.taps||+pickDistPres(win?PUSH_PRES.tapsWin:PUSH_PRES.tapsLose,presRng);
     var cutin=(typeof pp.cutin==="boolean")?pp.cutin
       :presRng()<(win?PUSH_PRES.cutinWin:PUSH_PRES.cutinLose);
-    judgePending={type:"push",tapsNeed:taps,tapsDone:0,
+    judgePending={type:"push",tapsNeed:taps,tapsDone:0,cutin:!!cutin,
       title:"お給仕ジャッジ！",color:color,battle:false,
       sub:"PUSHを連打！（あと "+taps+" 回）"+(cutin?"　モチーフ参戦！":"")};
     /* MV同期は finishGame まで遅らせる: ここで同期すると成功時は
@@ -7403,8 +7567,8 @@ function armJudgeTimeout(ms){
   if(!pending) return;
   var total=(typeof ms==="number"&&ms>0)?ms:JUDGE_TIMEOUT_MS;
   judgeRemainingMs=total;
-  /* 非表示中は5秒タイマーを進めない: 復帰時に残り時間から再開する */
-  if(document.visibilityState==="hidden") return;
+  /* 非表示・履歴シート表示中は5秒タイマーを進めない (v67) */
+  if(presPaused()) return;
   var deadline=Date.now()+total;
   judgeDeadline=deadline;
   function tick(){
@@ -7434,7 +7598,7 @@ function resumeJudgeTimeout(){
 }
 function completeJudge(){
   if(!judgePending) return;
-  if(document.visibilityState==="hidden"){ whenVisible(completeJudge,"completeJudge"); return; }
+  if(presPaused()){ whenVisible(completeJudge,"completeJudge"); return; }
   var type=judgePending.type;
   $("gaugeFill").style.width="100%";
   hideJudge();
@@ -7490,7 +7654,9 @@ function judgeTap(){
   var gg2=$("judgeGauge"); if(gg2) gg2.setAttribute("aria-valuenow",String(pct));
   if(judgePending.type==="push"){
     var left=judgePending.tapsNeed-judgePending.tapsDone;
-    if(left>0){ judgePending.sub="PUSHを連打！（あと "+left+" 回）";
+    if(left>0){ judgePending.sub="PUSHを連打！（あと "+left+" 回）"+
+        ((judgePending.cutin||
+          /モチーフ参戦/.test(judgePending.sub||""))?"　モチーフ参戦！":"");
       $("judgeSub").textContent=judgePending.sub; }
   }
   if(judgePending.tapsDone>=judgePending.tapsNeed){
@@ -7511,12 +7677,12 @@ function autoJudge(){
   if(autoJudgeTimer) return;
   autoJudgeTimer=setInterval(function(){
     if(!judgePending||!auto){ stopAutoJudge(); return; } /* オートOFF後は自動タップを続けない */
-    if(document.visibilityState==="hidden") return; /* 非表示中は開示を進めない */
+    if(presPaused()) return; /* 非表示・履歴シート表示中は開示を進めない */
     judgeTap();
   },effFast()?90:170);
 }
 function finishGame(){
-  if(document.visibilityState==="hidden"){
+  if(presPaused()){
     if(!finishGameQueued){
       finishGameQueued=true;
       whenVisible(function(){ finishGameQueued=false; finishGame(); },"finishGame");
@@ -8710,12 +8876,19 @@ function corruptBackupCopy(){
       : "コピーがブロックされました。「書き出し（ファイル）」を使ってください。");
   }
   function fallback(){
+    var prevFocus=document.activeElement;
     var ta=document.createElement("textarea");
     ta.value=ex.text; ta.style.position="fixed"; ta.style.opacity="0";
     document.body.appendChild(ta); ta.select();
     var ok=false;
     try{ ok=document.execCommand("copy"); }catch(e){}
     document.body.removeChild(ta);
+    /* 一時textarea除去でフォーカスがbodyへ落ちないよう戻す (v67) */
+    if(prevFocus&&prevFocus!==document.body&&prevFocus.focus&&
+       !prevFocus.disabled){
+      try{ prevFocus.focus({preventScroll:true}); }
+      catch(e){ try{ prevFocus.focus(); }catch(e2){} }
+    }
     done(ok);
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -8746,6 +8919,14 @@ function corruptBackupImportFile(file){
     corruptBackupSetStatus("ファイルを読み取れませんでした。");
   };
   reader.onload=function(){
+    /* 読込中にオート・回転等が始まっていたら取り込まない (v67:
+       開始時のbusy確認だけでは非同期読込完了時に素通りした) */
+    if(VIEW_DATA||corruptBackupBusy()){
+      corruptBackupSetStatus(
+        "オート中・回転中・ジャッジ中・フリーズ中は読み込みができません。止めてから操作してください。");
+      renderCorruptBackupPanel(true);
+      return;
+    }
     var data=null;
     try{ data=JSON.parse(String(reader.result||"")); }catch(e){}
     if(!data||typeof data!=="object"||!Array.isArray(data.generations)||
@@ -10167,6 +10348,11 @@ function maybeShowIosAutoDialog(forcePending){
   if(typeof freezeActive!=="undefined"&&freezeActive){
     iosAutoDialogPending=true; return;
   }
+  /* 履歴シート表示中に下層で開いて見えないOKへフォーカスしない
+     (v67): 閉じた時に表示する */
+  if(typeof historySheetOpen==="function"&&historySheetOpen()){
+    iosAutoDialogPending=true; return;
+  }
   if(typeof mvIsIOS!=="function"||!mvIsIOS()) return;
   if(typeof mv!=="undefined"&&mv&&!mv.on) return;
   /* MV再生不可中・音OFF・音量0では音の注意自体が不要なので、
@@ -10491,6 +10677,7 @@ window.addEventListener("focus",function(){
    visibilitychange と BFCache 復帰 (pageshow) の両方で呼ぶ
    (v47: BFCache復帰では処理されず止まっていた) */
 function resumeAutoAfterVisible(){
+  if(presPaused()) return;
   if(autoStopsPending){
     autoStopsPending=false;
     if(auto&&spinning&&!freezeActive&&!judgePending)
@@ -10648,12 +10835,47 @@ window.addEventListener("pageshow",function(e){
      }); /* 1つの例外で後続の復帰処理を止めない (v49) */
   }
 });
+/* フォーカス中要素がdisabled化・除去・非表示化されてフォーカスが
+   bodyへ落ちたら筐体へ戻す (v67)。意図して別要素へ移った場合は
+   activeElementがbodyでないため何もしない */
+(function(){
+  var lastFocused=null;
+  document.addEventListener("focusin",function(e){
+    if(e.target&&e.target!==document.body) lastFocused=e.target;
+  });
+  function rescue(){
+    if(!lastFocused) return;
+    var ae=document.activeElement;
+    if(ae&&ae!==document.body) return;
+    var el=lastFocused;
+    var lost=!el.isConnected||el.disabled||
+      (el.closest&&!!el.closest("[hidden]"));
+    if(!lost) return;
+    lastFocused=null;
+    var cab=document.querySelector(".cabinet");
+    if(cab&&cab.focus){
+      try{ cab.focus({preventScroll:true}); }
+      catch(e){ try{ cab.focus(); }catch(e2){} }
+    }
+  }
+  if(window.MutationObserver){
+    var mo=new MutationObserver(function(){ rescue(); });
+    mo.observe(document.documentElement,
+      {subtree:true,childList:true,attributes:true,
+       attributeFilter:["disabled","hidden"]});
+  }
+})();
 $("muteBtn").addEventListener("click",function(){
   muted=!muted; this.textContent=muted?"音 OFF":"音 ON";
   this.setAttribute("aria-pressed",muted?"true":"false");
+  uiPrefs.muted=muted; saveUiPrefs("muted"); /* 次回も引き継ぐ (v67) */
   if(!muted) audio(); applyVolume();
 });
-$("vol").addEventListener("input",applyVolume);
+$("vol").addEventListener("input",function(){
+  uiPrefs.vol=Math.min(100,Math.max(0,Math.round(+this.value||0)));
+  saveUiPrefs("vol"); /* 次回も引き継ぐ (v67) */
+  applyVolume();
+});
 /* キー割り当て: Space=レバー/停止/ジャッジ、J=左停止、K=中停止、
    L=右停止、A=オート、F=高速。
    2026-12-12 修正 (「キー割り当てが出来ていない？」): 割り当て自体は
@@ -10714,6 +10936,20 @@ document.addEventListener("focusin",function(e){
   }
 });
 window.addEventListener("keydown",function(e){
+  /* 修飾キー併用のEnter/Spaceでフォーカス中ボタンのネイティブ
+     clickが実行されないようにする (v67。Ctrl/Alt/Meta/Shift併用は
+     ゲームキーとしても扱わない) */
+  if((e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)&&
+     ((e.code||"")==="Enter"||((e.key||"")+"").toLowerCase()==="enter"||
+      (e.code||"")==="Space"||e.key===" "||e.key==="Spacebar")){
+    var mt=e.target;
+    if(mt&&mt.closest&&mt.closest("button,a[href],input,select,textarea"))
+      e.preventDefault();
+    if(e.ctrlKey||e.altKey||e.metaKey) return;
+    /* Shift併用Space/Enterもボタン既定動作は止め、ゲームキー処理へ
+       進ませない (下の履歴/iOSガードはShiftを素通りするため) */
+    if(mt&&mt.closest&&mt.closest("button,a[href]")) return;
+  }
   /* Enter/Space長押しの反復click抑止はデータ表示機でも効かせる
      (v53: 表示機でリセット確認を素通りできた) */
   if(e.repeat&&((e.code||"")==="Enter"||
@@ -10837,6 +11073,13 @@ window.addEventListener("keydown",function(e){
 /* Space keydown でゲーム操作した時、フォーカス中ボタンの
    keyup click が二重に効かないようにする (v49) */
 window.addEventListener("keyup",function(e){
+  /* 修飾キー併用Spaceのkeyup clickも止める (v67) */
+  if((e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)&&
+     ((e.code||"")==="Space"||e.key===" "||e.key==="Spacebar")){
+    var mut=e.target;
+    if(mut&&mut.closest&&mut.closest("button,a[href],input"))
+      e.preventDefault();
+  }
   if(VIEW_DATA){
     /* 表示機でもSpace長押し後のkeyup clickで確認を素通りしない (v53) */
     var vk=((e.key||"")+"").toLowerCase();
@@ -10874,6 +11117,7 @@ function selectTabBtn(b,focusIt){
 document.querySelectorAll(".tabbtn").forEach(function(b){
   b.addEventListener("click",function(){ selectTabBtn(b,false); });
   b.addEventListener("keydown",function(e){
+    if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey) return; /* 修飾併用はタブ移動しない (v67) */
     var tabs=Array.prototype.slice.call(document.querySelectorAll(".tabbtn"));
     var i=tabs.indexOf(b), n=null;
     if(e.key==="ArrowRight") n=tabs[(i+1)%tabs.length];
@@ -11151,7 +11395,7 @@ function mvIsIOS(){
 }
 /* コンプリート時だけ『Re,bloom*』のサビ 2:47 から再生する (フリーズ・万枚は0秒から)。 */
 var PREMIERE_COMPLETE_START_SEC=167;
-var mv={on:true,ready:false,player:null,current:null,loading:false,
+var mv={on:(typeof uiPrefs==="undefined"||uiPrefs.mv!==false),ready:false,player:null,current:null,loading:false,
         visible:false,pendingKey:null,pendingTimer:null,
         premiereGraceUntil:0,apiTimer:null,
         lastScrollAt:0,lastApiTry:0,apiFailed:false,
@@ -11170,7 +11414,7 @@ var mv={on:true,ready:false,player:null,current:null,loading:false,
         captionsOffDone:false,captionsApiOffDone:false,
         watchTimer:null,watchKey:null,watchPhase:null,watchDeferred:false,seekGuardUntil:0,plainHelloTimer:null,plainHelloCount:0,
         testUntil:0,testPath:null,testTimer:null,loopRestartAt:0,
-        pendingScrollKey:null,testRestoreOff:false,testRestoreClicking:false,
+        pendingScrollKey:null,testRestoreOff:false,testRestoreClicking:false,testStartClicking:false,
         playerState:null,adState:null,adStateAt:0,stallMs:0,stallStage:0,
         stallLastPos:null,stallTickAt:0,stallKey:null,stallActionAt:0,
         manualPaused:false,manualPausedKey:null,manualPausedCat:null,offlineBlocked:false,watchGen:0,watchAdWaitMs:0,adStallSince:0,premiereGraceRemaining:0,
@@ -12512,6 +12756,33 @@ function mvGestureTargetOk(e){
   if(e.ctrlKey||e.altKey||e.metaKey) return false;
   if(e.type==="keydown"){
     if(e.repeat) return false;
+    /* 無効文脈では発火も回数消費もしない (v67): 履歴シート表示中、
+       文字入力欄・選択欄、iOS注意表示中 (OKのEnter/Space除く)、
+       Shift併用Enter/Space、ゲーム操作でないボタンへのSpace */
+    if(typeof historySheetOpen==="function"&&historySheetOpen())
+      return false;
+    var kt=e.target, ktag=(kt&&kt.tagName)||"";
+    if(ktag==="TEXTAREA"||ktag==="SELECT"||(kt&&kt.isContentEditable))
+      return false;
+    if(ktag==="INPUT"){
+      var ktype=((kt.type||"text")+"").toLowerCase();
+      if(["range","checkbox","radio","button","submit","reset",
+          "file","color"].indexOf(ktype)<0) return false;
+    }
+    var kcode=e.code||"", kkey=((e.key||"")+"").toLowerCase();
+    if(e.shiftKey&&(kcode==="Enter"||kkey==="enter"||
+       kcode==="Space"||kkey===" ")) return false;
+    if(typeof iosAutoDialogOpen==="function"&&iosAutoDialogOpen()){
+      var onOk=!!(kt&&kt.closest&&kt.closest("#iosAutoDialogOk"));
+      if(!(onOk&&(kcode==="Enter"||kkey==="enter"||
+          kcode==="Space"||kkey===" "))) return false;
+    }
+    if((kcode==="Space"||kkey===" ")&&kt&&kt.closest){
+      var kb=kt.closest("button,a[href]");
+      if(kb&&kb.id!=="lever"&&kb.id!=="maxbet"&&kb.id!=="pushBtn"&&
+         kb.id!=="iosAutoDialogOk"&&!kb.classList.contains("stopbtn"))
+        return false;
+    }
     /* Shift併用でもゲームキー自体は効くため、再試行も同じ扱いにする (v43) */
     var code=e.code||"", key=((e.key||"")+"").toLowerCase();
     var isGameKey=["Space","KeyJ","KeyK","KeyL","KeyA","KeyF"].indexOf(code)>=0||
@@ -13994,6 +14265,11 @@ $("mvBtn").addEventListener("click",function(){
      優先し、テスト開始前のOFFへ戻す予約を取り消す */
   if(!mv.testRestoreClicking) mv.testRestoreOff=false;
   mv.on=!mv.on;
+  /* 手動切替だけ保存する (v67): 診断テスト開始時の一時ONと終了時の
+     自動OFF復帰で保存値を上書きしない */
+  if(!mv.testRestoreClicking&&!mv.testStartClicking){
+    uiPrefs.mv=mv.on; saveUiPrefs("mv");
+  }
   this.textContent=mv.on?"MV演出 ON":"MV演出 OFF";
   this.classList.toggle("on",mv.on);
   this.setAttribute("aria-pressed",mv.on?"true":"false");
@@ -14140,8 +14416,15 @@ function mvDiagTestStart(path){
   mvClearManualPaused("テスト再生開始"); mvStallReset();
   var key="nyan"; /* AT開始曲『にゃんにゃんきゅるるん猫濃度』でテスト */
   mv.standbyCued=false; /* テスト開始: 終了後の通常時で待機設定を1回 */
-  var testWasOff=!mv.on;
-  if(testWasOff) $("mvBtn").click();
+  /* 再開始でも「終了時にOFFへ戻す」予約を消さない (v67: 1回目の
+     テストで一時ONになった状態で再開始すると testWasOff=false と
+     なり予約が上書きされてONのまま残っていた) */
+  var testWasOff=!mv.on||!!mv.testRestoreOff;
+  if(!mv.on){
+    mv.testStartClicking=true;
+    try{ $("mvBtn").click(); }catch(e){}
+    mv.testStartClicking=false;
+  }
   mv.testRestoreOff=testWasOff; /* 終了時に元のOFFへ戻す (mvDiagTestClear) */
   mvClearBlocked("テスト再生"); mv.audioBlocked=false; mv.unmuteTriedAt=0;
   mv.playingAt=0; mvHealReset();
@@ -14211,11 +14494,18 @@ $("mvDiagCopyBtn").addEventListener("click",function(){
     mvDiagLog(ok?"診断結果をコピーしました":"コピーがブロックされました。ログ部分を選択してコピーしてください");
   }
   function fallback(){
+    var prevFocus=document.activeElement;
     var ta=document.createElement("textarea");
     ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
     document.body.appendChild(ta); ta.select();
     var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
-    document.body.removeChild(ta); done(ok);
+    document.body.removeChild(ta);
+    if(prevFocus&&prevFocus!==document.body&&prevFocus.focus&&
+       !prevFocus.disabled){
+      try{ prevFocus.focus({preventScroll:true}); }
+      catch(e){ try{ prevFocus.focus(); }catch(e2){} }
+    }
+    done(ok);
   }
   fallback();
 });
@@ -14225,9 +14515,16 @@ $("mvDiagCopyBtn").addEventListener("click",function(){
    begins at the climax scenes above, never in normal play or 通常CZ, and a
    failed preload leaves the caption at 「MV待機中」 (the plain embed
    covers the scene if the API never becomes ready). */
-mvCaption("｜MV待機中");
+/* 保存されたMV演出ON/OFFをボタン表示へ反映する (v67) */
+(function(){
+  var b=$("mvBtn");
+  if(b){ b.textContent=mv.on?"MV演出 ON":"MV演出 OFF";
+    b.classList.toggle("on",mv.on);
+    b.setAttribute("aria-pressed",mv.on?"true":"false"); }
+})();
+mvCaption(mv.on?"｜MV待機中":"");
 if(!VIEW_DATA){
-  mvLoadApi(); /* data window: no player, diagnosis runs in the cabinet */
+  if(mv.on) mvLoadApi(); /* OFF保存時は読み込まず、ON切替時に読む (v67) */
   setInterval(function(){ mvGraceTick(); mvCheckExpiredScenes(); mvEnforceSinglePlayer(); mvMonitorAudio(); mvMonitorStall(); mvTapPromptSync(); syncWakeLock(); },800); /* 多重再生防止＋無音検知 (audioBlocked中は自動再試行せずタップ促し表示を維持。リピートは曲終了検知時のみ) */
 }
 
@@ -15432,6 +15729,7 @@ window.addEventListener("storage",function(e){
     return;
   }
   if(e.key===UI_KEY){ loadUiPrefs(); applyDensity();
+    if(typeof applyUiAudioPrefs==="function") applyUiAudioPrefs();
     if(!VIEW_DATA) setDataPanel(uiPrefs.dataPanel!==false,false,false);
     applyCabinetScale(); return; }
   if(e.key!==SAVE_KEY||!e.newValue) return;
@@ -15540,6 +15838,28 @@ function openDataPopout(){
     ["#iosAutoDialog","#mvTapPrompt","#refillNotice","#msgCloseBtn"].forEach(function(sel){
       var el=clone.querySelector(sel); if(el) el.hidden=true;
     });
+    /* 動的要素の残留を持ち込まない (v67): 履歴リストは表示機側で
+       再描画されるため空にし (二重化防止)、シートは閉じた状態に。
+       公開版のSW失敗バー/更新バナー複製は除去する (表示機では
+       SW登録スクリプト自体が除去され、静的複製だけ残っていた)。
+       シミュレーション実行中に開いても表示機側は未実行状態から
+       開始できるよう無効化と実行中表示を戻す */
+    var histListClone=clone.querySelector("#historyList");
+    if(histListClone) histListClone.innerHTML="";
+    var histSheetClone=clone.querySelector("#historySheet");
+    if(histSheetClone) histSheetClone.hidden=true;
+    ["#sakunaPwaBars","#sakunaSwFailure","#sakunaUpdateBanner"]
+      .forEach(function(sel){
+        var el=clone.querySelector(sel);
+        if(el&&el.parentNode) el.parentNode.removeChild(el);
+      });
+    ["#simRun","#simSetting","#simGames"].forEach(function(sel){
+      var el=clone.querySelector(sel);
+      if(el) el.removeAttribute("disabled");
+    });
+    var simOutClone=clone.querySelector("#simOut");
+    if(simOutClone)
+      simOutClone.innerHTML='<p class="note">結果はここに表示されます。</p>';
     /* 失敗バー・確認状態の残留を持ち込まない (v50) */
     var swClone=clone.querySelector("#saveWarn");
     if(swClone) swClone.className="savewarn";
@@ -16079,7 +16399,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v66";
+  var PKG_VERSION = "v67";
   try {
     try {
       var u = new URL(location.href);

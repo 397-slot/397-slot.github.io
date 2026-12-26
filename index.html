@@ -1820,12 +1820,20 @@ html.density-l .hist{font-size:15px}
    では開始しない)、pointerup/cancel の取り逃し (lostpointercapture・
    blur・同一ポインタ再押下) でもドラッグ状態が残らないよう修正。
    README・表示版・PKG版・SW版・キャッシュ番号を v65 に揃える。
+   【v66追加】所有権喪失等で破棄したゲームの開示キュー
+   (onVisibleQueue/予約フラグ) と同根の setTimeout 群が残り、
+   次のゲームをリール停止完了前に早期終了させ得た問題を修正。
+   開示予約に世代トークンと対象 ev を持たせ、破棄・リセット・
+   次ゲーム開始で世代を進めてキューとフラグを破棄し、旧ゲームの
+   コールバックは新ゲームに作用しない。README・表示版・PKG版・
+   SW版・キャッシュ番号を v66 に揃える。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v65";
+var APP_VERSION="v66";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v66",date:"2026-12-26",text:"別のタブで進行が進んでいたときに、古い結果表示の予約が次のゲームを途中で終わらせてしまう場合がある問題を修正しました"},
   {v:"v65",date:"2026-12-25",text:"マウスの右ボタンや中ボタンでレバーが回ってしまう場合がある問題と、レバー操作が途中で途切れたときにその後レバーが反応しなくなる場合がある問題を修正しました"},
   {v:"v64",date:"2026-12-25",text:"ライトモードでCREDIT不足の案内など一部の表示が読みにくかった問題と、レバーを2本指で触ったときに開始判定がずれる場合がある問題を修正しました"},
   {v:"v63",date:"2026-12-25",text:"アクセス解析の送信が別タブと重なったときに計測が失われたり順序が入れ替わったりする場合がある不具合と、更新失敗の案内がオフライン中に無期限に再試行される不具合を修正しました"},
@@ -3849,6 +3857,28 @@ function setMvSlowLatch(v){
     followSpeedChange(!wasShort&&presShort());
 }
 var reelState=[null,null,null], stopOrder=[], currentEv=null, naviOrder=null;
+/* 開示予約の世代 (v66): 非表示中に保留した開示 (onVisibleQueue) と
+   開示へ進む setTimeout 群は、予約時点の世代と対象 ev を持つ。
+   所有権喪失・リセット等でゲームを破棄した時 (clearStalePresentation)
+   と次ゲーム開始時に世代を進めてキュー・予約フラグを破棄し、
+   破棄したゲームのコールバックが次のゲームを早期終了させて
+   押し順ミス判定・払い出し変更・ペナルティへ進まないようにする。 */
+var revealGen=0;
+var onVisibleQueue=[], preFinishQueued=false, finishGameQueued=false;
+function invalidateRevealQueue(){
+  revealGen=(typeof revealGen==="number"?revealGen:0)+1;
+  onVisibleQueue=[]; preFinishQueued=false; finishGameQueued=false;
+}
+function revealCallbackStale(gen,ev){
+  return gen!==revealGen||currentEv!==ev||!ev;
+}
+function schedulePreFinish(delay){
+  var gen=revealGen, ev=currentEv;
+  setTimeout(function(){
+    if(revealCallbackStale(gen,ev)) return;
+    preFinish();
+  },delay);
+}
 var diffHistory=[0], atHistory=[];
 var peakDiff=0;          /* 本日の最大差枚 */
 var penaltyLeft=0;       /* AT押し順ペナルティ区間: 残りG数 (ナビなし) */
@@ -5406,7 +5436,7 @@ function reelLoop(ts){
     if(stopOrder.length===3&&currentEv&&!freezeActive&&
        !currentEv._preFinishScheduled){
       currentEv._preFinishScheduled=true;
-      setTimeout(preFinish,160);
+      schedulePreFinish(160);
     } else if(spinning&&!freezeActive){
       ensureReelLoop();
     }
@@ -5441,7 +5471,7 @@ function reelLoopInner(ts){
   if(stopOrder.length===3&&reelLanded[0]&&reelLanded[1]&&reelLanded[2]&&
      currentEv&&!freezeActive&&!currentEv._preFinishScheduled){
     currentEv._preFinishScheduled=true;
-    setTimeout(preFinish,effFast()?80:160);
+    schedulePreFinish(effFast()?80:160);
   }
   if(active) requestAnimationFrame(reelLoop);
   else { reelLoopRunning=false; reelLoopLast=0; }
@@ -5885,7 +5915,7 @@ function freezeShowEnsureDone(gen){
   try{ clearFreezeVisuals(); }catch(e){}
   try{ updateStopButtons(); }catch(e){}
   try{ writePending(); }catch(e){}
-  setTimeout(preFinish,(auto||fast)?200:420);
+  schedulePreFinish((auto||fast)?200:420);
 }
 function freezeShowScheduleNext(){
   if(!freezeShowQueue.length||freezeShowTimer) return;
@@ -6046,7 +6076,7 @@ function startFreezeShow(ev){
       try{ updateStopButtons(); }catch(e){}
       try{ writePending(); }catch(e){}
       freezeShowCompleted=true;
-      setTimeout(preFinish,(auto||fast)?200:420);
+      schedulePreFinish((auto||fast)?200:420);
     }
   });
 }
@@ -6268,6 +6298,7 @@ function bigAddFx(n,sub){
    カウントアップ・カットイン・フリーズ層が、リセット後に後から
    出たり残ったりしないようにする。 */
 function clearStalePresentation(){
+  invalidateRevealQueue(); /* 破棄したゲームの開示予約を残さない (v66) */
   cancelAutoNextGame(); clearAtEndOverlayMark();
   clearTimeout(overlayTimer); overlayTimer=null; overlayRemaining=null;
   clearTimeout(cutinTimer); cutinTimer=null; cutinRemaining=null;
@@ -6867,6 +6898,7 @@ function startGameInner(){
   }
   /* 初回ゲーム・日付跨ぎ初回ゲームは設定統一が済むまで待つ */
   if(typeof settingLockSync==="function"&&!settingLockSync(true)) return;
+  invalidateRevealQueue(); /* 前ゲームの開示予約を次ゲームへ残さない (v66) */
   currentGameId=TAB_ID+"-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*1e9).toString(36);
   currentGameStartedAt=Date.now();
   /* 開始時点のリセット世代をpendingへ持たせる (v52: 未来時刻に
@@ -7251,21 +7283,34 @@ function applyMispushCorrection(ev){
 }
 /* 非表示中は結果開示・MV開始まで進めず、復帰時に続きを実行する
    (2026-12-13 修正)。 */
-var onVisibleQueue=[], preFinishQueued=false, finishGameQueued=false;
 var autoResumePending=false, autoStopsPending=false;
-function whenVisible(fn){
+/* 予約には世代と対象 ev を付ける (v66)。破棄・次ゲーム開始で
+   世代が進んだ予約や、対象 ev が現在のゲームでない予約は
+   実行せず、予約フラグだけ落として捨てる。 */
+function whenVisible(fn,kind){
   if(document.visibilityState!=="hidden"){ fn(); return; }
-  onVisibleQueue.push(fn);
+  onVisibleQueue.push({gen:revealGen,ev:currentEv,kind:kind||"",fn:fn});
+}
+function dropStaleRevealEntry(entry){
+  if(entry.kind==="preFinish") preFinishQueued=false;
+  if(entry.kind==="finishGame") finishGameQueued=false;
 }
 function flushOnVisible(){
   var q=onVisibleQueue; onVisibleQueue=[];
-  q.forEach(function(fn){
-    try{ fn(); }catch(e){
-      /* 例外で開示等の要処理を飛ばさない (v46): 1回だけ再試行する */
+  q.forEach(function(entry){
+    if(entry.gen!==revealGen||entry.ev!==currentEv){
+      dropStaleRevealEntry(entry); return;
+    }
+    try{ entry.fn(); }catch(e){
+      /* 例外で開示等の要処理を飛ばさない (v46): 1回だけ再試行する。
+         再試行待ちの間に破棄・次ゲーム開始が挟まったら捨てる (v66) */
       setTimeout(function(){
+        if(entry.gen!==revealGen||entry.ev!==currentEv){
+          dropStaleRevealEntry(entry); return;
+        }
         if(document.visibilityState!=="hidden"){
-          try{ fn(); }catch(e2){}
-        } else onVisibleQueue.push(fn);
+          try{ entry.fn(); }catch(e2){}
+        } else onVisibleQueue.push(entry);
       },300);
     }
   });
@@ -7274,7 +7319,7 @@ function preFinish(){
   if(document.visibilityState==="hidden"){
     if(!preFinishQueued){
       preFinishQueued=true;
-      whenVisible(function(){ preFinishQueued=false; preFinish(); });
+      whenVisible(function(){ preFinishQueued=false; preFinish(); },"preFinish");
     }
     return;
   }
@@ -7295,7 +7340,9 @@ function preFinish(){
     /* 開示タイマーも非表示中は保留し、復帰後に残り時間で開示する
        (2026-12-13 修正: 以前は裏で期限が過ぎ、戻った時には
        告知が短縮・即消去されていた) */
+    var pseudoGen=revealGen, pseudoEv=ev;
     armPresTimeout("pseudoReveal",presShort()?700:1250,function(){
+      if(revealCallbackStale(pseudoGen,pseudoEv)) return;
       finishGame();
     });
     return;
@@ -7387,7 +7434,7 @@ function resumeJudgeTimeout(){
 }
 function completeJudge(){
   if(!judgePending) return;
-  if(document.visibilityState==="hidden"){ whenVisible(completeJudge); return; }
+  if(document.visibilityState==="hidden"){ whenVisible(completeJudge,"completeJudge"); return; }
   var type=judgePending.type;
   $("gaugeFill").style.width="100%";
   hideJudge();
@@ -7472,7 +7519,7 @@ function finishGame(){
   if(document.visibilityState==="hidden"){
     if(!finishGameQueued){
       finishGameQueued=true;
-      whenVisible(function(){ finishGameQueued=false; finishGame(); });
+      whenVisible(function(){ finishGameQueued=false; finishGame(); },"finishGame");
     }
     return;
   }
@@ -9968,7 +10015,7 @@ function restorePending(){
     /* フリーズ確定後の保存分に旧仕様のジャッジが残っていても出さない */
     judgePending=null;
     currentEv._preFinishScheduled=true;
-    setTimeout(preFinish,160);
+    schedulePreFinish(160);
   } else if(judgePending){
     showJudge(judgePending.title||"PUSHジャッジ！",
       judgePending.color||"white",judgePending.sub||"",
@@ -9978,7 +10025,7 @@ function restorePending(){
         Math.max(1,judgePending.tapsNeed)*100))+"%";
   } else if(stopOrder.length===3){
     currentEv._preFinishScheduled=true;
-    setTimeout(preFinish,160);
+    schedulePreFinish(160);
   }
   /* 所有権書き込みの前に開始時点表示へ戻す (v53: pendingPayload(0)
      のcaptureDispが復元前DOMを拾い、再読込で開始表示が初期寄りに
@@ -16032,7 +16079,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v65";
+  var PKG_VERSION = "v66";
   try {
     try {
       var u = new URL(location.href);

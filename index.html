@@ -1394,7 +1394,7 @@ html.density-l .hist{font-size:15px}
     <div class="dcell"><div class="k">区間差枚</div><div class="v" id="dYuriDiff">0</div></div>
   </div>
 
-  <div class="reelwindow">
+  <div class="reelwindow" aria-hidden="true">
     <div class="reels">
       <div class="reel"><div class="strip"></div></div>
       <div class="reel"><div class="strip"></div></div>
@@ -1861,12 +1861,19 @@ html.density-l .hist{font-size:15px}
    MV診断テスト再開始時のOFF復帰予約保持。公開版側はGA4キュー
    flush再試行・上限維持とSWのCache Storage失敗時フォールバック)。
    README・表示版・PKG版・SW版・キャッシュ番号を v67 に揃える。
+   【v68追加】コード監視「次回まとめて」3件を修正 (履歴シート表示中の
+   タブ復帰で開示キューがシート裏で実行される問題に presPaused 確認を
+   追加、Shift併用ゲームキーをコメント通り扱わないよう統一 (MV再試行
+   判定も同じ扱い)、リール図柄が支援技術に露出しないよう reelwindow
+   に aria-hidden を付与)。README・表示版・PKG版・SW版・キャッシュ
+   番号を v68 に揃える。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v67";
+var APP_VERSION="v68";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v68",date:"2026-12-27",text:"履歴表示中にタブを切り替えて戻ったときに結果表示が裏で進んでしまう場合がある問題と、Shiftキーと一緒に押したときにゲーム操作キーが効いてしまう問題、リール図柄が読み上げ対象になってしまう問題を修正しました"},
   {v:"v67",date:"2026-12-27",text:"音量・ミュート・MV演出のON/OFFを次回も引き継ぐようにし、履歴表示中はゲームを一時停止するなど、表示・操作まわりの不具合をまとめて修正しました"},
   {v:"v66",date:"2026-12-26",text:"別のタブで進行が進んでいたときに、古い結果表示の予約が次のゲームを途中で終わらせてしまう場合がある問題を修正しました"},
   {v:"v65",date:"2026-12-25",text:"マウスの右ボタンや中ボタンでレバーが回ってしまう場合がある問題と、レバー操作が途中で途切れたときにその後レバーが反応しなくなる場合がある問題を修正しました"},
@@ -7460,6 +7467,9 @@ function dropStaleRevealEntry(entry){
   if(entry.kind==="finishGame") finishGameQueued=false;
 }
 function flushOnVisible(){
+  /* 履歴シート表示中のタブ復帰ではシート裏で開示を実行しない
+     (v68)。キューは保持し、シートを閉じた時に実行する */
+  if(presPaused()) return;
   var q=onVisibleQueue; onVisibleQueue=[];
   q.forEach(function(entry){
     if(entry.gen!==revealGen||entry.ev!==currentEv){
@@ -11015,7 +11025,9 @@ window.addEventListener("keydown",function(e){
     if(rcode==="Enter"||rkey==="enter") e.preventDefault();
     return;
   }
-  if(e.ctrlKey||e.altKey||e.metaKey) return;
+  /* Shift併用もゲームキーとして扱わない (v68。冒頭コメント通り。
+     履歴/iOSダイアログのTab・Esc等は上で処理済み) */
+  if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey) return;
   var t=e.target, tag=(t&&t.tagName)||"";
   if(tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable)) return;
   if(tag==="INPUT"){
@@ -12758,7 +12770,7 @@ function mvGestureTargetOk(e){
     if(e.repeat) return false;
     /* 無効文脈では発火も回数消費もしない (v67): 履歴シート表示中、
        文字入力欄・選択欄、iOS注意表示中 (OKのEnter/Space除く)、
-       Shift併用Enter/Space、ゲーム操作でないボタンへのSpace */
+       Shift併用キー、ゲーム操作でないボタンへのSpace */
     if(typeof historySheetOpen==="function"&&historySheetOpen())
       return false;
     var kt=e.target, ktag=(kt&&kt.tagName)||"";
@@ -12770,8 +12782,8 @@ function mvGestureTargetOk(e){
           "file","color"].indexOf(ktype)<0) return false;
     }
     var kcode=e.code||"", kkey=((e.key||"")+"").toLowerCase();
-    if(e.shiftKey&&(kcode==="Enter"||kkey==="enter"||
-       kcode==="Space"||kkey===" ")) return false;
+    /* Shift併用はゲームキーとして扱わないため再試行もしない (v68) */
+    if(e.shiftKey) return false;
     if(typeof iosAutoDialogOpen==="function"&&iosAutoDialogOpen()){
       var onOk=!!(kt&&kt.closest&&kt.closest("#iosAutoDialogOk"));
       if(!(onOk&&(kcode==="Enter"||kkey==="enter"||
@@ -12783,7 +12795,7 @@ function mvGestureTargetOk(e){
          kb.id!=="iosAutoDialogOk"&&!kb.classList.contains("stopbtn"))
         return false;
     }
-    /* Shift併用でもゲームキー自体は効くため、再試行も同じ扱いにする (v43) */
+    /* Shift併用は上で除外済み (v68) */
     var code=e.code||"", key=((e.key||"")+"").toLowerCase();
     var isGameKey=["Space","KeyJ","KeyK","KeyL","KeyA","KeyF"].indexOf(code)>=0||
       [" ","j","k","l","a","f"].indexOf(key)>=0;
@@ -16399,7 +16411,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v67";
+  var PKG_VERSION = "v68";
   try {
     try {
       var u = new URL(location.href);

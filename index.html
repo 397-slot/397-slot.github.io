@@ -1867,12 +1867,20 @@ html.density-l .hist{font-size:15px}
    判定も同じ扱い)、リール図柄が支援技術に露出しないよう reelwindow
    に aria-hidden を付与)。README・表示版・PKG版・SW版・キャッシュ
    番号を v68 に揃える。
+   【v69追加】コード監視「次回まとめて」2件を修正 (#1014 1秒超先
+   予約SEの繰り延べタイマーを追跡し、非表示化・フリーズ無音化の
+   stopLiveSeNodes で取消可能にした。#1021 MV診断APIテストの
+   準備待ちintervalを mv.testWaitIv で保持し、再開始・終了時に
+   clearInterval して旧intervalの残存を防いだ)。抽選・払出・
+   GA4仕様・チャンス目不変。README・表示版・PKG版・SW版・
+   キャッシュ番号を v69 に揃える。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v68";
+var APP_VERSION="v69";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v69",date:"2026-12-28",text:"タブを切り替えた後やフリーズの暗転中に、予約されていた効果音が遅れて鳴ってしまう場合がある問題と、MV診断テストを再開始したときに前のテストの待ち処理が残ってしまう場合がある問題を修正しました"},
   {v:"v68",date:"2026-12-27",text:"履歴表示中にタブを切り替えて戻ったときに結果表示が裏で進んでしまう場合がある問題と、Shiftキーと一緒に押したときにゲーム操作キーが効いてしまう問題、リール図柄が読み上げ対象になってしまう問題を修正しました"},
   {v:"v67",date:"2026-12-27",text:"音量・ミュート・MV演出のON/OFFを次回も引き継ぐようにし、履歴表示中はゲームを一時停止するなど、表示・操作まわりの不具合をまとめて修正しました"},
   {v:"v66",date:"2026-12-26",text:"別のタブで進行が進んでいたときに、古い結果表示の予約が次のゲームを途中で終わらせてしまう場合がある問題を修正しました"},
@@ -3297,11 +3305,25 @@ function audio(){
   return AC;
 }
 var liveSeNodes=[];
+var pendingSeTimers=[];
 function stopLiveSeNodes(){
   /* 非表示化時に予約済みSEを全て止める: suspended中の予約が復帰時に
-     一斉発音しないようにする (2026-12-13 修正) */
+     一斉発音しないようにする (2026-12-13 修正)。1秒超先予約の
+     繰り延べタイマー (v67) も取消対象に含める (v69 #1014: 以前は
+     タイマーが追跡されず、非表示化・フリーズ無音化の後でも遅れて
+     発音していた) */
   liveSeNodes.slice().forEach(function(n){ try{ n.stop(); }catch(e){} });
   liveSeNodes=[];
+  pendingSeTimers.forEach(function(id){ clearTimeout(id); });
+  pendingSeTimers=[];
+}
+function deferSe(fn,delayMs){
+  var id=setTimeout(function(){
+    var i=pendingSeTimers.indexOf(id);
+    if(i>=0) pendingSeTimers.splice(i,1);
+    fn();
+  },delayMs);
+  pendingSeTimers.push(id);
 }
 function tone(freq,t0,dur,type,vol,bus,slideTo){
   if(!AC) return;
@@ -3319,7 +3341,7 @@ function tone(freq,t0,dur,type,vol,bus,slideTo){
     var ahead=t0-AC.currentTime;
     if(bus!==bgmBus&&ahead<=3){
       var ac0=AC;
-      setTimeout(function(){
+      deferSe(function(){
         if(AC!==ac0||document.visibilityState==="hidden") return;
         tone(freq,ac0.currentTime+0.9,dur,type,vol,bus,slideTo);
       },Math.max(0,(ahead-0.9)*1000));
@@ -3362,7 +3384,7 @@ function noiseHit(t0,dur,vol,filterFreq){
     var aheadN=t0-AC.currentTime;
     if(aheadN<=3){
       var acN=AC;
-      setTimeout(function(){
+      deferSe(function(){
         if(AC!==acN||document.visibilityState==="hidden") return;
         noiseHit(acN.currentTime+0.9,dur,vol,filterFreq);
       },Math.max(0,(aheadN-0.9)*1000));
@@ -11425,7 +11447,7 @@ var mv={on:(typeof uiPrefs==="undefined"||uiPrefs.mv!==false),ready:false,player
         standbyCued:false,lastPlaySendAt:0,lastPlaySendKey:null,pendingBypassThrottle:false,
         captionsOffDone:false,captionsApiOffDone:false,
         watchTimer:null,watchKey:null,watchPhase:null,watchDeferred:false,seekGuardUntil:0,plainHelloTimer:null,plainHelloCount:0,
-        testUntil:0,testPath:null,testTimer:null,loopRestartAt:0,
+        testUntil:0,testPath:null,testTimer:null,testWaitIv:null,loopRestartAt:0,
         pendingScrollKey:null,testRestoreOff:false,testRestoreClicking:false,testStartClicking:false,
         playerState:null,adState:null,adStateAt:0,stallMs:0,stallStage:0,
         stallLastPos:null,stallTickAt:0,stallKey:null,stallActionAt:0,
@@ -14372,6 +14394,8 @@ function mvDiagTestClear(logMsg,keepMvOn){
   mvStallReset();
   mv.testUntil=0; mv.testPath=null;
   clearTimeout(mv.testTimer);
+  /* API準備待ちintervalも止める (v69 #1021) */
+  if(mv.testWaitIv){ clearInterval(mv.testWaitIv); mv.testWaitIv=null; }
   if(wasTest) setMvSlowLatch(false); /* テストで高速ラッチを残さない */
   /* テスト再生位置を場面曲へ持ち越さない (テスト中だった時だけ) */
   if(wasTest){ mv.plainPos=0; mv.plainPosKey=null; mv.plainPosAt=0; }
@@ -14451,6 +14475,8 @@ function mvDiagTestStart(path){
   mv.testPath=path;
   mv.testUntil=Date.now()+150000;
   clearTimeout(mv.testTimer);
+  /* 経路を変えた再開始でも旧準備待ちintervalを残さない (v69 #1021) */
+  if(mv.testWaitIv){ clearInterval(mv.testWaitIv); mv.testWaitIv=null; }
   mv.testTimer=setTimeout(function(){
     if(Date.now()>=mv.testUntil)
       mvDiagTestStop("テスト再生: 150秒経過で終了");
@@ -14472,22 +14498,32 @@ function mvDiagTestStart(path){
        準備完了まで待ってからAPI経路だけで再生する。 */
     mvDiagLog("APIテスト: プレイヤー準備待ち…（onReady受信後にAPI経路で再生開始）");
     mvLoadApi(true);
+    /* 再開始時に旧準備待ちintervalを残さない (v69 #1021: 以前は
+       ローカル変数のみで、同経路の再開始では testPath が一致して
+       旧intervalが生き残り、二重再生や新テストの早期終了を
+       起こし得た) */
+    if(mv.testWaitIv){ clearInterval(mv.testWaitIv); mv.testWaitIv=null; }
     var tries=0;
     var iv=setInterval(function(){
       tries++;
-      if(mv.testPath!==path||Date.now()>=mv.testUntil){ clearInterval(iv); return; }
-      if(mv.player&&mv.ready){
+      if(mv.testWaitIv!==iv||mv.testPath!==path||Date.now()>=mv.testUntil){
         clearInterval(iv);
+        if(mv.testWaitIv===iv) mv.testWaitIv=null;
+        return;
+      }
+      if(mv.player&&mv.ready){
+        clearInterval(iv); mv.testWaitIv=null;
         mv.apiFailed=false;
         mvDiagLog("APIテスト: プレイヤー準備完了 → 再生開始");
         mvPlay(key,true,0,undefined,true);
       } else if(tries>=30){
-        clearInterval(iv);
+        clearInterval(iv); mv.testWaitIv=null;
         mvDiagLog("APIテスト: 15秒待ってもプレイヤーが準備できませんでした（API経路はこの表示では使用不可の可能性）");
         mvDiagVerdict();
         mvDiagTestStop("APIテスト: プレイヤー未準備のため終了（埋め込み経路では判定しません）");
       }
     },500);
+    mv.testWaitIv=iv;
   }
 }
 $("mvDiagApiBtn").addEventListener("click",function(){
@@ -16411,7 +16447,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v68";
+  var PKG_VERSION = "v69";
   try {
     try {
       var u = new URL(location.href);

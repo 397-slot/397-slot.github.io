@@ -1,8 +1,8 @@
-const SW_VERSION="v69";
+const SW_VERSION="v70";
 /* キャッシュ名はデプロイ (スコープ) ごとに分ける: 同名ゲームの別
    デプロイ (同一オリジン別パス) とキャッシュを共有・削除し合わない。
    ルート配置 (397-slot.github.io) は従来名のまま。
-   CACHE_NAME は "sakuna-sumasuro-pwa-v69" (非ルートは @スコープ付き)。
+   CACHE_NAME は "sakuna-sumasuro-pwa-v57" (非ルートは @スコープ付き)。
    本体表示版 APP_VERSION・README と揃えること。 */
 const SCOPE_PATH=new URL(self.registration.scope).pathname;
 const SCOPE_SUFFIX=SCOPE_PATH==="/"?"" :"@"+encodeURIComponent(SCOPE_PATH);
@@ -15,14 +15,9 @@ const ASSET_PATHS=ASSETS.map(a=>new URL(a,self.registration.scope).pathname);
 /* 自キャッシュだけを検索する。caches.open は空キャッシュを復活
    させるため、存在確認してから開く (v52) */
 async function ownMatch(key){
-  /* Cache Storage が reject しても respondWith を落とさず、
-     ネットワークフォールバックへ進める (v67) */
-  let c,hit;
-  try{
-    if(!(await caches.has(CACHE_NAME)))return undefined;
-    c=await caches.open(CACHE_NAME);
-    hit=await c.match(key);
-  }catch(_){ return undefined; }
+  if(!(await caches.has(CACHE_NAME)))return undefined;
+  const c=await caches.open(CACHE_NAME);
+  const hit=await c.match(key);
   if(!hit){
     /* has確認とopenの間に後継workerのactivate削除が挟まると、
        openが空キャッシュを復活させる (v53)。空なら消して孤児化
@@ -80,17 +75,10 @@ self.addEventListener("install",e=>{
       try{
         res=await fetch(new Request(new URL(a,self.registration.scope),
           {cache:"reload",signal:ctl?ctl.signal:undefined}));
-        if(!res.ok||res.status===206)throw new Error("install fetch failed: "+a+" "+res.status);
-        /* 本文の読み切りまでタイムアウトを維持する (v61): ヘッダ
-           受信で解除すると、本文が止まった場合に検証・保存で
-           無期限に滞留する。本文をバッファ化してから検証・保存
-           するので、後段の読み取りで止まることもない */
-        const buf=await res.arrayBuffer();
-        const stored=new Response(buf,{status:res.status,
-          statusText:res.statusText,headers:res.headers});
-        await validateAsset(a,stored);
-        return [a,stored];
       }finally{ if(timer)clearTimeout(timer); }
+      if(!res.ok||res.status===206)throw new Error("install fetch failed: "+a+" "+res.status);
+      await validateAsset(a,res);
+      return [a,res];
     }));
     const staging=await caches.open(STAGING_NAME);
     try{

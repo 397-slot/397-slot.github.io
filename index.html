@@ -1823,12 +1823,21 @@ html.density-l .hist{font-size:15px}
    付けない)。生成後は公開版 index.html に assets 配下への参照が
    残っていないことと、2図柄が表示されることを確認する。README の
    更新手順にも同じ手順を明記済み。抽選・払出・チャンス目不変。
+   【v73追加】コード監視「次回まとめて」6件を修正 (#1408 フリーズ
+   開始でiOS注意を閉じた際のmodal-open残留、#1422 破損バックアップ
+   復元から再読込までの700ms間に現行状態で上書きされる問題、
+   #1435 デバウンス保存待ちの音量・表示サイズが別タブ設定で
+   巻き戻る問題、#1473 pending復元の書き戻し失敗時にタブIDだけ
+   先に変わる問題、#1546 ジングル付随和音・ノイズがAudioContext
+   再開待ちに付いていかず欠落する問題、#1547 大上乗せ告知の
+   読み上げが「+0枚」になる問題)。抽選・払出・チャンス目不変。
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v72";
+var APP_VERSION="v73";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v73",date:"2026-12-31",text:"フリーズ開始時に画面がスクロールできなくなる場合がある問題や、バックアップ復元・別タブとの設定同期・効果音・大上乗せ告知の読み上げまわりの不具合を修正しました"},
   {v:"v72",date:"2026-12-30",text:"公開版でむーちゃんとたまおねの図柄画像が表示されなかった問題を修正しました"},
   {v:"v71",date:"2026-12-30",text:"履歴表示中にリールや効果音が裏で進んでしまう場合がある問題や、低い画面で注意ダイアログのOKが押せない場合がある問題、解析表が小画面ではみ出す問題など、表示・操作・保存まわりの不具合をまとめて修正しました"},
   {v:"v70",date:"2026-12-30",text:"スマホのステータスバーに画面の上部が隠れないよう、筐体の表示位置を下げました"},
@@ -3401,14 +3410,17 @@ function sePay(n){ if(!AC)return; var t=AC.currentTime; var c=Math.min(8,2+Math.
 function seNavi(){ if(!AC)return; tone(2093,AC.currentTime,0.09,"sine",0.1); }
 function seCutin(){ if(!AC)return; var t=AC.currentTime; tone(880,t,0.16,"sawtooth",0.05,null,1760); }
 var jingleWaitToken=0;
-function jingle(notes,stepDur,type,vol){
+function jingle(notes,stepDur,type,vol,extra){
   if(document.visibilityState==="hidden") return;
   if(typeof historySheetOpen==="function"&&historySheetOpen()) return;
   if(!audio())return;
   var play=function(){
     if(!AC||document.visibilityState==="hidden") return;
-    var t=AC.currentTime+0.02;
+    var base=AC.currentTime, t=base+0.02;
     notes.forEach(function(n,i){ if(n>0) tone(n,t+i*stepDur,stepDur*1.7,type||"triangle",vol||0.16); });
+    /* 付随和音・ノイズもrunning確定後に同じ基準時刻で予約する
+       (v73 #1546: 先に予約すると600ms停止で欠落していた) */
+    if(extra) extra(base);
   };
   if(AC.state==="running"){ play(); return; }
   /* 凍結したcurrentTimeへ予約すると再開時に全音が重なる (v50):
@@ -3424,21 +3436,21 @@ function jingle(notes,stepDur,type,vol){
   setTimeout(wait,80);
 }
 function seCZ(){ jingle([659,784,988,1319],0.11,"triangle",0.16); }
-function seATStart(){ jingle([523,659,784,1047,784,1047,1319,1568],0.12,"square",0.09);
-  if(AC){ var t=AC.currentTime; [261,329,392].forEach(function(f){ tone(f,t+0.7,0.7,"triangle",0.12); }); } }
+function seATStart(){ jingle([523,659,784,1047,784,1047,1319,1568],0.12,"square",0.09,function(t){
+  [261,329,392].forEach(function(f){ tone(f,t+0.7,0.7,"triangle",0.12); }); }); }
 function seFail(){ jingle([494,440,392,330],0.16,"triangle",0.13); }
 function seAdd(){ jingle([988,1319,1568],0.08,"triangle",0.15); }
 /* 大上乗せ専用ファンファーレ: 上昇アルペジオ+きらめき+締めの和音。
    MV曲は切り替えず音量も下げず、その上に重ねて鳴らす。
    通常上乗せの seAdd とは別物。 */
-function seBigAdd(){ jingle([659,784,988,1319,1568,2093],0.085,"square",0.085);
-  if(AC){ var t=AC.currentTime; noiseHit(t+0.42,0.28,0.11,5600);
-    [1047,1319,1568,2093].forEach(function(f){ tone(f,t+0.52,0.65,"triangle",0.13); }); } }
+function seBigAdd(){ jingle([659,784,988,1319,1568,2093],0.085,"square",0.085,function(t){
+  noiseHit(t+0.42,0.28,0.11,5600);
+  [1047,1319,1568,2093].forEach(function(f){ tone(f,t+0.52,0.65,"triangle",0.13); }); }); }
 function seTokka(){ jingle([784,988,1175,1568,1175,1568,2093],0.09,"square",0.08); }
 /* ステージ変化 (300枚到達) 専用SE: 上昇アルペジオ+きらめき */
-function seStageChange(){ jingle([784,988,1175,1568,2093,2637],0.09,"triangle",0.16);
-  if(AC){ var t=AC.currentTime; noiseHit(t+0.45,0.25,0.1,5200);
-    [1568,2093].forEach(function(f){ tone(f,t+0.5,0.55,"sine",0.1); }); } }
+function seStageChange(){ jingle([784,988,1175,1568,2093,2637],0.09,"triangle",0.16,function(t){
+  noiseHit(t+0.45,0.25,0.1,5200);
+  [1568,2093].forEach(function(f){ tone(f,t+0.5,0.55,"sine",0.1); }); }); }
 function seComplete(){ jingle([523,659,784,1047,1319,1568,2093,1568,2093,2637],0.14,"square",0.09); }
 /* 確定音: 当たり感をしっかり演出する (2026-12-12、Auaua「確定音も
    当たり感をしっかり演出」)。低音インパクト+コインが流れ込む金属音
@@ -3738,7 +3750,18 @@ function sanitizeUiPrefs(u,base){
 function loadUiPrefs(){
   try{
     var raw=localStorage.getItem(UI_KEY);
-    if(raw) uiPrefs=sanitizeUiPrefs(JSON.parse(raw),uiPrefs);
+    if(raw){
+      /* デバウンス保存待ちの自タブ変更は別タブ設定で巻き戻さない
+         (v73 #1435)。保存タイマーはそのまま残り、期限に
+         変更キーだけを保存済みへマージする */
+      var pending={};
+      if(typeof saveUiPrefsTimers!=="undefined")
+        Object.keys(saveUiPrefsTimers).forEach(function(k){
+          pending[k]=uiPrefs[k];
+        });
+      uiPrefs=sanitizeUiPrefs(JSON.parse(raw),uiPrefs);
+      Object.keys(pending).forEach(function(k){ uiPrefs[k]=pending[k]; });
+    }
   }catch(e){}
 }
 function saveUiPrefs(changedKey){
@@ -3793,6 +3816,7 @@ function applyUiAudioPrefs(){
 }
 applyUiAudioPrefs();
 var lastResetAt=0, lastSyncAt=0, pendingExternalReset=false, pendingResetAckId=null, pendingResetAt=0;
+var corruptRestoreReloading=false; /* 復元書戻し〜再読込の間は保存・開始を止める (v73 #1422) */
 var endOverlayState=null; /* 表示中のAT終了画面 {big,small,gold,waitMs} 再読込復元用 */
 function sanitizeSavedHtml(str){
   /* 許可リスト方式 (v52: ブラックリストは <svg/onload> 等で迂回
@@ -4854,6 +4878,7 @@ function rememberRevealed(){
   try{ lastRevealedPayload=publicSnapshotPayload(); }catch(e){}
 }
 function saveData(force){
+  if(corruptRestoreReloading) return false; /* 復元を現行状態で上書きしない (v73 #1422) */
   /* The data window is display-only: it must never overwrite the
      cabinet's saved progress with its (possibly stale) copy. Its one
      write is the explicit standalone reset (dataStandaloneReset). */
@@ -6251,6 +6276,10 @@ function startFreezeShow(ev){
      表示中なら一旦閉じて解放後に出し直す */
   if(typeof iosAutoDialogOpen==="function"&&iosAutoDialogOpen()){
     $("iosAutoDialog").hidden=true;
+    /* 直接hiddenにした分、背後スクロール停止も解除する (v73 #1408)。
+       履歴シート表示中はそちらが保持しているので外さない */
+    if(!(typeof historySheetOpen==="function"&&historySheetOpen()))
+      document.documentElement.classList.remove("modal-open");
     iosAutoDialogPending=true;
   }
   var freezeSyms=ROLE_SYMS[ev.role]||["L","L","L"];
@@ -6316,14 +6345,14 @@ function overlayDone(){
   clearInterval(bigAddCountTimer); bigAddCountTimer=null; bigAddCountState=null; /* 大上乗せカウントアップ終了 */
   mvResumeAfterOverlay();
 }
-function showOverlay(big,small,gold,ms,html,extraClass){
+function showOverlay(big,small,gold,ms,html,extraClass,announceOverride){
   var ov=$("bigoverlay");
   clearAtEndOverlayMark(); /* AT終了画面の印は finishGame が表示後に付ける */
   clearInterval(bigAddCountTimer); bigAddCountTimer=null; bigAddCountState=null; /* 別の告知に差し替わったら数え上げを止める */
   $("bigText").textContent=big;
   if(html) $("bigSmall").innerHTML=small||""; else $("bigSmall").textContent=small||"";
   ov.className="bigoverlay show"+(gold?" gold":"")+(extraClass?" "+extraClass:"");
-  announceLiveText(big+" " + ($("bigSmall").textContent||""));
+  announceLiveText(announceOverride||(big+" " + ($("bigSmall").textContent||"")));
   placePres(ov,mvPresStripWanted());
   clearTimeout(overlayTimer); overlayTimer=null; overlayRemaining=null;
   overlayTotalMs=ms||0;
@@ -6488,7 +6517,9 @@ function stageChangeFx(delayMs){
    従来通りで、ケーキタイムでは曲を切り替えない。確率・機械割は不変。 */
 function bigAddFx(n,sub){
   var ms=presShort()?950:1700;
-  showOverlay("大上乗せ +0枚！",sub||"",true,ms,false,"bigadd");
+  /* 表示はカウントアップ開始の+0枚、読み上げは最終値 (v73 #1547) */
+  showOverlay("大上乗せ +0枚！",sub||"",true,ms,false,"bigadd",
+    "大上乗せ +"+n+"枚！"+(sub?" "+sub:""));
   clearInterval(bigAddCountTimer); bigAddCountTimer=null;
   bigAddCountState={n:n,cur:0,inc:presShort()?10:5,stepMs:presShort()?28:45};
   if(document.visibilityState!=="hidden") startBigAddCountInterval();
@@ -7061,6 +7092,7 @@ function applyTierVisual(tier){
 }
 var startGameInProgress=false;
 function startGame(){
+  if(corruptRestoreReloading) return; /* 復元直後の再読込まで開始しない (v73 #1422) */
   if(startGameInProgress) return; /* 同時レバー競合で二重開始しない (v46) */
   startGameInProgress=true;
   try{ startGameInner(); }
@@ -7344,6 +7376,8 @@ function startGameInner(){
        開いていたら閉じて、開示後に再表示する */
     if(typeof iosAutoDialogOpen==="function"&&iosAutoDialogOpen()){
       var iosDlg=$("iosAutoDialog"); if(iosDlg) iosDlg.hidden=true;
+      if(!(typeof historySheetOpen==="function"&&historySheetOpen()))
+        document.documentElement.classList.remove("modal-open"); /* v73 #1408 */
       iosAutoDialogPending=true;
     }
     updateStopButtons();
@@ -8808,23 +8842,24 @@ function corruptBackupRestore(kind,index){
     } else saveRestorePendingRaw=null;
   }
   var writeRaw=gen.raw;
+  var pendingRestoreNewTabId=null;
   if(kind==="pending"){
     /* 復元した進行中ゲームはこのタブのものとして再開できるよう
        所有者と保存時刻を付け替える (内容自体は変えない)。
        保存時刻は複製タブ確認の遅延 (保存直後2.5秒) に当たらない
        よう少し過去にし、明示操作で採用した分は再読込直後に
        再開できるようにする (所有期限2分以内なので他タブは
-       従来通りブロックされる)。所有者IDは新しいIDへ付け替えて
-       sessionStorage/window.name へも引き継ぐ: 再読込直後に前身
+       従来通りブロックされる)。所有者IDは新しいIDへ付け替えて、書き戻し成功後にだけ
+       sessionStorage/window.name へも引き継ぐ (v73 #1473: 失敗時に
+       タブIDだけ変わると自分のpendingが別タブ所有扱いになる)。
+       再読込直後に前身
        instance の presence が残っていると複製判定で分離し、
        復元したゲームを破棄してしまう競合を避けるため */
     try{
       var pd=JSON.parse(gen.raw);
       var newTabId="tab-"+Date.now().toString(36)+"-"+
         Math.floor(Math.random()*4294967296).toString(36);
-      try{ sessionStorage.setItem(
-        "sakuna-sumasuro-tab-id"+KEY_SCOPE,newTabId); }catch(e){}
-      try{ window.name="sakuna-tab:"+newTabId; }catch(e){}
+      pendingRestoreNewTabId=newTabId;
       pd.owner=newTabId; pd.ownerInstance=TAB_INSTANCE_ID;
       pd.savedAt=Date.now()-10000;
       writeRaw=JSON.stringify(pd);
@@ -8839,15 +8874,28 @@ function corruptBackupRestore(kind,index){
     if(curRaw){
       try{ localStorage.setItem(spec.mainKey,curRaw); }catch(e){}
     }
+    /* タブIDは未変更のまま (v73 #1473) */
     corruptBackupSetStatus(
       "復元の書き戻しに失敗しました。現在のデータはそのままです（保存容量等の問題の可能性があります）。");
     renderCorruptBackupPanel(true);
     return;
   }
-  if(kind==="save"&&saveRestorePendingRaw){
+  if(pendingRestoreNewTabId){
+    try{ sessionStorage.setItem(
+      "sakuna-sumasuro-tab-id"+KEY_SCOPE,pendingRestoreNewTabId); }catch(e){}
+    try{ window.name="sakuna-tab:"+pendingRestoreNewTabId; }catch(e){}
+  }
+  /* 再読込までの700ms間に現行状態・旧世代書き戻しで復元を
+     上書きしない (v73 #1422)。saveData/checkExternalSave/
+     writePending/startGame がこのフラグで止まる */
+  corruptRestoreReloading=true;
+  if(kind==="save"){
     /* 退避済みpendingを消去レコードへ置き換える (v61)。RNG位置は
        このタブの現在値を引き継ぎ、世代・総Gは復元したセーブに
-       合わせる。再読込時に古いpendingが復元を上書きしない */
+       合わせる。再読込時に古いpendingが復元を上書きしない。
+       世代・既知指紋も復元先へ合わせておく (v73 #1422: 旧世代
+       復元が「古い世代の書き戻し」対象として現行状態に戻される
+       経路を、フラグと合わせて二重に塞ぐ) */
     var restoredResetAt=lastResetAt||0, restoredTotalGames=0;
     try{
       var restoredSave=JSON.parse(gen.raw);
@@ -8855,8 +8903,10 @@ function corruptBackupRestore(kind,index){
         restoredResetAt=restoredSave.resetAt;
       if(restoredSave.s&&typeof restoredSave.s.totalGames==="number")
         restoredTotalGames=restoredSave.s.totalGames;
+      lastResetAt=restoredResetAt;
+      try{ lastKnownSaveFps=[saveFingerprint(restoredSave)]; }catch(e2){}
     }catch(e){}
-    try{
+    if(saveRestorePendingRaw) try{
       localStorage.setItem(PENDING_KEY,JSON.stringify({
         v:1,
         rngState:(typeof rngState==="number"&&isFinite(rngState))
@@ -8871,7 +8921,13 @@ function corruptBackupRestore(kind,index){
   setMsg("破損バックアップから復元しました。再読込します");
   renderCorruptBackupPanel(true);
   setTimeout(function(){
-    try{ location.reload(); }catch(e){}
+    try{ location.reload(); }
+    catch(e){
+      corruptRestoreReloading=false;
+      corruptBackupSetStatus(
+        "復元しましたが再読込できませんでした。手動で再読み込みしてください。");
+      renderCorruptBackupPanel(true);
+    }
   },700);
 }
 function corruptBackupExportText(){
@@ -9510,6 +9566,7 @@ function pendingBlockedDiscard(result){
   return result==="stale"; /* writePending内で破棄済み */
 }
 function writePending(){
+  if(corruptRestoreReloading) return false; /* 復元pendingを上書きしない (v73 #1422) */
   if(VIEW_DATA||!currentEv||!spinning) return false;
   var staleReason=pendingStaleReason(currentGameStartedAt,
     s.totalGames-1,storedDate,currentGameResetAt);
@@ -15707,6 +15764,7 @@ function externalSaveUnknown(){
   return lastKnownSaveFps.indexOf(saveFingerprint(p))<0;
 }
 function checkExternalSave(){
+  if(corruptRestoreReloading) return false; /* 旧世代復元を書き戻さない (v73 #1422) */
   if(VIEW_DATA) return false;
   normalizeStoredFutureResetAt();
   var p=null, raw=null;
@@ -16517,7 +16575,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v72";
+  var PKG_VERSION = "v73";
   try {
     try {
       var u = new URL(location.href);

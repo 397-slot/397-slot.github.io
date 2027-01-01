@@ -37,6 +37,7 @@
   var MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
   var LOAD_TIMEOUT_MS = 20000;
   var loaded = false, loading = false, loadTries = 0, loadTimer = null;
+  var configEnsured = false, ownInitKey = null, flushRetryTimer = null; /* v74 #1599 */
   var nextLoadAt = 0, loadAttempt = 0;
   var seq = Date.now() * 1000; /* 再読込でseqが巻き戻り順序が不定に
      ならないよう時刻ベースの単調値にする (v53) */
@@ -88,17 +89,24 @@
       return true;
     } catch (e) { return false; }
   }
+  function scheduleFlushRetry() {
+    /* v74 #1599: ロック競合・送信失敗で滞留させず再試行する */
+    if (flushRetryTimer) return;
+    flushRetryTimer = setTimeout(function () {
+      flushRetryTimer = null; flush();
+    }, 3000);
+  }
   function withLock(fn) {
     if (navigator.locks && navigator.locks.request) {
       return navigator.locks.request("sakuna-ga-" + scope, function () { fn(); })
-        .catch(function () { /* ロック取得失敗時は次回flushに任せる */ });
+        .catch(function () { scheduleFlushRetry(); }); /* v74 #1599 */
     }
     /* Web Locks 非対応環境: localStorage ロックで複数タブflushの
        重複を避ける (期限付き・所有トークン確認) */
     var token = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
     try {
       var cur = JSON.parse(localStorage.getItem(flushLockKey) || "null");
-      if (cur && cur.until > Date.now() && cur.token !== token) return null;
+      if (cur && cur.until > Date.now() && cur.token !== token) { scheduleFlushRetry(); return null; }
       localStorage.setItem(flushLockKey,
         JSON.stringify({ token: token, until: Date.now() + 30000 }));
     } catch (e) { /* ロックが使えなければそのまま進める */ }
@@ -110,7 +118,7 @@
         try {
           var verify = JSON.parse(localStorage.getItem(flushLockKey) || "null");
           if (verify && verify.token !== token && verify.until > Date.now()) {
-            resolve(null); return;
+            scheduleFlushRetry(); resolve(null); return;
           }
         } catch (e) {}
         try { fn(); } finally {
@@ -158,29 +166,53 @@
       migrateLegacy();
       var q = listQueued();
       var now = Date.now();
+      var ownInitInQueue = false;
       q.forEach(function (item) {
+        if (item.key === ownInitKey) ownInitInQueue = true;
+      });
+      /* v74 #1599: 自タブの初期項目が別タブにflush済み・期限切れ・
+         他項目の後ろにある場合は、pageview無しconfigを補って
+         以降のイベントがconfig無しで失われないようにする */
+      if (!configEnsured &&
+          (!ownInitInQueue || (q.length && q[0].key !== ownInitKey))) {
+        pushArgs(["js", new Date()]);
+        pushArgs(["config", GA_ID,
+          { page_location: gaLocation, send_page_view: false }]);
+        configEnsured = true;
+      }
+      for (var qi = 0; qi < q.length; qi++) {
+        var item = q[qi];
         if (now - item.ts > MAX_AGE_MS) {
           try { localStorage.removeItem(item.key); } catch (e) {}
-          return; /* 古すぎる分は捨てる */
+          continue;
         }
         try {
-          /* 発生時刻を渡す (v53): 渡さないと最大7日分がflush日時で
-             計上される */
-          var outArgs = item.args;
-          if (outArgs[0] === "event" && item.ts) {
-            outArgs = outArgs.slice();
-            var params = {};
-            var srcParams = (outArgs[2] && typeof outArgs[2] === "object") ? outArgs[2] : {};
-            for (var pk in srcParams) params[pk] = srcParams[pk];
-            if (params.timestamp_micros === undefined)
-              params.timestamp_micros = item.ts * 1000;
-            outArgs[2] = params;
+          if (item.args[0] === "__init") {
+            /* 初期js/configは単一キュー項目として原子的に送る */
+            pushArgs(["js", new Date(item.ts || now)]);
+            pushArgs(["config", GA_ID,
+              { page_location: item.args[1] || gaLocation }]);
+            if (item.key === ownInitKey) configEnsured = true;
+          } else {
+            var outArgs = item.args;
+            if (outArgs[0] === "event" && item.ts) {
+              outArgs = outArgs.slice();
+              var params = {};
+              var srcParams = (outArgs[2] && typeof outArgs[2] === "object") ? outArgs[2] : {};
+              for (var pk in srcParams) params[pk] = srcParams[pk];
+              if (params.timestamp_micros === undefined)
+                params.timestamp_micros = item.ts * 1000;
+              outArgs[2] = params;
+            }
+            pushArgs(outArgs);
           }
-          pushArgs(outArgs);
-          /* 実際に引き渡した後にだけキーを消す (v52) */
           try { localStorage.removeItem(item.key); } catch (e) {}
-        } catch (e) { /* キーを残し次回flushで再送する */ }
-      });
+        } catch (e) {
+          /* v74 #1599: 送信失敗項目で止めて順序を保ち、再試行する */
+          scheduleFlushRetry();
+          break;
+        }
+      }
     });
   }
   function scheduleLoad() {
@@ -249,7 +281,7 @@
       args[2] = params;
     }
     if (args[0] === "event" && (!loaded || !navigator.onLine ||
-        listQueued().length > 0)) {
+        !configEnsured || listQueued().length > 0)) { /* v74 #1599 */
       /* 読込済みでも未flushキューが残る間は直接送信せずキューへ
          積む (v53)。直接送ると新規イベントが古い分を追い越し、
          flush失敗後の順序も逆転する */
@@ -264,7 +296,6 @@
     /* 可視化復帰で再試行バックオフを迂回しない (v53) */
     if (!document.hidden) { load(false); flush(); }
   });
-  pushArgs(["js", new Date()]);
   /* 更新確認クエリ等を page_location から除去し、別ページ化しない */
   var gaLocation = location.href;
   try {
@@ -273,7 +304,17 @@
     gaUrl.searchParams.delete("update");
     gaLocation = gaUrl.toString();
   } catch (e) {}
-  pushArgs(["config", GA_ID, { page_location: gaLocation }]);
+  /* v74 #1599: 初期js/configを単一の __init キュー項目として
+     原子的に保存する (読込前に閉じてもpageviewが消えない) */
+  var initId = "init-" + Date.now().toString(36) + "-" +
+    Math.random().toString(36).slice(2, 10);
+  ownInitKey = evPrefix + initId;
+  if (!enqueue(["__init", gaLocation], Date.now(), initId)) {
+    ownInitKey = null;
+    pushArgs(["js", new Date()]);
+    pushArgs(["config", GA_ID, { page_location: gaLocation }]);
+    configEnsured = true;
+  }
   load(true);
 })();
 </script>
@@ -597,6 +638,7 @@ html.view-data .iosautodialog{display:none}
   text-shadow:0 0 14px rgba(255,160,0,.95),0 2px 0 #7a4a06;animation:addpop 1.1s ease-out forwards;
 }
 .addpop.show{display:block}
+html.modal-open .addpop{animation-play-state:paused} /* v74 #1670: 履歴シート中はCSSだけ進めない */
 @keyframes addpop{0%{transform:translateY(14px) scale(.7);opacity:0}25%{opacity:1;transform:scale(1.15)}
   60%{transform:translateY(-8px) scale(1)}100%{transform:translateY(-22px);opacity:0}}
 /* 大上乗せ (+60枚以上) 告知 (2026-12-12): MV曲は切り替えず、演出バーの
@@ -888,7 +930,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
 
 /* compact: small windows / phones */
 @media (max-height:860px), (max-width:520px){
-  .wrap{padding:6px 6px 20px}
+  .wrap{padding:calc(6px + env(safe-area-inset-top,0px)) 6px 20px} /* v74 #1695: 横幅が広くてもsafe-areaを消さない */
   .cabinet{padding:7px 8px 9px;border-radius:16px}
   .marquee{padding-bottom:5px}.marquee .title{font-size:13px}
   .lcd{aspect-ratio:16/9.2}
@@ -1834,9 +1876,10 @@ html.density-l .hist{font-size:15px}
    【版上げ運用 (v54〜)】版を上げるたびに APP_VERSION の更新と
    UPDATE_HISTORY 先頭への履歴1行追加を必ずセットで行う
    (履歴シートに載るのはこの配列だけ)。 */
-var APP_VERSION="v73";
+var APP_VERSION="v74";
 /* アップデート履歴 (新しい版が先頭)。版上げ時は先頭へ1行追加する */
 var UPDATE_HISTORY=[
+  {v:"v74",date:"2027-01-01",text:"破損バックアップ復元が別画面へ伝わらない場合や、復元直後にリセットが割り込む場合がある不具合など、表示・操作・音まわりの不具合をまとめて修正しました"},
   {v:"v73",date:"2026-12-31",text:"フリーズ開始時に画面がスクロールできなくなる場合がある問題や、バックアップ復元・別タブとの設定同期・効果音・大上乗せ告知の読み上げまわりの不具合を修正しました"},
   {v:"v72",date:"2026-12-30",text:"公開版でむーちゃんとたまおねの図柄画像が表示されなかった問題を修正しました"},
   {v:"v71",date:"2026-12-30",text:"履歴表示中にリールや効果音が裏で進んでしまう場合がある問題や、低い画面で注意ダイアログのOKが押せない場合がある問題、解析表が小画面ではみ出す問題など、表示・操作・保存まわりの不具合をまとめて修正しました"},
@@ -3425,7 +3468,7 @@ function jingle(notes,stepDur,type,vol,extra){
   if(AC.state==="running"){ play(); return; }
   /* 凍結したcurrentTimeへ予約すると再開時に全音が重なる (v50):
      runningになってから相対間隔のまま鳴らす。1.2秒で諦める */
-  var token=++jingleWaitToken, waited=0;
+  var token=jingleWaitToken, waited=0; /* v74 #1712: 世代スナップショット。同時ジングルで先行分を消さない */
   var wait=function(){
     if(token!==jingleWaitToken) return;
     if(AC&&AC.state==="running"){ play(); return; }
@@ -3511,8 +3554,8 @@ function seBattle(){ if(!audio())return; var t=AC.currentTime;
   tone(587,t+0.16,0.22,"square",0.06); }
 function seJudgeWin(){ jingle([784,988,1319,1568,2093],0.09,"triangle",0.16); }
 function seJudgeLose(){ jingle([392,370,349,311],0.15,"triangle",0.12); }
-function seMilestone(){ jingle([659,784,1047,1319,1568,2093,2637],0.11,"square",0.08);
-  if(AC) noiseHit(AC.currentTime,0.3,0.12,5000); }
+function seMilestone(){ jingle([659,784,1047,1319,1568,2093,2637],0.11,"square",0.08,
+  function(t){ noiseHit(t,0.3,0.12,5000); }); } /* v74 #1608 */
 /* コイン補充音: 通常のコイン音のみ。当たり感の演出は確定音 (seConfirm)
    側で、補充はファンファーレ等なしの控えめな音にする
    (2026-12-12、「交換音」は「確定音」の誤字だったため訂正)。 */
@@ -4608,6 +4651,23 @@ function thinDiffHistory(hist,limit){
   return idx.map(function(ix){ return out[ix]; });
 }
 var RESET_QUEUE_KEY="sakuna-sumasuro-reset-queue"+KEY_SCOPE;
+/* v74 #1719: 破損バックアップ復元の伝播マーカー。古いrev/世代の
+   復元でも別筐体タブ・データ表示機が「意図的な巻き戻し」と
+   判定して採用し、復元前状態を書き戻さないようにする */
+var RESTORE_MARKER_KEY="sakuna-sumasuro-restore-marker"+KEY_SCOPE;
+function readRestoreMarker(){
+  try{
+    var m=JSON.parse(localStorage.getItem(RESTORE_MARKER_KEY)||"null");
+    if(m&&typeof m.at==="number"&&isFinite(m.at)) return m;
+  }catch(e){}
+  return null;
+}
+function restoreMarkerMatchesSave(payload){
+  if(!payload||!validSavePayload(payload)) return false;
+  var m=readRestoreMarker();
+  if(!m||m.kind!=="save") return false;
+  try{ return !!m.fp&&m.fp===saveFingerprint(payload); }catch(e){ return false; }
+}
 var lastResetFailAt=0; /* リセット保存失敗時の再試行間隔 */
 /* 期限切れ (日跨ぎ) 予約リセットの残留フラグで保存を塞がない
    (v52: キューは消えても pendingExternalReset が残り、次ゲーム
@@ -4742,6 +4802,7 @@ function readResetQueue(){
   }catch(e){ return null; }
 }
 function applyQueuedResetIfReady(){
+  if(corruptRestoreReloading) return false; /* v74 #1582: 予約は再読込後へ */
   if(VIEW_DATA||spinning||judgePending||freezeActive) return false;
   if(Date.now()-lastResetFailAt<10000) return false; /* 保存失敗の連打防止 */
   if(typeof otherPendingAlive==="function"&&otherPendingAlive()) return false;
@@ -4936,7 +4997,8 @@ function saveData(force){
        現行世代で書き戻す (v51: ゲーム終了後に古い世代を採用して
        巻き戻っていた) */
     var existingOldGen=validSavePayload(existing)&&
-      resetIdAfter(payload.resetAt||0,existing.resetAt||0);
+      resetIdAfter(payload.resetAt||0,existing.resetAt||0)&&
+      !restoreMarkerMatchesSave(existing); /* v74 #1719 */
     if(efp!==fp&&lastKnownSaveFps.indexOf(efp)<0&&!existingOldGen){
       /* 別タブが先に進めた状態: 無言で上書きせず、採用を予約する */
       warnExternalSave();
@@ -5009,9 +5071,14 @@ function adoptExternalSave(){
       var pGen=JSON.parse(rawGen);
       if(validSavePayload(pGen)&&lastResetAt&&
          resetIdAfter(lastResetAt,pGen.resetAt||0)){
-        pendingExternalSave=false;
-        saveData(true);
-        return false;
+        if(restoreMarkerMatchesSave(pGen)){
+          /* v74 #1719: 意図的な復元は世代を合わせて採用する */
+          lastResetAt=clampFutureTs(pGen.resetAt||0);
+        }else{
+          pendingExternalSave=false;
+          saveData(true);
+          return false;
+        }
       }
     }
   }catch(e){}
@@ -5244,7 +5311,7 @@ function clearPresTimeout(name){
 }
 var addCountState=null, bigAddCountState=null;
 function startAddCountInterval(){
-  if(!addCountState||addCountTimer) return;
+  if(!addCountState||addCountTimer||presPaused()) return; /* v74 #1670 */
   addCountTimer=setInterval(function(){
     var st=addCountState; if(!st){ clearInterval(addCountTimer); addCountTimer=null; return; }
     st.cur=Math.min(st.n,st.cur+st.inc);
@@ -5253,7 +5320,7 @@ function startAddCountInterval(){
   },addCountState.stepMs);
 }
 function startBigAddCountInterval(){
-  if(!bigAddCountState||bigAddCountTimer) return;
+  if(!bigAddCountState||bigAddCountTimer||presPaused()) return; /* v74 #1670 */
   bigAddCountTimer=setInterval(function(){
     var st=bigAddCountState;
     if(!st){ clearInterval(bigAddCountTimer); bigAddCountTimer=null; return; }
@@ -6392,7 +6459,7 @@ function showAdd(n,big){
   addCountState={n:n,cur:0,stepMs:presShort()?28:(big?45:55),
     inc:big?(presShort()?10:5):(n>=30?2:1)};
   el.textContent="+0枚";
-  if(document.visibilityState!=="hidden") startAddCountInterval();
+  if(!presPaused()) startAddCountInterval(); /* v74 #1670 */
   var steps=Math.ceil(n/Math.max(1,addCountState.inc));
   var hideMs=Math.max(1150,steps*addCountState.stepMs+250);
   el.style.animationDuration=hideMs+"ms"; /* 最終値まで見せる (v52) */
@@ -6758,7 +6825,9 @@ function updateStats(){
 }
 function drawGraph(){
   var cv=$("graph"); if(!cv||!cv.getContext) return;
-  var ctx=cv.getContext("2d"), W=cv.width, H=cv.height;
+  var ctx=null; try{ ctx=cv.getContext("2d"); }catch(e){}
+  if(!ctx) return; /* v74 #1781: 取得失敗環境で初期化・保存を止めない */
+  var W=cv.width, H=cv.height;
   ctx.clearRect(0,0,W,H);
   var data=diffHistory;
   var max=100,min=-100;
@@ -8493,8 +8562,18 @@ function tryRestoreExpiredPending(){
     }
     if(Date.now()<pendingRestoreDeferredUntil) return false;
   }
+  finishedPendingRecovered=false;
   if(restorePending()){
     activateRestoredPending();
+    return true;
+  }
+  if(finishedPendingRecovered){
+    /* v74 #1668: 終了済みpending回復は内部状態だけ進み筐体表示が
+       古いままだったため、ここで再描画して知らせる */
+    finishedPendingRecovered=false;
+    renderHistory(); refreshDisplay(); updateStopButtons();
+    showRestoredMsg();
+    if(typeof mvSyncForMode==="function") mvSyncForMode();
     return true;
   }
   return false;
@@ -8631,6 +8710,7 @@ function corruptBackupReadGens(backupKey){
 }
 function corruptBackupBusy(){
   return !VIEW_DATA&&(!!auto||!!spinning||!!judgePending||!!freezeActive||
+    corruptRestoreReloading|| /* v74 #1600: 再読込までの間も復元・取込を受け付けない */
     (typeof siteUpdating!=="undefined"&&!!siteUpdating));
 }
 function corruptBackupSetStatus(text){
@@ -8889,6 +8969,17 @@ function corruptBackupRestore(kind,index){
      上書きしない (v73 #1422)。saveData/checkExternalSave/
      writePending/startGame がこのフラグで止まる */
   corruptRestoreReloading=true;
+  /* v74 #1719: 別画面へ復元を伝播するマーカーを残す */
+  try{
+    var marker={at:Date.now(),kind:kind};
+    if(kind==="save"){
+      var mp=JSON.parse(gen.raw);
+      marker.resetAt=mp.resetAt||0;
+      marker.totalGames=(mp.s&&typeof mp.s.totalGames==="number")?mp.s.totalGames:null;
+      try{ marker.fp=saveFingerprint(mp); }catch(eFp){}
+    }
+    localStorage.setItem(RESTORE_MARKER_KEY,JSON.stringify(marker));
+  }catch(e){}
   if(kind==="save"){
     /* 退避済みpendingを消去レコードへ置き換える (v61)。RNG位置は
        このタブの現在値を引き継ぎ、世代・総Gは復元したセーブに
@@ -9630,6 +9721,7 @@ function writePending(){
    スリム化＋段階回復で保存する (v47: 以前は終了時セーブと
    この回復保存の両方が失敗して結果が消えた) */
 var finishedSaveRetry=false, pendingClearRetry=false;
+var finishedPendingRecovered=false; /* v74 #1668 */
 function markFinishedPending(ev){
   try{
     var rawFin=localStorage.getItem(PENDING_KEY);
@@ -10067,6 +10159,7 @@ function restorePending(){
     if(saveData()!==false) clearPending(true);
     else finishedSaveRetry=true;
     restoredMsg="保存に失敗していた前ゲームの結果を回復しました";
+    finishedPendingRecovered=true; /* v74 #1668: 呼び出し側で再描画する */
     return false;
   }
   if(!p.ev||typeof p.ev!=="object"||!p.s||typeof p.s!=="object"||
@@ -10580,7 +10673,7 @@ function followSpeedChange(becameFaster){
   if(addCountState){
     addCountState.stepMs=presShort()?28:(addCountState.n>=50?45:55);
     if(addCountTimer){ clearInterval(addCountTimer); addCountTimer=null;
-      if(document.visibilityState!=="hidden") startAddCountInterval(); }
+      if(!presPaused()) startAddCountInterval(); /* v74 #1670 */ }
   }
   if(bigAddCountState){
     bigAddCountState.stepMs=presShort()?30:55;
@@ -11063,6 +11156,13 @@ function notePlayerTap(){
 }
 window.addEventListener("blur",function(){
   notePlayerTap(); keyFocusReclaimSoon();
+});
+/* v74 #1756: 全画面終了後にiframeへ残ったフォーカスを筐体へ戻す */
+document.addEventListener("fullscreenchange",function(){
+  if(!document.fullscreenElement) keyFocusReclaimSoon();
+});
+document.addEventListener("webkitfullscreenchange",function(){
+  if(!document.webkitFullscreenElement) keyFocusReclaimSoon();
 });
 document.addEventListener("focusin",function(e){
   if(e.target&&e.target.tagName==="IFRAME"){
@@ -14823,9 +14923,11 @@ function applySnapshot(p){
   var snapSaved=(typeof p.savedAt==="number"&&isFinite(p.savedAt))
     ?clampFutureTs(p.savedAt,"eph"):null;
   var snapReset=clampFutureTs(p.resetAt||0);
+  /* v74 #1719: 復元マーカーと一致する分はrev/世代が巻き戻っても採用 */
+  var isRestore=restoreMarkerMatchesSave(p);
   /* 古い世代のスナップショットはrevが高くても採用しない (v50) */
-  if(lastResetAt&&resetIdAfter(lastResetAt,p.resetAt||0)) return;
-  var isNewReset=!!(p.resetAt&&resetIdAfter(p.resetAt,lastResetAt||0));
+  if(!isRestore&&lastResetAt&&resetIdAfter(lastResetAt,p.resetAt||0)) return;
+  var isNewReset=isRestore||!!(p.resetAt&&resetIdAfter(p.resetAt,lastResetAt||0));
   if(!isNewReset){
     if(snapRev!==null&&lastSnapshotRev!==null&&snapRev<lastSnapshotRev)
       return;
@@ -14903,7 +15005,9 @@ function applySnapshot(p){
   loadedSaveTotalGames=finiteOr(s.totalGames,0);
   try{ lastKnownSaveFps=[saveFingerprint(p)]; }catch(e){}
   storedDate=p.date||storedDate;
-  if(p.resetAt&&resetIdAfter(p.resetAt,lastResetAt||0)){
+  if(isRestore){
+    lastResetAt=clampFutureTs(p.resetAt||0); disarmResetButtons(true);
+  }else if(p.resetAt&&resetIdAfter(p.resetAt,lastResetAt||0)){
     lastResetAt=clampFutureTs(p.resetAt); disarmResetButtons(true);
   }
   /* 予約リセットの完了を ack なしでも拾う (表示が固まらないように) */
@@ -14922,6 +15026,22 @@ function applySnapshot(p){
   setSyncStatus("筐体と同期中（"+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)+"更新）");
 }
 function performReset(msg,ackResetId,adoptResetAt){
+  /* v74 #1582: 破損バックアップ復元〜再読込の間にリセットで
+     復元セーブ/pendingを上書きしない。外部要求は再読込後へ予約する */
+  if(corruptRestoreReloading){
+    if(adoptResetAt){
+      pendingExternalReset=true;
+      pendingExternalResetDate=dateKeyOfTs(clampFutureTs(adoptResetAt));
+      pendingResetAckId=ackResetId||null; pendingResetAt=adoptResetAt;
+      persistResetQueue(adoptResetAt,ackResetId||null);
+      if(ackResetId&&syncBC){
+        try{ syncBC.postMessage({type:"reset-queued",id:ackResetId}); }catch(e){}
+      }
+    }
+    return false;
+  }
+  /* v74 #1720: 設定ロック待ちの開始予約をリセットで取り消す */
+  settingLockStartQueued=false; settingLockQueuedByAuto=false;
   /* 同じ予約リセットを二重実行しない (v46): 適用済みID以下は無視 */
   if(adoptResetAt&&lastResetAt&&
      !resetIdAfter(adoptResetAt,lastResetAt))
@@ -15757,7 +15877,8 @@ function externalSaveUnknown(){
   if(dateKeyDiffDays(p.date,todayKey())>FUTURE_DATE_HOLD_DAYS) return false;
   if(p.resetAt&&resetIdAfter(p.resetAt,lastResetAt||0))
     return true;
-  if(lastResetAt&&resetIdAfter(lastResetAt,p.resetAt||0))
+  if(lastResetAt&&resetIdAfter(lastResetAt,p.resetAt||0)&&
+     !restoreMarkerMatchesSave(p))
     return false; /* 古い世代は書き戻し対象で、外部進行ではない (v51) */
   /* writerId一致でも内容が未知なら未知として扱う (v46: 複製タブの
      同一TAB_ID保存を自分のものと誤認して補充が消えていた) */
@@ -15823,10 +15944,15 @@ function checkExternalSave(){
   /* 古い世代セーブが残っていたら現行世代で書き戻す (v50):
      リセットが巻き戻った状態を採用しない */
   if(lastResetAt&&resetIdAfter(lastResetAt,p.resetAt||0)){
-    if(spinning||judgePending||freezeActive) return true;
-    /* 書き戻しに成功したら開始を止めない (v51: オート次ゲームが
-       消費され、オートONのまま止まっていた) */
-    return saveData(true)===false;
+    if(restoreMarkerMatchesSave(p)){
+      /* v74 #1719: 復元された古い世代を採用側へ寄せる */
+      lastResetAt=clampFutureTs(p.resetAt||0);
+    }else{
+      if(spinning||judgePending||freezeActive) return true;
+      /* 書き戻しに成功したら開始を止めない (v51: オート次ゲームが
+         消費され、オートONのまま止まっていた) */
+      return saveData(true)===false;
+    }
   }
   var fp=saveFingerprint(p);
   if(lastKnownSaveFps.indexOf(fp)>=0) return false;
@@ -15855,6 +15981,20 @@ window.addEventListener("storage",function(e){
        corruptPendingNoticeDismissed())
       clearCorruptPendingNoticeIfShown();
     refreshSaveWarn();
+    return;
+  }
+  if(e.key===RESTORE_MARKER_KEY){
+    /* v74 #1719: 別画面の復元を即時反映する */
+    if(VIEW_DATA){
+      try{
+        var rawR=localStorage.getItem(SAVE_KEY);
+        if(rawR) applySnapshot(JSON.parse(rawR));
+      }catch(err){}
+    }else{
+      checkExternalSave();
+      if(typeof tryRestoreExpiredPending==="function")
+        tryRestoreExpiredPending();
+    }
     return;
   }
   if(e.key===SAVE_BACKUP_KEY||e.key===PENDING_BACKUP_KEY){
@@ -16575,7 +16715,7 @@ if(!VIEW_DATA){
 <script>
 (function () {
   "use strict";
-  var PKG_VERSION = "v73";
+  var PKG_VERSION = "v74";
   try {
     try {
       var u = new URL(location.href);

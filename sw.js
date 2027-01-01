@@ -1,4 +1,4 @@
-const SW_VERSION="v73";
+const SW_VERSION="v74";
 /* キャッシュ名はデプロイ (スコープ) ごとに分ける: 同名ゲームの別
    デプロイ (同一オリジン別パス) とキャッシュを共有・削除し合わない。
    ルート配置 (397-slot.github.io) は従来名のまま。
@@ -15,6 +15,9 @@ const ASSET_PATHS=ASSETS.map(a=>new URL(a,self.registration.scope).pathname);
 /* 自キャッシュだけを検索する。caches.open は空キャッシュを復活
    させるため、存在確認してから開く (v52) */
 async function ownMatch(key){
+  /* v74 #1599: Cache Storage の reject でオンラインでも
+     フォールバック無しにならないよう undefined に倒す */
+  try{
   if(!(await caches.has(CACHE_NAME)))return undefined;
   const c=await caches.open(CACHE_NAME);
   const hit=await c.match(key);
@@ -27,6 +30,7 @@ async function ownMatch(key){
     }catch(_){}
   }
   return hit;
+  }catch(_){ return undefined; }
 }
 async function validateAsset(a,res){
   /* soft-404・想定外コンテンツを保存しない (v52) */
@@ -75,10 +79,16 @@ self.addEventListener("install",e=>{
       try{
         res=await fetch(new Request(new URL(a,self.registration.scope),
           {cache:"reload",signal:ctl?ctl.signal:undefined}));
+        if(!res.ok||res.status===206)throw new Error("install fetch failed: "+a+" "+res.status);
+        /* v74 #340/#1599: タイマーはヘッダ受信で解除せず、本文の
+           検証・読み切りまで掛ける (本文停止で無期限滞留しない)。
+           読み切った本文で Response を作り直し、staging 保存が
+           中断信号の影響を受けないようにする */
+        await validateAsset(a,res);
+        const buf=await res.arrayBuffer();
+        return [a,new Response(buf,{status:res.status,
+          statusText:res.statusText,headers:res.headers})];
       }finally{ if(timer)clearTimeout(timer); }
-      if(!res.ok||res.status===206)throw new Error("install fetch failed: "+a+" "+res.status);
-      await validateAsset(a,res);
-      return [a,res];
     }));
     const staging=await caches.open(STAGING_NAME);
     try{
